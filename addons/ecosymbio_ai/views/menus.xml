@@ -29,9 +29,9 @@
 
     <record id="action_load_demo_server" model="ir.actions.server">
         <field name="name">Load the demonstration dataset</field>
-        <field name="model_id" ref="model_ecosymbio_demo"/>
+        <field name="model_id" ref="model_ecosymbio_match_run"/>
         <field name="state">code</field>
-        <field name="code">action = model.action_load_demo()</field>
+        <field name="code">action = env['ecosymbio.demo'].action_load_demo()</field>
     </record>
     <menuitem id="menu_ecosymbio_load_demo" name="Load demonstration dataset" parent="menu_ecosymbio_config"
               action="action_load_demo_server" sequence="90" groups="ecosymbio_ai.group_ecosymbio_admin"/>

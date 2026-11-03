@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_ecosymbio_root" name="EcoSymbio AI" sequence="40"
+              groups="ecosymbio_ai.group_ecosymbio_user" web_icon="base,static/description/icon.png"/>
+
+    <menuitem id="menu_ecosymbio_opportunities" name="Opportunities" parent="menu_ecosymbio_root"
+              action="action_match" sequence="10"/>
+    <menuitem id="menu_ecosymbio_listings" name="Announcements" parent="menu_ecosymbio_root" sequence="20"/>
+    <menuitem id="menu_ecosymbio_surplus" name="Surpluses" parent="menu_ecosymbio_listings"
+              action="action_surplus" sequence="10"/>
+    <menuitem id="menu_ecosymbio_need" name="Needs" parent="menu_ecosymbio_listings"
+              action="action_need" sequence="20"/>
+    <menuitem id="menu_ecosymbio_transactions" name="Exchanges" parent="menu_ecosymbio_root"
+              action="action_transaction" sequence="30"/>
+    <menuitem id="menu_ecosymbio_companies" name="Companies" parent="menu_ecosymbio_root"
+              action="action_ecosymbio_companies" sequence="40"/>
+
+    <menuitem id="menu_ecosymbio_config" name="Configuration" parent="menu_ecosymbio_root" sequence="90"
+              groups="ecosymbio_ai.group_ecosymbio_manager"/>
+    <menuitem id="menu_ecosymbio_materials" name="Materials" parent="menu_ecosymbio_config" action="action_material" sequence="10"/>
+    <menuitem id="menu_ecosymbio_categories" name="Taxonomy" parent="menu_ecosymbio_config" action="action_category" sequence="20"/>
+    <menuitem id="menu_ecosymbio_compat" name="Compatibilities" parent="menu_ecosymbio_config" action="action_compat" sequence="30"/>
+    <menuitem id="menu_ecosymbio_parameters" name="Quality parameters" parent="menu_ecosymbio_config" action="action_parameter" sequence="40"/>
+    <menuitem id="menu_ecosymbio_factors" name="Emission factors" parent="menu_ecosymbio_config" action="action_factor" sequence="50"/>
+    <menuitem id="menu_ecosymbio_engine" name="Engine settings" parent="menu_ecosymbio_config" action="action_config" sequence="60"/>
+    <menuitem id="menu_ecosymbio_runs" name="Engine runs" parent="menu_ecosymbio_config" action="action_run" sequence="70"/>
+    <menuitem id="menu_ecosymbio_run_now" name="Run the engine now" parent="menu_ecosymbio_config"
+              action="action_run_engine_server" sequence="80"/>
+
+    <record id="action_load_demo_server" model="ir.actions.server">
+        <field name="name">Load the demonstration dataset</field>
+        <field name="model_id" ref="model_ecosymbio_demo"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_load_demo()</field>
+    </record>
+    <menuitem id="menu_ecosymbio_load_demo" name="Load demonstration dataset" parent="menu_ecosymbio_config"
+              action="action_load_demo_server" sequence="90" groups="ecosymbio_ai.group_ecosymbio_admin"/>
+</odoo>

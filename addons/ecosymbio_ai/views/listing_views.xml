@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Surplus -->
+    <record id="view_surplus_tree" model="ir.ui.view">
+        <field name="name">ecosymbio.surplus.tree</field>
+        <field name="model">ecosymbio.surplus</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state in ('closed', 'cancelled')">
+                <field name="reference"/><field name="partner_id"/><field name="material_id"/>
+                <field name="quantity"/><field name="unit"/><field name="date_from"/><field name="date_to"/>
+                <field name="state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_surplus_form" model="ir.ui.view">
+        <field name="name">ecosymbio.surplus.form</field>
+        <field name="model">ecosymbio.surplus</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" string="Publish" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'active')"/>
+                    <button name="action_reset_draft" string="Back to draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,matched,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="reference" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/><field name="material_id"/>
+                            <label for="quantity"/><div class="o_row"><field name="quantity"/><field name="unit"/></div>
+                            <field name="quantity_kg"/><field name="available_kg"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/><field name="date_to"/><field name="recurrence"/>
+                            <field name="min_lot_kg"/><field name="unit_price"/><field name="max_disclosure"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Quality"><field name="spec_line_ids">
+                            <tree editable="bottom"><field name="parameter_id"/><field name="value"/><field name="unit_label"/></tree>
+                        </field></page>
+                        <page string="Opportunities"><field name="match_ids" readonly="1">
+                            <tree><field name="need_id"/><field name="quantity_kg"/><field name="final_score"/><field name="state"/></tree>
+                        </field></page>
+                        <page string="Notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_surplus_search" model="ir.ui.view">
+        <field name="name">ecosymbio.surplus.search</field>
+        <field name="model">ecosymbio.surplus</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="reference"/><field name="partner_id"/><field name="material_id"/>
+                <filter name="active_listings" string="Published" domain="[('state', '=', 'active')]"/>
+                <group expand="0">
+                    <filter name="group_partner" string="Company" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_cat" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_surplus" model="ir.actions.act_window">
+        <field name="name">Surpluses</field>
+        <field name="res_model">ecosymbio.surplus</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Besoins -->
+    <record id="view_need_tree" model="ir.ui.view">
+        <field name="name">ecosymbio.need.tree</field>
+        <field name="model">ecosymbio.need</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state in ('closed', 'cancelled')">
+                <field name="reference"/><field name="partner_id"/><field name="material_id"/>
+                <field name="quantity"/><field name="unit"/><field name="date_to"/>
+                <field name="state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_need_form" model="ir.ui.view">
+        <field name="name">ecosymbio.need.form</field>
+        <field name="model">ecosymbio.need</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_publish" string="Publish" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'active')"/>
+                    <button name="action_reset_draft" string="Back to draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,matched,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="reference" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/><field name="material_id"/>
+                            <label for="quantity"/><div class="o_row"><field name="quantity"/><field name="unit"/></div>
+                            <field name="quantity_kg"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/><field name="date_to"/><field name="recurrence"/>
+                            <field name="max_distance_km"/><field name="max_price_per_kg"/>
+                            <field name="accept_hazardous"/><field name="max_disclosure"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Tolerances"><field name="spec_line_ids">
+                            <tree editable="bottom">
+                                <field name="parameter_id"/><field name="has_min"/><field name="min_value" invisible="not has_min"/>
+                                <field name="has_max"/><field name="max_value" invisible="not has_max"/><field name="unit_label"/>
+                            </tree>
+                        </field></page>
+                        <page string="Opportunities"><field name="match_ids" readonly="1">
+                            <tree><field name="surplus_id"/><field name="quantity_kg"/><field name="final_score"/><field name="state"/></tree>
+                        </field></page>
+                        <page string="Notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="action_need" model="ir.actions.act_window">
+        <field name="name">Needs</field>
+        <field name="res_model">ecosymbio.need</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

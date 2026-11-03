@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Taxonomie -->
+    <record id="view_category_tree" model="ir.ui.view">
+        <field name="name">ecosymbio.material.category.tree</field>
+        <field name="model">ecosymbio.material.category</field>
+        <field name="arch" type="xml">
+            <tree><field name="complete_name"/><field name="code"/><field name="depth"/></tree>
+        </field>
+    </record>
+    <record id="view_category_form" model="ir.ui.view">
+        <field name="name">ecosymbio.material.category.form</field>
+        <field name="model">ecosymbio.material.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/><field name="code"/><field name="parent_id"/><field name="active"/>
+                    </group>
+                    <notebook>
+                        <page string="Materials"><field name="material_ids" readonly="1"><tree><field name="name"/><field name="hazardous"/></tree></field></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_category" model="ir.actions.act_window">
+        <field name="name">Material taxonomy</field>
+        <field name="res_model">ecosymbio.material.category</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Matieres -->
+    <record id="view_material_tree" model="ir.ui.view">
+        <field name="name">ecosymbio.material.tree</field>
+        <field name="model">ecosymbio.material</field>
+        <field name="arch" type="xml">
+            <tree><field name="name"/><field name="category_id"/><field name="hazardous"/></tree>
+        </field>
+    </record>
+    <record id="view_material_form" model="ir.ui.view">
+        <field name="name">ecosymbio.material.form</field>
+        <field name="model">ecosymbio.material</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group><field name="name"/><field name="code"/><field name="category_id"/></group>
+                        <group><field name="hazardous"/><field name="product_tmpl_id"/><field name="active"/></group>
+                    </group>
+                    <field name="description" placeholder="Description, typical uses..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_material_search" model="ir.ui.view">
+        <field name="name">ecosymbio.material.search</field>
+        <field name="model">ecosymbio.material</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="category_id"/>
+                <filter name="hazardous" string="Hazardous" domain="[('hazardous', '=', True)]"/>
+                <group expand="0"><filter name="group_cat" string="Category" context="{'group_by': 'category_id'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_material" model="ir.actions.act_window">
+        <field name="name">Materials</field>
+        <field name="res_model">ecosymbio.material</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Compatibilites -->
+    <record id="view_compat_tree" model="ir.ui.view">
+        <field name="name">ecosymbio.material.compatibility.tree</field>
+        <field name="model">ecosymbio.material.compatibility</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom"><field name="material_from_id"/><field name="material_to_id"/><field name="score"/><field name="source"/></tree>
+        </field>
+    </record>
+    <record id="action_compat" model="ir.actions.act_window">
+        <field name="name">Compatibilities</field>
+        <field name="res_model">ecosymbio.material.compatibility</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!-- Parametres de qualite -->
+    <record id="view_parameter_tree" model="ir.ui.view">
+        <field name="name">ecosymbio.parameter.tree</field>
+        <field name="model">ecosymbio.parameter</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom"><field name="name"/><field name="code"/><field name="unit_label"/></tree>
+        </field>
+    </record>
+    <record id="action_parameter" model="ir.actions.act_window">
+        <field name="name">Quality parameters</field>
+        <field name="res_model">ecosymbio.parameter</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!-- Facteurs d'emission -->
+    <record id="view_factor_tree" model="ir.ui.view">
+        <field name="name">ecosymbio.emission.factor.tree</field>
+        <field name="model">ecosymbio.emission.factor</field>
+        <field name="arch" type="xml">
+            <tree decoration-warning="not validated">
+                <field name="name"/><field name="kind"/><field name="material_id"/><field name="category_id"/>
+                <field name="low"/><field name="typical"/><field name="high"/><field name="source"/>
+                <field name="version"/><field name="validated"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_factor_form" model="ir.ui.view">
+        <field name="name">ecosymbio.emission.factor.form</field>
+        <field name="model">ecosymbio.emission.factor</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group><field name="name"/><field name="kind"/><field name="unit_label"/><field name="material_id"/><field name="category_id"/></group>
+                        <group><field name="low"/><field name="typical"/><field name="high"/><field name="validated"/><field name="active"/></group>
+                    </group>
+                    <group string="Source">
+                        <field name="source"/><field name="version"/><field name="url" widget="url"/><field name="context_note"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_factor" model="ir.actions.act_window">
+        <field name="name">Emission factors</field>
+        <field name="res_model">ecosymbio.emission.factor</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Configuration du moteur -->
+    <record id="view_config_tree" model="ir.ui.view">
+        <field name="name">ecosymbio.engine.config.tree</field>
+        <field name="model">ecosymbio.engine.config</field>
+        <field name="arch" type="xml">
+            <tree><field name="sequence" widget="handle"/><field name="name"/><field name="min_score"/><field name="auto_run"/></tree>
+        </field>
+    </record>
+    <record id="view_config_form" model="ir.ui.view">
+        <field name="name">ecosymbio.engine.config.form</field>
+        <field name="model">ecosymbio.engine.config</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <group string="Weights (sum = 1)">
+                            <field name="w_material"/><field name="w_quantity"/><field name="w_distance"/>
+                            <field name="w_date"/><field name="w_eco"/>
+                        </group>
+                        <group string="Thresholds">
+                            <field name="min_score"/><field name="min_material"/>
+                            <field name="default_max_distance_km"/><field name="auto_run"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_config" model="ir.actions.act_window">
+        <field name="name">Engine settings</field>
+        <field name="res_model">ecosymbio.engine.config</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

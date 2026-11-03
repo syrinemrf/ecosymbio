@@ -1,0 +1,34 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_surplus_portal,surplus portal,model_ecosymbio_surplus,base.group_portal,1,1,1,0
+access_surplus_user,surplus user,model_ecosymbio_surplus,group_ecosymbio_user,1,0,0,0
+access_surplus_manager,surplus manager,model_ecosymbio_surplus,group_ecosymbio_manager,1,1,1,1
+access_need_portal,need portal,model_ecosymbio_need,base.group_portal,1,1,1,0
+access_need_user,need user,model_ecosymbio_need,group_ecosymbio_user,1,0,0,0
+access_need_manager,need manager,model_ecosymbio_need,group_ecosymbio_manager,1,1,1,1
+access_spec_line_portal,spec line portal,model_ecosymbio_spec_line,base.group_portal,1,1,1,1
+access_spec_line_user,spec line user,model_ecosymbio_spec_line,group_ecosymbio_user,1,0,0,0
+access_spec_line_manager,spec line manager,model_ecosymbio_spec_line,group_ecosymbio_manager,1,1,1,1
+access_match_portal,match portal,model_ecosymbio_match,base.group_portal,1,0,0,0
+access_match_user,match user,model_ecosymbio_match,group_ecosymbio_user,1,0,0,0
+access_match_manager,match manager,model_ecosymbio_match,group_ecosymbio_manager,1,1,1,1
+access_transaction_portal,transaction portal,model_ecosymbio_transaction,base.group_portal,1,0,0,0
+access_transaction_user,transaction user,model_ecosymbio_transaction,group_ecosymbio_user,1,0,0,0
+access_transaction_manager,transaction manager,model_ecosymbio_transaction,group_ecosymbio_manager,1,1,1,1
+access_material_portal,material portal,model_ecosymbio_material,base.group_portal,1,0,0,0
+access_material_user,material user,model_ecosymbio_material,group_ecosymbio_user,1,0,0,0
+access_material_manager,material manager,model_ecosymbio_material,group_ecosymbio_manager,1,1,1,1
+access_category_portal,category portal,model_ecosymbio_material_category,base.group_portal,1,0,0,0
+access_category_user,category user,model_ecosymbio_material_category,group_ecosymbio_user,1,0,0,0
+access_category_manager,category manager,model_ecosymbio_material_category,group_ecosymbio_manager,1,1,1,1
+access_parameter_portal,parameter portal,model_ecosymbio_parameter,base.group_portal,1,0,0,0
+access_parameter_user,parameter user,model_ecosymbio_parameter,group_ecosymbio_user,1,0,0,0
+access_parameter_manager,parameter manager,model_ecosymbio_parameter,group_ecosymbio_manager,1,1,1,1
+access_compat_user,compatibility user,model_ecosymbio_material_compatibility,group_ecosymbio_user,1,0,0,0
+access_compat_manager,compatibility manager,model_ecosymbio_material_compatibility,group_ecosymbio_manager,1,1,1,1
+access_factor_user,emission factor user,model_ecosymbio_emission_factor,group_ecosymbio_user,1,0,0,0
+access_factor_manager,emission factor manager,model_ecosymbio_emission_factor,group_ecosymbio_manager,1,1,1,1
+access_config_user,engine config user,model_ecosymbio_engine_config,group_ecosymbio_user,1,0,0,0
+access_config_manager,engine config manager,model_ecosymbio_engine_config,group_ecosymbio_manager,1,1,1,1
+access_run_user,match run user,model_ecosymbio_match_run,group_ecosymbio_user,1,0,0,0
+access_run_manager,match run manager,model_ecosymbio_match_run,group_ecosymbio_manager,1,0,0,0
+access_run_admin,match run admin,model_ecosymbio_match_run,group_ecosymbio_admin,1,1,1,1

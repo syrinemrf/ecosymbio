@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_ecosymbio" model="ir.ui.view">
+        <field name="name">res.partner.form.ecosymbio</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="EcoSymbio" name="ecosymbio" groups="ecosymbio_ai.group_ecosymbio_user">
+                    <group>
+                        <group string="Symbiosis network">
+                            <field name="ecosymbio_member"/>
+                            <field name="ecosymbio_verified" groups="ecosymbio_ai.group_ecosymbio_manager"/>
+                        </group>
+                        <group string="Profile">
+                            <field name="ecosymbio_sector"/>
+                            <field name="ecosymbio_activity"/>
+                            <field name="ecosymbio_nace_code"/>
+                            <field name="ecosymbio_governorate"/>
+                            <field name="ecosymbio_latitude"/>
+                            <field name="ecosymbio_longitude"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_res_partner_filter_ecosymbio" model="ir.ui.view">
+        <field name="name">res.partner.search.ecosymbio</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="ecosymbio_members" string="EcoSymbio members" domain="[('ecosymbio_member', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_ecosymbio_companies" model="ir.actions.act_window">
+        <field name="name">Companies</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_company', '=', True)]</field>
+        <field name="context">{'default_is_company': True, 'default_ecosymbio_member': True, 'search_default_ecosymbio_members': 1}</field>
+    </record>
+</odoo>

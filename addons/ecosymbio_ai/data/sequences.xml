@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_surplus" model="ir.sequence">
+        <field name="name">EcoSymbio surplus</field>
+        <field name="code">ecosymbio.surplus</field>
+        <field name="prefix">OFF/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="seq_need" model="ir.sequence">
+        <field name="name">EcoSymbio need</field>
+        <field name="code">ecosymbio.need</field>
+        <field name="prefix">BES/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="seq_transaction" model="ir.sequence">
+        <field name="name">EcoSymbio exchange</field>
+        <field name="code">ecosymbio.transaction</field>
+        <field name="prefix">ECH/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_ecosymbio" model="ir.module.category">
+        <field name="name">EcoSymbio AI</field>
+        <field name="description">Industrial symbiosis network</field>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="group_ecosymbio_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="category_id" ref="module_category_ecosymbio"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_ecosymbio_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="category_id" ref="module_category_ecosymbio"/>
+        <field name="implied_ids" eval="[(4, ref('group_ecosymbio_user'))]"/>
+    </record>
+
+    <record id="group_ecosymbio_admin" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="category_id" ref="module_category_ecosymbio"/>
+        <field name="implied_ids" eval="[(4, ref('group_ecosymbio_manager'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Regles par enregistrement : une entreprise portail ne voit que ses annonces et ses opportunites -->
+    <record id="rule_surplus_portal" model="ir.rule">
+        <field name="name">EcoSymbio: portal sees its own surpluses</field>
+        <field name="model_id" ref="model_ecosymbio_surplus"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('partner_id.commercial_partner_id', '=', user.partner_id.commercial_partner_id.id)]</field>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_need_portal" model="ir.rule">
+        <field name="name">EcoSymbio: portal sees its own needs</field>
+        <field name="model_id" ref="model_ecosymbio_need"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('partner_id.commercial_partner_id', '=', user.partner_id.commercial_partner_id.id)]</field>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_spec_line_portal" model="ir.rule">
+        <field name="name">EcoSymbio: portal sees specifications of its own announcements</field>
+        <field name="model_id" ref="model_ecosymbio_spec_line"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">['|', ('surplus_id.partner_id.commercial_partner_id', '=', user.partner_id.commercial_partner_id.id), ('need_id.partner_id.commercial_partner_id', '=', user.partner_id.commercial_partner_id.id)]</field>
+    </record>
+
+    <record id="rule_match_portal" model="ir.rule">
+        <field name="name">EcoSymbio: portal sees opportunities involving its company</field>
+        <field name="model_id" ref="model_ecosymbio_match"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">['|', ('supplier_id', '=', user.partner_id.commercial_partner_id.id), ('receiver_id', '=', user.partner_id.commercial_partner_id.id)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_transaction_portal" model="ir.rule">
+        <field name="name">EcoSymbio: portal sees its own exchanges</field>
+        <field name="model_id" ref="model_ecosymbio_transaction"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">['|', ('supplier_id', '=', user.partner_id.commercial_partner_id.id), ('receiver_id', '=', user.partner_id.commercial_partner_id.id)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

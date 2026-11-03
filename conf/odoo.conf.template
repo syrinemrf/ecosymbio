@@ -1,0 +1,16 @@
+[options]
+; Modele de configuration de l'instance de DEVELOPPEMENT EcoSymbio AI.
+; scripts\setup_dev.ps1 genere conf\odoo.conf (non versionne) en remplacant les __VALEURS__.
+; Cette instance est distincte du service Odoo qui tourne sur le port 8069.
+admin_passwd = __ADMIN_PASSWD__
+db_host = localhost
+db_port = 5432
+db_user = __DB_USER__
+db_password = __DB_PASSWORD__
+db_name = __DB_NAME__
+dbfilter = ^ecosymbio_(dev|test)$
+without_demo = all
+http_port = __HTTP_PORT__
+addons_path = __ADDONS_PATH__
+data_dir = __DATA_DIR__
+bin_path = __BIN_PATH__

@@ -1,0 +1,24 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Configuration locale (mots de passe, chemins) : ne jamais versionner
+conf/odoo.conf
+
+# Journaux
+logs/
+
+# PyCharm : on garde uniquement la configuration partagee
+.idea/*
+!.idea/runConfigurations/
+!.idea/modules.xml
+!.idea/ecosymbio.iml
+
+# Windows / OneDrive
+Thumbs.db
+desktop.ini

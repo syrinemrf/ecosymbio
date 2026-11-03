@@ -1,0 +1,3 @@
+# Outils de developpement uniquement. Les dependances d'Odoo viennent du Python integre a Odoo.
+watchdog>=4.0
+ruff>=0.6

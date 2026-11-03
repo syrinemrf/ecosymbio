@@ -9,6 +9,7 @@ COMPANIES = [
     ("greenbuild", "GreenBuild", "construction", "Isolants biosources", "23.99", "Sousse", 35.8256, 10.6370),
     ("plastitun", "PlastiTun", "chemicals", "Transformation de plastiques", "22.29", "Sfax", 34.7406, 10.7603),
     ("agrinabeul", "AgriNabeul", "agrifood", "Huilerie", "10.41", "Nabeul", 36.4561, 10.7376),
+    ("elevagecap", "ElevageCap", "agrifood", "Elevage bovin", "01.41", "Beja", 36.7256, 9.1817),
     ("boiscap", "BoisCap", "wood_paper", "Menuiserie industrielle", "16.23", "Bizerte", 37.2744, 9.8739),
     ("metalsud", "MetalSud", "metal", "Chaudronnerie", "25.11", "Gabes", 33.8815, 10.0982),
 ]
@@ -78,7 +79,7 @@ class Demo(models.AbstractModel):
                                    quantity=1500, date_from=d(10), date_to=d(90), max_distance_km=400)),
             (Surplus, "demo-5", dict(partner_id=partners["agrinabeul"].id, material_id=mat("olive_pomace"),
                                       quantity=5, unit="t", date_from=d(0), date_to=d(45), unit_price=0.0)),
-            (Need, "demo-6", dict(partner_id=partners["boiscap"].id, material_id=mat("animal_feed"),
+            (Need, "demo-6", dict(partner_id=partners["elevagecap"].id, material_id=mat("animal_feed"),
                                    quantity=3000, date_from=d(0), date_to=d(60), max_distance_km=300)),
             (Surplus, "demo-7", dict(partner_id=partners["boiscap"].id, material_id=mat("wood_offcuts"),
                                       quantity=800, date_from=d(0), date_to=d(180), unit_price=0.05)),

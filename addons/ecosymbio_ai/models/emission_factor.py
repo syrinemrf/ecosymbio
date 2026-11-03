@@ -28,7 +28,10 @@ class EmissionFactor(models.Model):
     source = fields.Char(required=True, help="Database or publication the value comes from.")
     version = fields.Char(required=True, help="Version or year of the source, mandatory for ADEME data.")
     url = fields.Char()
-    context_note = fields.Char(help="For example: French context, applied to Tunisia as an estimate.")
+    context_note = fields.Char(help="For example: foreign context, applied to Tunisia as an estimate.")
+    range_basis = fields.Char(help="Where the low and high bounds come from.")
+    proxy = fields.Boolean(
+        help="The factor describes a substitute product, not the material itself. Impact figures say so.")
     validated = fields.Boolean(
         help="Checked against the cited source. Impact figures built on unvalidated factors are flagged.",
     )

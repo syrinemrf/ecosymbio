@@ -106,7 +106,7 @@
             <tree decoration-warning="not validated">
                 <field name="name"/><field name="kind"/><field name="material_id"/><field name="category_id"/>
                 <field name="low"/><field name="typical"/><field name="high"/><field name="source"/>
-                <field name="version"/><field name="validated"/>
+                <field name="version"/><field name="validated"/><field name="proxy"/>
             </tree>
         </field>
     </record>
@@ -118,10 +118,10 @@
                 <sheet>
                     <group>
                         <group><field name="name"/><field name="kind"/><field name="unit_label"/><field name="material_id"/><field name="category_id"/></group>
-                        <group><field name="low"/><field name="typical"/><field name="high"/><field name="validated"/><field name="active"/></group>
+                        <group><field name="low"/><field name="typical"/><field name="high"/><field name="validated"/><field name="proxy"/><field name="active"/></group>
                     </group>
                     <group string="Source">
-                        <field name="source"/><field name="version"/><field name="url" widget="url"/><field name="context_note"/>
+                        <field name="source"/><field name="version"/><field name="url" widget="url"/><field name="context_note"/><field name="range_basis"/>
                     </group>
                 </sheet>
             </form>

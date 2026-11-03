@@ -219,6 +219,7 @@ class MatchRun(models.Model):
         s_eco = None
         if impact and impact["virgin_typical"] > 0:
             s_eco = scoring.clamp(impact["per_kg_typical"] / impact["virgin_typical"])
+            notes.extend(impact["notes"])
         else:
             notes.append("impact non estimable (facteurs absents)")
 

@@ -21,10 +21,9 @@ class TestEngine(EcoCase):
         self.assertAlmostEqual(match.score_quantity, 1.0, places=2)
         self.assertAlmostEqual(match.score_distance, round(1 - d / 150, 2), places=2)
         self.assertAlmostEqual(match.score_date, 1.0, places=2)
-        virgin = self.env.ref("ecosymbio_ai.f_virgin_textile").typical
-        prep = self.env.ref("ecosymbio_ai.f_prep_textile").typical
+        virgin = self.env.ref("ecosymbio_ai.f_virgin_recycled_fibre").typical
         road = self.env.ref("ecosymbio_ai.f_transport_road").typical
-        per_kg = virgin - prep - d / 1000 * road
+        per_kg = virgin - 0.0 - d / 1000 * road  # aucun facteur de preparation pour les textiles dans la source
         self.assertAlmostEqual(match.score_eco, round(per_kg / virgin, 2), places=2)
         expected = 0.35 * 0.95 + 0.25 * 1 + 0.15 * (1 - d / 150) + 0.10 * 1 + 0.15 * (per_kg / virgin)
         self.assertAlmostEqual(match.final_score, expected, places=2)
@@ -37,17 +36,35 @@ class TestEngine(EcoCase):
         self.assertLessEqual(match.co2_low, match.co2_typical)
         self.assertLessEqual(match.co2_typical, match.co2_high)
         self.assertGreater(match.co2_typical, 0)
-        self.assertFalse(match.co2_validated, "Les facteurs de demonstration ne sont pas valides")
-        self.assertIn("a valider", match.explanation)
+        self.assertTrue(match.co2_validated, "Chaque facteur est tracable jusqu'a une cellule de la source")
+        self.assertIn("facteur de substitution", match.explanation, "le proxy textile doit etre signale")
+        self.assertIn("preparation absent", match.explanation)
 
     def test_impact_absent_without_virgin_factor(self):
-        self.env.ref("ecosymbio_ai.f_virgin_textile").unlink()
+        self.env.ref("ecosymbio_ai.f_virgin_recycled_fibre").unlink()
         self.surplus(), self.need()
         self.run_engine()
         match = self.Match.search([])
         self.assertEqual(len(match), 1)
         self.assertNotIn("eco", match.available_scores.split(","))
         self.assertIn("impact", match.explanation)
+
+    def test_unvalidated_factor_is_flagged(self):
+        self.env.ref("ecosymbio_ai.f_virgin_recycled_fibre").validated = False
+        self.surplus(), self.need()
+        self.run_engine()
+        match = self.Match.search([])
+        self.assertFalse(match.co2_validated)
+        self.assertIn("a valider", match.explanation)
+
+    def test_pet_impact_uses_closed_loop_difference(self):
+        """PET : 3,86158 (primaire) - 2,21158 (boucle fermee) = 1,65 kg CO2e/kg avant transport."""
+        flakes = self.env.ref("ecosymbio_ai.mat_pet_flakes")
+        virgin = self.env.ref("ecosymbio_ai.mat_pet_virgin")
+        est = self.env["ecosymbio.impact"]._estimate(flakes, virgin, 1000.0, 0.0)
+        self.assertAlmostEqual(est["typical"], 1650.0, places=3)
+        self.assertLess(est["low"], est["typical"])
+        self.assertGreater(est["high"], est["typical"])
 
     def test_engine_is_idempotent(self):
         self.surplus(), self.need()
@@ -62,6 +79,13 @@ class TestEngine(EcoCase):
         run = self.run_engine()
         snapshot = json.loads(run.config_snapshot)
         self.assertAlmostEqual(sum(snapshot["weights"].values()), 1.0)
+
+    def test_impact_estimate_includes_transport(self):
+        flakes = self.env.ref("ecosymbio_ai.mat_pet_flakes")
+        virgin = self.env.ref("ecosymbio_ai.mat_pet_virgin")
+        road = self.env.ref("ecosymbio_ai.f_transport_road").typical
+        est = self.env["ecosymbio.impact"]._estimate(flakes, virgin, 1000.0, 200.0)
+        self.assertAlmostEqual(est["typical"], 1650.0 - 1.0 * 200.0 * road, places=3)
 
     def _eliminated(self, run):
         return json.loads(run.elimination_detail)

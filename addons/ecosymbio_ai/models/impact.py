@@ -56,6 +56,8 @@ class Impact(models.AbstractModel):
         high = scoring.net_co2_kg(
             qty_kg, pick(virgin, "high"), pick(prep, "low"), d, pick(transport, "low") if transport else 0.0)
         factors = virgin | prep | transport
+        for factor in factors.filtered("proxy"):
+            notes.append("facteur de substitution utilise : %s" % factor.name)
         return {
             "low": low, "typical": typ, "high": high,
             "per_kg_typical": typ / qty_kg if qty_kg else 0.0,

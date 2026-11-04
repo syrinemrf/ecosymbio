@@ -1,0 +1,49 @@
+flowchart TB
+  subgraph CLIENTS[Acteurs]
+    P[Navigateur<br/>entreprise portail]
+    B[Navigateur<br/>administrateur]
+    X[ERP externe / assistant IA<br/>etape suivante]
+  end
+  subgraph ODOO[Odoo 17 Community - module ecosymbio_ai]
+    direction TB
+    subgraph PRES[Presentation]
+      C[controllers/portal.py<br/>routes /my/ecosymbio]
+      T[Gabarits QWeb portail]
+      V[Vues backoffice<br/>liste, formulaire, pivot]
+    end
+    subgraph METIER[Metier]
+      M[Annonces, opportunites, echanges<br/>workflow et divulgation progressive]
+      E[Moteur : match_run<br/>filtrage + score + allocation]
+      I[Service d'impact CO2<br/>fourchette basse, typique, haute]
+      SC[tools/scoring.py<br/>fonctions pures testees]
+    end
+    subgraph SEC[Securite]
+      G[Groupes user, manager, admin<br/>ACL + regles d'enregistrement]
+      F[Champs d'identite restreints<br/>champs calcules pour le portail]
+    end
+    subgraph REF[Referentiels]
+      R[Taxonomie et matieres<br/>compatibilites]
+      EF[Facteurs d'emission<br/>DESNZ 2026, sources tracees]
+    end
+  end
+  subgraph STD[Modules Odoo standard]
+    BASE[base / contacts<br/>res.partner]
+    PORT[portal]
+    MAIL[mail<br/>suivi et notifications]
+  end
+  DB[(PostgreSQL)]
+
+  P --> C --> T
+  B --> V
+  X -.->|JSON-RPC, CSV, MCP| C
+  C --> M
+  V --> M
+  M --> E --> SC
+  E --> I --> EF
+  E --> R
+  M --> G
+  C --> F
+  ODOO --> DB
+  M --> BASE
+  C --> PORT
+  M --> MAIL

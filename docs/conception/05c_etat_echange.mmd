@@ -1,0 +1,7 @@
+stateDiagram-v2
+  direction LR
+  [*] --> planned : accord des deux parties
+  planned --> done : confirmation du fournisseur et du receveur
+  planned --> cancelled : refus ulterieur
+  done --> [*]
+  cancelled --> [*]

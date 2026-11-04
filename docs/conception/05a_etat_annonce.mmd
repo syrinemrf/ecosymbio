@@ -1,0 +1,13 @@
+stateDiagram-v2
+  direction LR
+  [*] --> draft
+  draft --> active : publier
+  draft --> cancelled : annuler
+  active --> cancelled : annuler
+  cancelled --> draft : rouvrir
+  cancelled --> active : republier
+  note right of active
+    Les etats matched et closed existent dans le modele
+    mais ne sont pas encore utilises : l'engagement d'une
+    annonce est calcule par available_kg.
+  end note

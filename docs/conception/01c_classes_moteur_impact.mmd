@@ -1,0 +1,55 @@
+classDiagram
+direction LR
+class EngineConfig["ecosymbio.engine.config"] {
+  +w_material : 0.35
+  +w_quantity : 0.25
+  +w_distance : 0.15
+  +w_date : 0.10
+  +w_eco : 0.15
+  +min_score : float
+  +default_max_distance_km : float
+  +auto_run : bool
+}
+class MatchRun["ecosymbio.match.run"] {
+  +trigger : manual | publication | cron
+  +config_snapshot : text
+  +n_pairs / n_eliminated / n_created
+  +elimination_detail : text
+  +duration_ms : int
+  +action_run_engine()
+  +_run_engine()
+}
+class Match["ecosymbio.match"] {
+  +score_material
+  +score_quantity
+  +score_distance
+  +score_date
+  +score_eco
+  +final_score
+  +available_scores
+}
+class Impact["ecosymbio.impact (service)"] {
+  +_find_factor(kind, material)
+  +_estimate(materials, qty, distance)
+}
+class EmissionFactor["ecosymbio.emission.factor"] {
+  +kind : virgin | preparation | transport
+  +low / typical / high : float
+  +source : char
+  +version : char
+  +proxy : bool
+  +validated : bool
+}
+class Scoring["tools/scoring.py (fonctions pures)"] {
+  +wu_palmer()
+  +quantity_score()
+  +distance_score()
+  +date_score()
+  +combine()
+  +net_co2_kg()
+}
+EngineConfig "1" <.. MatchRun : lit et fige
+MatchRun "1" --> "0..*" Match : cree ou met a jour
+MatchRun ..> Scoring : utilise
+MatchRun ..> Impact : demande le CO2
+Impact ..> EmissionFactor : lit

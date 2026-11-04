@@ -1,0 +1,16 @@
+stateDiagram-v2
+  direction LR
+  [*] --> N0
+  N0 : Niveau 0 - anonyme
+  N0 : secteur et tranche de distance
+  N1 : Niveau 1 - profil
+  N1 : secteur, gouvernorat, statut verifie
+  N2 : Niveau 2 - identite
+  N2 : nom et contact
+  N0 --> N1 : une partie manifeste son interet
+  N1 --> N2 : les deux parties acceptent
+  N2 --> N1 : refus apres accord
+  note right of N2
+    Plafond : max_disclosure de chaque annonce.
+    Le niveau effectif est le minimum des deux plafonds.
+  end note

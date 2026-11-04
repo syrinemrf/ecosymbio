@@ -1,0 +1,35 @@
+sequenceDiagram
+  autonumber
+  actor A as Entreprise A (fournisseur)
+  actor B as Entreprise B (receveur)
+  participant P as Portail
+  participant L as Annonces
+  participant E as Moteur
+  participant I as Service CO2
+  participant M as Opportunite
+  participant T as Echange
+
+  A->>P: declare un surplus (matiere, quantite, dates)
+  P->>L: creation, partner = entreprise de l'utilisateur
+  A->>P: publie
+  P->>L: etat = active
+  L->>E: declenche (si auto_run)
+  B->>P: publie un besoin
+  P->>L: etat = active
+  L->>E: declenche
+  E->>E: etape 1 : elimination (matiere, danger, specs, dates, distance, prix, lot)
+  E->>E: etape 2 : score = somme ponderee, poids renormalises
+  E->>I: estime CO2 evite (quantite, distance, matieres)
+  I-->>E: fourchette basse / typique / haute
+  E->>M: cree ou met a jour (idempotent), niveau 0 anonyme
+  M-->>A: notification
+  M-->>B: notification
+  A->>M: "je suis interesse"
+  M->>M: niveau 1 : profil sectoriel
+  B->>M: "j'accepte"
+  A->>M: "j'accepte"
+  M->>M: etat = agreed, niveau 2 : identite
+  M->>T: cree l'echange (planned)
+  A->>T: confirme la realisation
+  B->>T: confirme la realisation
+  T->>T: etat = done, dechets evites et CO2 comptabilises

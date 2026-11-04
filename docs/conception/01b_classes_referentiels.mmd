@@ -1,0 +1,37 @@
+classDiagram
+direction LR
+class MaterialCategory["ecosymbio.material.category"] {
+  +name
+  +code
+  +parent_path
+  +depth
+}
+class Material["ecosymbio.material"] {
+  +name
+  +code
+  +hazardous : bool
+}
+class MaterialCompatibility["ecosymbio.material.compatibility"] {
+  +score : float entre 0 et 1
+  +source : char
+}
+class Parameter["ecosymbio.parameter"] {
+  +name
+  +code
+  +unit_label
+}
+class SpecLine["ecosymbio.spec.line"] {
+  +value (surplus)
+  +min_value / max_value (besoin)
+}
+class Surplus["ecosymbio.surplus"]
+class Need["ecosymbio.need"]
+MaterialCategory "0..1" o-- "0..*" MaterialCategory : parent
+MaterialCategory "1" o-- "0..*" Material
+Surplus "0..*" --> "1" Material
+Need "0..*" --> "1" Material
+MaterialCompatibility "0..*" --> "1" Material : material_from
+MaterialCompatibility "0..*" --> "1" Material : material_to
+Surplus "1" *-- "0..*" SpecLine : qualite mesuree
+Need "1" *-- "0..*" SpecLine : tolerances
+SpecLine "0..*" --> "1" Parameter

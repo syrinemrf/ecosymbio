@@ -1,0 +1,15 @@
+flowchart TB
+  A[Annonces actives<br/>surplus x besoins] --> B{Etape 1 : paire possible ?}
+  B -->|non| X[Eliminee : raison tracee<br/>meme entreprise, matiere, danger,<br/>specifications, dates, distance,<br/>prix, lot minimum]
+  B -->|oui| C[Etape 2 : scores partiels]
+  C --> S1[S_m matiere 0.35<br/>compatibilite explicite,<br/>sinon Wu-Palmer]
+  C --> S2[S_q quantite 0.25<br/>min surplus, besoin / besoin]
+  C --> S3[S_d distance 0.15<br/>1 - d / d_max, Haversine]
+  C --> S4[S_t dates 0.10<br/>couverture de la fenetre]
+  C --> S5[S_e impact 0.15<br/>CO2 net par kg / matiere vierge]
+  S1 & S2 & S3 & S4 & S5 --> D[Score final = somme ponderee<br/>scores manquants ignores,<br/>poids renormalises]
+  D --> E{score >= seuil ?}
+  E -->|non| Y[Sous le seuil]
+  E -->|oui| F[Allocation gloutonne<br/>par score decroissant]
+  F --> G[Explication textuelle<br/>et fourchette CO2]
+  G --> H[(Opportunites<br/>creees ou mises a jour<br/>engagees non reallouees)]

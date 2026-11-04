@@ -1,0 +1,64 @@
+classDiagram
+direction TB
+class ResPartner["res.partner (heritage Odoo)"] {
+  +ecosymbio_member : bool
+  +ecosymbio_verified : bool
+  +ecosymbio_sector : selection
+  +ecosymbio_activity : char
+  +ecosymbio_nace_code : char
+  +ecosymbio_governorate : char
+  +ecosymbio_latitude : float
+  +ecosymbio_longitude : float
+}
+class ListingMixin["ecosymbio.listing.mixin (abstrait)"] {
+  +reference : char
+  +quantity : float
+  +unit : kg | t
+  +quantity_kg : float
+  +date_from : date
+  +date_to : date
+  +recurrence : selection
+  +max_disclosure : 0 | 1 | 2
+  +state : draft | active | cancelled
+  +action_publish()
+  +action_cancel()
+}
+class Surplus["ecosymbio.surplus"] {
+  +min_lot_kg : float
+  +unit_price : float
+  +available_kg : float
+}
+class Need["ecosymbio.need"] {
+  +max_distance_km : float
+  +max_price_per_kg : float
+  +accept_hazardous : bool
+}
+class Match["ecosymbio.match (opportunite)"] {
+  +final_score : float
+  +explanation : text
+  +co2_low / typical / high : float
+  +state : proposed | interested | agreed | refused | expired
+  +supplier_state : party_state
+  +receiver_state : party_state
+  +disclosure_level : 0 | 1 | 2
+  +action_respond(decision)
+}
+class Transaction["ecosymbio.transaction (echange)"] {
+  +quantity_kg : float
+  +price_total : float
+  +state : planned | done | cancelled
+  +supplier_confirmed : bool
+  +receiver_confirmed : bool
+  +waste_avoided_kg : float
+  +action_confirm()
+  +action_done()
+}
+ListingMixin <|-- Surplus
+ListingMixin <|-- Need
+ResPartner "1" --> "0..*" Surplus : propose
+ResPartner "1" --> "0..*" Need : exprime
+Surplus "1" --> "0..*" Match
+Need "1" --> "0..*" Match
+ResPartner "1" <-- "0..*" Match : supplier_id
+ResPartner "1" <-- "0..*" Match : receiver_id
+Match "1" --> "0..*" Transaction : accord des deux parties

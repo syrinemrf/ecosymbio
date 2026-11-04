@@ -1,0 +1,12 @@
+stateDiagram-v2
+  direction LR
+  [*] --> proposed
+  proposed --> interested : une partie manifeste son interet
+  proposed --> agreed : les deux acceptent
+  interested --> agreed : les deux acceptent
+  proposed --> refused : refus d'une partie
+  interested --> refused : refus d'une partie
+  agreed --> refused : refus avant realisation
+  proposed --> expired : paire plus eligible
+  refused --> [*]
+  expired --> [*]

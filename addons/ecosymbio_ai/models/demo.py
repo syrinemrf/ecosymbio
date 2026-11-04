@@ -25,11 +25,13 @@ class Demo(models.AbstractModel):
     def action_load_demo(self):
         if not self.env.user.has_group("ecosymbio_ai.group_ecosymbio_admin"):
             raise AccessError(_("Only EcoSymbio administrators can load the demonstration dataset."))
-        self.sudo()._load_demo()
+        self.sudo()._load_demo(with_users=True)
         return {
             "type": "ir.actions.client", "tag": "display_notification",
-            "params": {"title": _("EcoSymbio"), "message": _("Demonstration dataset loaded."),
-                       "type": "success", "sticky": False},
+            "params": {"title": _("EcoSymbio"), "type": "success", "sticky": True,
+                       "message": _("Demonstration dataset loaded. Portal accounts: <key>@demo.ecosymbio / "
+                                    "demo-<key> (e.g. textilepro@demo.ecosymbio / demo-textilepro). "
+                                    "Delete them before any real use.")},
         }
 
     @api.model

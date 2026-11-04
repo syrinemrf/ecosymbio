@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Entree dans l'accueil du portail -->
+    <template id="portal_my_home_ecosymbio" name="EcoSymbio entry" inherit_id="portal.portal_my_home" priority="40">
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/portal/static/src/img/portal-connection.svg'"/>
+                <t t-set="title">EcoSymbio</t>
+                <t t-set="text">Surplus, besoins et opportunites de symbiose industrielle</t>
+                <t t-set="url" t-value="'/my/ecosymbio'"/>
+                <t t-set="placeholder_count" t-value="'ecosymbio_count'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Navigation commune -->
+    <template id="portal_nav" name="EcoSymbio navigation">
+        <ul class="nav nav-pills mb-4">
+            <li class="nav-item"><a href="/my/ecosymbio" t-attf-class="nav-link #{'active' if page_name == 'ecosymbio_dashboard' else ''}">Tableau de bord</a></li>
+            <li class="nav-item"><a href="/my/ecosymbio/listings" t-attf-class="nav-link #{'active' if page_name == 'ecosymbio_listings' else ''}">Mes annonces</a></li>
+            <li class="nav-item"><a href="/my/ecosymbio/opportunities" t-attf-class="nav-link #{'active' if page_name == 'ecosymbio_opportunities' else ''}">Opportunites</a></li>
+            <li class="nav-item"><a href="/my/ecosymbio/exchanges" t-attf-class="nav-link #{'active' if page_name == 'ecosymbio_exchanges' else ''}">Echanges</a></li>
+        </ul>
+    </template>
+
+    <!-- Tableau de bord -->
+    <template id="portal_dashboard" name="EcoSymbio dashboard">
+        <t t-call="portal.portal_layout">
+            <div class="container pb-5">
+                <h2 class="mb-1">EcoSymbio</h2>
+                <p class="text-muted" t-out="company"/>
+                <t t-call="ecosymbio_ai.portal_nav"/>
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Surplus publies</div><div class="fs-2 fw-bold" t-out="n_surplus"/></div></div></div>
+                    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Besoins publies</div><div class="fs-2 fw-bold" t-out="n_need"/></div></div></div>
+                    <div class="col-6 col-md-3"><a href="/my/ecosymbio/opportunities" class="text-decoration-none"><div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Opportunites ouvertes</div><div class="fs-2 fw-bold" t-out="n_open"/></div></div></a></div>
+                    <div class="col-6 col-md-3"><a href="/my/ecosymbio/exchanges" class="text-decoration-none"><div class="card h-100"><div class="card-body">
+                        <div class="text-muted small">Echanges prevus</div><div class="fs-2 fw-bold" t-out="n_agreed"/></div></div></a></div>
+                </div>
+                <div class="card">
+                    <div class="card-header fw-bold">Impact des echanges realises</div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4"><div class="text-muted small">Dechets evites</div>
+                                <div class="fs-3 fw-bold"><t t-out="'%.0f' % waste_kg"/> kg</div></div>
+                            <div class="col-md-4"><div class="text-muted small">Valeur recuperee</div>
+                                <div class="fs-3 fw-bold"><t t-out="'%.2f' % value"/> DT</div></div>
+                            <div class="col-md-4"><div class="text-muted small">CO2e evite (estimation)</div>
+                                <div class="fs-3 fw-bold"><t t-out="'%.0f' % co2[1]"/> kg</div>
+                                <div class="small text-muted">fourchette : <t t-out="'%.0f' % co2[0]"/> a <t t-out="'%.0f' % co2[2]"/> kg</div></div>
+                        </div>
+                        <p t-if="co2_planned" class="small text-muted mt-3 mb-0">
+                            Echanges prevus, non encore realises : environ <t t-out="'%.0f' % co2_planned"/> kg CO2e (valeur typique).</p>
+                        <p class="small text-muted mt-3 mb-0">Estimation, pas une analyse de cycle de vie certifiee : facteurs d'emission
+                            britanniques (DESNZ 2026) appliques a la Tunisie, avec une fourchette basse / typique / haute.</p>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Mes annonces -->
+    <template id="portal_listing_table" name="EcoSymbio listing table">
+        <table class="table table-sm align-middle">
+            <thead><tr><th>Reference</th><th>Matiere</th><th class="text-end">Quantite</th><th>Fenetre</th><th>Statut</th><th/></tr></thead>
+            <tbody>
+                <tr t-if="not rows"><td colspan="6" class="text-muted">Aucune annonce.</td></tr>
+                <tr t-foreach="rows" t-as="row">
+                    <td t-out="row['reference']"/>
+                    <td t-out="row['material']"/>
+                    <td class="text-end"><t t-out="'%g' % row['quantity']"/> <t t-out="row['unit']"/></td>
+                    <td class="small"><t t-out="row['date_from'] or '...'"/> -> <t t-out="row['date_to'] or '...'"/></td>
+                    <td><span t-attf-class="badge text-bg-#{row['state_color']}" t-out="row['state_label']"/></td>
+                    <td class="text-end text-nowrap">
+                        <a t-if="row['editable']" t-attf-href="/my/ecosymbio/#{row['kind']}/#{row['id']}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                        <form t-if="row['publishable']" method="post" t-attf-action="/my/ecosymbio/#{row['kind']}/#{row['id']}/action" class="d-inline">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button name="action" value="publish" class="btn btn-sm btn-primary">Publier</button>
+                        </form>
+                        <form t-if="row['cancellable']" method="post" t-attf-action="/my/ecosymbio/#{row['kind']}/#{row['id']}/action" class="d-inline">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button name="action" value="cancel" class="btn btn-sm btn-outline-danger">Annuler</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="portal_listings" name="EcoSymbio listings">
+        <t t-call="portal.portal_layout">
+            <div class="container pb-5">
+                <h2 class="mb-3">EcoSymbio</h2>
+                <t t-call="ecosymbio_ai.portal_nav"/>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="mb-0">Mes surplus</h4>
+                    <a href="/my/ecosymbio/surplus/new" class="btn btn-primary btn-sm">Nouveau surplus</a>
+                </div>
+                <t t-call="ecosymbio_ai.portal_listing_table"><t t-set="rows" t-value="surpluses"/></t>
+                <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+                    <h4 class="mb-0">Mes besoins</h4>
+                    <a href="/my/ecosymbio/need/new" class="btn btn-primary btn-sm">Nouveau besoin</a>
+                </div>
+                <t t-call="ecosymbio_ai.portal_listing_table"><t t-set="rows" t-value="needs"/></t>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_listing_form" name="EcoSymbio listing form">
+        <t t-call="portal.portal_layout">
+            <div class="container pb-5" style="max-width: 760px;">
+                <h2 class="mb-3"><t t-if="kind == 'surplus'">Declarer un surplus</t><t t-else="">Declarer un besoin</t></h2>
+                <div t-if="error" class="alert alert-danger" t-out="error"/>
+                <form method="post" t-attf-action="/my/ecosymbio/#{kind}/save">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input t-if="record" type="hidden" name="record_id" t-att-value="record.id"/>
+                    <div class="mb-3">
+                        <label class="form-label" for="material_id">Matiere</label>
+                        <select name="material_id" id="material_id" class="form-select" required="required">
+                            <option value="">Choisir...</option>
+                            <t t-foreach="materials" t-as="mat">
+                                <option t-att-value="mat[0]" t-att-selected="'selected' if str(values.get('material_id')) == str(mat[0]) else None">
+                                    <t t-out="mat[2]"/> - <t t-out="mat[1]"/><t t-if="mat[3]"> (dangereuse)</t>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-8"><label class="form-label" for="quantity">Quantite</label>
+                            <input type="number" step="any" min="0" name="quantity" id="quantity" class="form-control" required="required" t-att-value="values.get('quantity')"/></div>
+                        <div class="col-4"><label class="form-label" for="unit">Unite</label>
+                            <select name="unit" id="unit" class="form-select">
+                                <option value="kg" t-att-selected="'selected' if values.get('unit', 'kg') == 'kg' else None">kg</option>
+                                <option value="t" t-att-selected="'selected' if values.get('unit') == 't' else None">tonne</option>
+                            </select></div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4"><label class="form-label" for="date_from"><t t-if="kind == 'surplus'">Disponible a partir du</t><t t-else="">Necessaire a partir du</t></label>
+                            <input type="date" name="date_from" id="date_from" class="form-control" t-att-value="values.get('date_from')"/></div>
+                        <div class="col-md-4"><label class="form-label" for="date_to"><t t-if="kind == 'surplus'">Disponible jusqu'au</t><t t-else="">Echeance</t></label>
+                            <input type="date" name="date_to" id="date_to" class="form-control" t-att-value="values.get('date_to')"/></div>
+                        <div class="col-md-4"><label class="form-label" for="recurrence">Recurrence</label>
+                            <select name="recurrence" id="recurrence" class="form-select">
+                                <option value="none" t-att-selected="'selected' if values.get('recurrence', 'none') == 'none' else None">Ponctuel</option>
+                                <option value="weekly" t-att-selected="'selected' if values.get('recurrence') == 'weekly' else None">Hebdomadaire</option>
+                                <option value="monthly" t-att-selected="'selected' if values.get('recurrence') == 'monthly' else None">Mensuel</option>
+                                <option value="yearly" t-att-selected="'selected' if values.get('recurrence') == 'yearly' else None">Annuel</option>
+                            </select></div>
+                    </div>
+                    <div t-if="kind == 'surplus'" class="row g-3 mb-3">
+                        <div class="col-md-6"><label class="form-label" for="min_lot_kg">Lot minimum (kg)</label>
+                            <input type="number" step="any" min="0" name="min_lot_kg" id="min_lot_kg" class="form-control" t-att-value="values.get('min_lot_kg')"/></div>
+                        <div class="col-md-6"><label class="form-label" for="unit_price">Prix demande par kg (0 = gratuit)</label>
+                            <input type="number" step="any" min="0" name="unit_price" id="unit_price" class="form-control" t-att-value="values.get('unit_price')"/></div>
+                    </div>
+                    <div t-else="" class="row g-3 mb-3">
+                        <div class="col-md-6"><label class="form-label" for="max_distance_km">Distance maximale (km, 0 = valeur par defaut)</label>
+                            <input type="number" step="any" min="0" name="max_distance_km" id="max_distance_km" class="form-control" t-att-value="values.get('max_distance_km')"/></div>
+                        <div class="col-md-6"><label class="form-label" for="max_price_per_kg">Prix maximal par kg (0 = sans limite)</label>
+                            <input type="number" step="any" min="0" name="max_price_per_kg" id="max_price_per_kg" class="form-control" t-att-value="values.get('max_price_per_kg')"/></div>
+                        <div class="col-12"><div class="form-check">
+                            <input type="checkbox" class="form-check-input" name="accept_hazardous" id="accept_hazardous" t-att-checked="'checked' if values.get('accept_hazardous') else None"/>
+                            <label class="form-check-label" for="accept_hazardous">J'accepte les matieres dangereuses</label></div></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="max_disclosure">Divulgation maximale de mon identite</label>
+                        <select name="max_disclosure" id="max_disclosure" class="form-select">
+                            <option value="0" t-att-selected="'selected' if values.get('max_disclosure') == '0' else None">Anonyme uniquement</option>
+                            <option value="1" t-att-selected="'selected' if values.get('max_disclosure') == '1' else None">Jusqu'au profil sectoriel</option>
+                            <option value="2" t-att-selected="'selected' if values.get('max_disclosure', '2') == '2' else None">Jusqu'a l'identite complete</option>
+                        </select>
+                        <div class="form-text">L'identite n'est jamais revelee avant l'accord des deux parties, et jamais au-dela de ce niveau.</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="note">Note (visible de la contrepartie : n'y mettez pas votre nom)</label>
+                        <textarea name="note" id="note" rows="2" maxlength="500" class="form-control" t-out="values.get('note')"/>
+                    </div>
+                    <button type="submit" class="btn btn-outline-secondary">Enregistrer le brouillon</button>
+                    <button type="submit" name="publish" value="1" class="btn btn-primary">Enregistrer et publier</button>
+                    <a href="/my/ecosymbio/listings" class="btn btn-link">Retour</a>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- Opportunites -->
+    <template id="portal_opportunities" name="EcoSymbio opportunities">
+        <t t-call="portal.portal_layout">
+            <div class="container pb-5">
+                <h2 class="mb-3">EcoSymbio</h2>
+                <t t-call="ecosymbio_ai.portal_nav"/>
+                <table class="table align-middle">
+                    <thead><tr><th>Opportunite</th><th>Matiere</th><th class="text-end">Quantite</th><th>Contrepartie</th><th class="text-end">Score</th><th>Statut</th></tr></thead>
+                    <tbody>
+                        <tr t-if="not matches"><td colspan="6" class="text-muted">Aucune opportunite pour le moment. Publiez un surplus ou un besoin : le moteur cherche automatiquement.</td></tr>
+                        <tr t-foreach="matches" t-as="m">
+                            <td><a t-attf-href="/my/ecosymbio/opportunity/#{m['id']}" t-out="m['name']"/></td>
+                            <td><t t-out="m['material']"/><span t-if="m['material'] != m['need_material']" class="text-muted"> -> <t t-out="m['need_material']"/></span></td>
+                            <td class="text-end"><t t-out="'%.0f' % m['quantity']"/> kg</td>
+                            <td t-out="m['counterpart']"/>
+                            <td class="text-end"><t t-out="'%.2f' % m['score']"/></td>
+                            <td><span t-attf-class="badge text-bg-#{m['state_color']}" t-out="m['state_label']"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_opportunity" name="EcoSymbio opportunity">
+        <t t-call="portal.portal_layout">
+            <div class="container pb-5">
+                <h2 class="mb-3">EcoSymbio</h2>
+                <t t-call="ecosymbio_ai.portal_nav"/>
+                <div t-if="error" class="alert alert-warning" t-out="error"/>
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div><h4 class="mb-1" t-out="match['name']"/>
+                        <div class="text-muted"><t t-out="match['material']"/><t t-if="match['material'] != match['need_material']"> -> <t t-out="match['need_material']"/></t>
+                            - <t t-out="'%.0f' % match['quantity']"/> kg - distance : <t t-out="match['distance_band']"/></div></div>
+                    <span t-attf-class="badge text-bg-#{match['state_color']} fs-6" t-out="match['state_label']"/>
+                </div>
+                <div class="row g-3">
+                    <div class="col-lg-7">
+                        <div class="card mb-3"><div class="card-header fw-bold">Pourquoi cette opportunite (score <t t-out="'%.2f' % match['score']"/>)</div>
+                            <div class="card-body">
+                                <t t-foreach="match['scores']" t-as="sc">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div style="width: 130px;" t-out="sc[0]"/>
+                                        <div class="progress flex-grow-1" style="height: 12px;">
+                                            <div class="progress-bar" role="progressbar" t-attf-style="width: #{'%d' % (sc[1] * 100)}%;"/></div>
+                                        <div class="ps-2" style="width: 50px;" t-out="'%.2f' % sc[1]"/>
+                                    </div>
+                                </t>
+                                <pre class="small text-muted mt-3 mb-0" style="white-space: pre-wrap; font-family: inherit;" t-out="match['explanation']"/>
+                            </div></div>
+                        <div class="card"><div class="card-header fw-bold">Impact estime si l'echange a lieu</div>
+                            <div class="card-body">
+                                <div class="fs-4 fw-bold"><t t-out="'%.0f' % match['co2'][1]"/> kg CO2e evites</div>
+                                <div class="text-muted">fourchette : <t t-out="'%.0f' % match['co2'][0]"/> a <t t-out="'%.0f' % match['co2'][2]"/> kg</div>
+                                <p class="small text-muted mt-2 mb-0">Estimation fondee sur les facteurs DESNZ 2026 (contexte britannique applique a la Tunisie).
+                                    <t t-if="not match['co2_validated']">Au moins un facteur n'est pas encore valide.</t></p>
+                            </div></div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="card mb-3"><div class="card-header fw-bold">Contrepartie</div>
+                            <div class="card-body">
+                                <div class="fs-5" t-out="match['counterpart']"/>
+                                <div class="small text-muted mb-2">Niveau de divulgation : <t t-out="match['level_label']"/></div>
+                                <div t-if="match['contact']">Contact : <t t-out="match['contact']"/></div>
+                                <p t-if="match['level'] == '0'" class="small text-muted mb-0">Son identite sera revelee progressivement : profil sectoriel
+                                    des qu'une partie est interessee, identite complete apres l'accord des deux.</p>
+                            </div></div>
+                        <div class="card"><div class="card-header fw-bold">Votre reponse</div>
+                            <div class="card-body">
+                                <div class="small mb-1">Vous : <b t-out="match['my_state']"/></div>
+                                <div class="small mb-3">Contrepartie : <b t-out="match['their_state']"/></div>
+                                <form t-foreach="match['answers']" t-as="ans" method="post" t-attf-action="/my/ecosymbio/opportunity/#{match['id']}/respond" class="d-inline">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button name="decision" t-att-value="ans[0]" t-attf-class="btn #{ans[2]} me-1 mb-1" t-out="ans[1]"/>
+                                </form>
+                                <p t-if="not match['answers']" class="small text-muted mb-0">Aucune action possible pour le moment.</p>
+                            </div></div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Echanges -->
+    <template id="portal_exchanges" name="EcoSymbio exchanges">
+        <t t-call="portal.portal_layout">
+            <div class="container pb-5">
+                <h2 class="mb-3">EcoSymbio</h2>
+                <t t-call="ecosymbio_ai.portal_nav"/>
+                <table class="table align-middle">
+                    <thead><tr><th>Echange</th><th>Matiere</th><th class="text-end">Quantite</th><th>Contrepartie</th><th class="text-end">CO2e (typique)</th><th>Statut</th><th/></tr></thead>
+                    <tbody>
+                        <tr t-if="not transactions"><td colspan="7" class="text-muted">Aucun echange. Un echange est cree quand les deux parties acceptent une opportunite.</td></tr>
+                        <tr t-foreach="transactions" t-as="t">
+                            <td t-out="t['name']"/>
+                            <td t-out="t['material']"/>
+                            <td class="text-end"><t t-out="'%.0f' % t['quantity']"/> kg</td>
+                            <td t-out="t['counterpart']"/>
+                            <td class="text-end"><t t-out="'%.0f' % t['co2'][1]"/> kg</td>
+                            <td><span t-attf-class="badge text-bg-#{t['state_color']}" t-out="t['state_label']"/>
+                                <div t-if="t['state'] == 'planned'" class="small text-muted">
+                                    Vous : <t t-out="'confirme' if t['my_confirmed'] else 'a confirmer'"/> - Contrepartie : <t t-out="'confirme' if t['their_confirmed'] else 'en attente'"/></div></td>
+                            <td class="text-end">
+                                <form t-if="t['can_confirm']" method="post" t-attf-action="/my/ecosymbio/exchange/#{t['id']}/confirm">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button class="btn btn-sm btn-success">Confirmer la realisation</button>
+                                </form></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+</odoo>

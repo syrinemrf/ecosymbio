@@ -79,6 +79,7 @@ class Match(models.Model):
     their_state = fields.Selection(PARTY_STATES, compute="_compute_viewpoint")
     counterpart_label = fields.Char(compute="_compute_counterpart")
     counterpart_name = fields.Char(compute="_compute_counterpart")
+    counterpart_contact = fields.Char(compute="_compute_counterpart")
 
     _sql_constraints = [
         ("pair_uniq", "unique(surplus_id, need_id)", "This surplus and this need are already matched."),
@@ -94,7 +95,8 @@ class Match(models.Model):
     @api.depends("distance_km")
     def _compute_distance_band(self):
         for rec in self:
-            rec.distance_band = scoring.distance_band(rec.distance_km) if rec.distance_km else "distance inconnue"
+            km = rec.sudo().distance_km  # champ reserve aux internes : seule la tranche est exposee
+            rec.distance_band = scoring.distance_band(km) if km else "distance inconnue"
 
     @api.depends("state", "surplus_id.max_disclosure", "need_id.max_disclosure")
     def _compute_disclosure_level(self):
@@ -134,6 +136,7 @@ class Match(models.Model):
             if internal and not rec._user_side():
                 rec.counterpart_label = "%s -> %s" % (s.supplier_id.name, s.receiver_id.name)
                 rec.counterpart_name = rec.counterpart_label
+                rec.counterpart_contact = False
                 continue
             side = rec._user_side()
             other = s.receiver_id if side == "supplier" else s.supplier_id
@@ -142,6 +145,7 @@ class Match(models.Model):
             if level == 0:
                 rec.counterpart_label = "Entreprise du secteur %s (anonyme)" % sector
                 rec.counterpart_name = False
+                rec.counterpart_contact = False
             elif level == 1:
                 bits = [other.ecosymbio_activity or sector]
                 if other.ecosymbio_governorate:
@@ -149,9 +153,11 @@ class Match(models.Model):
                 bits.append("verifiee" if other.ecosymbio_verified else "non verifiee")
                 rec.counterpart_label = " - ".join(bits)
                 rec.counterpart_name = False
+                rec.counterpart_contact = False
             else:
                 rec.counterpart_name = other.name
                 rec.counterpart_label = other.name
+                rec.counterpart_contact = " - ".join(filter(None, [other.email, other.phone])) or False
 
     # ---------------------------------------------------------------- workflow
 

@@ -1,15 +1,14 @@
 from datetime import timedelta
 
 from odoo import fields
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import HttpCase, TransactionCase
 
 
-class EcoCase(TransactionCase):
+class EcoMixin:
     """Entreprises fictives A (TextilePro), B (GreenBuild) et C (MetalSud) + utilitaires."""
 
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def eco_setup(cls):
         cls.env = cls.env(context=dict(cls.env.context, ecosymbio_no_auto_run=True, tracking_disable=True))
         cls.today = fields.Date.context_today(cls.env["res.partner"])
         Partner = cls.env["res.partner"]
@@ -56,6 +55,20 @@ class EcoCase(TransactionCase):
     def portal_user(cls, company, login):
         contact = cls.env["res.partner"].create({"name": "Contact " + company.name, "parent_id": company.id})
         return cls.env["res.users"].with_context(no_reset_password=True).create({
-            "name": "Portal " + company.name, "login": login, "partner_id": contact.id,
+            "name": "Portal " + company.name, "login": login, "password": login, "partner_id": contact.id,
             "groups_id": [(6, 0, [cls.env.ref("base.group_portal").id])],
         })
+
+
+class EcoCase(EcoMixin, TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.eco_setup()
+
+
+class EcoHttpCase(EcoMixin, HttpCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.eco_setup()

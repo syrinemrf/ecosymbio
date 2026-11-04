@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 USER_GROUP = "ecosymbio_ai.group_ecosymbio_user"
 
@@ -30,6 +30,12 @@ class Transaction(models.Model):
     co2_typical = fields.Float(string="CO2e avoided, typical (kg)")
     co2_high = fields.Float(string="CO2e avoided, high (kg)")
     co2_validated = fields.Boolean(string="Factors validated")
+    supplier_confirmed = fields.Boolean(groups=USER_GROUP, copy=False)
+    receiver_confirmed = fields.Boolean(groups=USER_GROUP, copy=False)
+    my_side = fields.Selection([("supplier", "Supplier"), ("receiver", "Receiver")], compute="_compute_viewpoint")
+    my_confirmed = fields.Boolean(compute="_compute_viewpoint")
+    their_confirmed = fields.Boolean(compute="_compute_viewpoint")
+    counterpart_label = fields.Char(compute="_compute_viewpoint")
     waste_avoided_kg = fields.Float(compute="_compute_realised", store=True)
     value_recovered = fields.Float(compute="_compute_realised", store=True)
 
@@ -41,6 +47,35 @@ class Transaction(models.Model):
             done = rec.state == "done"
             rec.waste_avoided_kg = rec.quantity_kg if done else 0.0
             rec.value_recovered = rec.price_total if done else 0.0
+
+    @api.depends_context("uid")
+    @api.depends("state", "match_id")
+    def _compute_viewpoint(self):
+        for rec in self:
+            match = rec.sudo().match_id.with_env(rec.env)  # le niveau de divulgation s'applique a l'utilisateur
+            side = match._user_side()
+            s = rec.sudo()
+            rec.my_side = side or False
+            mine = {"supplier": s.supplier_confirmed, "receiver": s.receiver_confirmed}
+            theirs = {"supplier": s.receiver_confirmed, "receiver": s.supplier_confirmed}
+            rec.my_confirmed = mine.get(side, False)
+            rec.their_confirmed = theirs.get(side, False)
+            rec.counterpart_label = match.counterpart_label
+
+    def action_confirm(self):
+        """Confirmation par l'entreprise connectee ; l'echange est realise quand les deux ont confirme."""
+        self.check_access_rule("read")
+        for rec in self:
+            side = rec.sudo().match_id.with_env(rec.env)._user_side()
+            if not side:
+                raise AccessError(_("Only the companies involved can confirm an exchange."))
+            if rec.sudo().state != "planned":
+                raise UserError(_("Only a planned exchange can be confirmed."))
+            s = rec.sudo()
+            s.write({"%s_confirmed" % side: True})
+            if s.supplier_confirmed and s.receiver_confirmed:
+                s.action_done()
+        return True
 
     @api.model_create_multi
     def create(self, vals_list):

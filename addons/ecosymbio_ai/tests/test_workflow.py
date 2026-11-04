@@ -73,3 +73,32 @@ class TestWorkflow(EcoCase):
         self.match.action_manager_set("supplier", "accepted")
         with self.assertRaises(UserError):
             self.match.action_manager_set("supplier", "interested")
+
+    def test_two_party_confirmation_completes_the_exchange(self):
+        self.match.action_manager_set("supplier", "accepted")
+        self.match.action_manager_set("receiver", "accepted")
+        trx = self.match.transaction_ids
+        ua = self.portal_user(self.a, "wa@test.eco")
+        ub = self.portal_user(self.b, "wb@test.eco")
+        trx.with_user(ua).action_confirm()
+        self.assertEqual((trx.state, trx.supplier_confirmed, trx.receiver_confirmed), ("planned", True, False))
+        self.assertTrue(trx.with_user(ua).my_confirmed)
+        self.assertFalse(trx.with_user(ua).their_confirmed)
+        trx.with_user(ub).action_confirm()
+        self.assertEqual(trx.state, "done")
+
+    def test_outsider_cannot_confirm(self):
+        self.match.action_manager_set("supplier", "accepted")
+        self.match.action_manager_set("receiver", "accepted")
+        uc = self.portal_user(self.c, "wc@test.eco")
+        with self.assertRaises(Exception):
+            self.match.transaction_ids.with_user(uc).action_confirm()
+        self.assertEqual(self.match.transaction_ids.state, "planned")
+
+    def test_contact_is_only_revealed_at_level_2(self):
+        self.a.write({"email": "contact@textilepro.tn", "phone": "+216 71 000 000"})
+        ub = self.portal_user(self.b, "wb2@test.eco")
+        self.assertFalse(self.match.with_user(ub).counterpart_contact)
+        self.match.action_manager_set("supplier", "accepted")
+        self.match.action_manager_set("receiver", "accepted")
+        self.assertIn("contact@textilepro.tn", self.match.with_user(ub).counterpart_contact)

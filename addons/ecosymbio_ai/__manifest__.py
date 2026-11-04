@@ -1,7 +1,7 @@
 {
     "name": "EcoSymbio AI",
     "summary": "Industrial symbiosis network with explainable surplus and needs matching",
-    "version": "17.0.0.2.0",
+    "version": "17.0.0.3.0",
     "category": "Sustainability",
     "author": "Syrine Maaref",
     "license": "LGPL-3",
@@ -11,6 +11,7 @@
         "security/ir.model.access.csv",
         "data/sequences.xml",
         "data/reference_data.xml",
+        "data/emission_factors.xml",
         "data/engine_data.xml",
         "views/res_partner_views.xml",
         "views/reference_views.xml",

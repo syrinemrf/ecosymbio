@@ -92,6 +92,8 @@ class Demo(models.AbstractModel):
             rec = model.search([("note", "=", tag)], limit=1)
             if not rec:
                 rec = model.create(dict(vals, note=tag, state="active"))
+            else:
+                rec.write(vals)  # les annonces de demo reviennent a leur definition de reference
             if model._name == "ecosymbio.surplus":
                 created |= rec
             else:

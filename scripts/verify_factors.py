@@ -1,4 +1,4 @@
-"""Verifie que chaque facteur d'emission de reference_data.xml correspond a la cellule citee du fichier source.
+"""Verifie que chaque facteur d'emission de emission_factors.xml correspond a la cellule citee du fichier source.
 
 Usage : python scripts/verify_factors.py [chemin_du_xlsx]
 Sans argument, utilise data/sources/ghg-conversion-factors-2026-full-set.xlsx.
@@ -12,7 +12,7 @@ from pathlib import Path
 import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
-XML = ROOT / "addons" / "ecosymbio_ai" / "data" / "reference_data.xml"
+XML = ROOT / "addons" / "ecosymbio_ai" / "data" / "emission_factors.xml"
 DEFAULT = ROOT / "data" / "sources" / "ghg-conversion-factors-2026-full-set.xlsx"
 
 

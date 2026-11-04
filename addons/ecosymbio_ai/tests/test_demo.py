@@ -33,3 +33,13 @@ class TestDemo(TransactionCase):
         result = action.run()
         self.assertEqual(result["tag"], "display_notification")
         self.assertTrue(self.env["ecosymbio.match"].search_count([]))
+
+    def test_demo_reload_restores_reference_announcements(self):
+        demo = self.env["ecosymbio.demo"].with_context(tracking_disable=True)
+        demo._load_demo()
+        need = self.env["ecosymbio.need"].search([("note", "=", "demo-6")])
+        owner = need.partner_id
+        need.partner_id = self.env["res.partner"].search([("name", "=", "BoisCap")], limit=1)
+        demo._load_demo()
+        self.assertEqual(need.partner_id, owner)
+        self.assertEqual(owner.name, "ElevageCap")

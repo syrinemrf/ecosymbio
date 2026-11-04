@@ -7,6 +7,8 @@ Principes de securite :
 - les gabarits ne recoivent que des dictionnaires de champs choisis explicitement ;
 - les actions engageantes (reponse, confirmation) passent par des methodes qui reverifient l'appartenance.
 """
+import functools
+
 from werkzeug.exceptions import NotFound
 
 from odoo import _, http
@@ -40,6 +42,24 @@ ANSWER_LABELS = {
 }
 
 
+class NotMember(Exception):
+    """Compte non rattache a une entreprise membre."""
+
+
+def _guard(func):
+    """404 (la page n'existe pas pour ce compte) mais avec une explication lisible."""
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        try:
+            return func(*args, **kwargs)
+        except NotMember:
+            user = request.env.user
+            return request.render("ecosymbio_ai.portal_not_member", {
+                "login": user.login, "is_internal": user._is_internal(),
+            }, status=404)
+    return wrapper
+
+
 def _float(value, default=0.0):
     try:
         return float(str(value).replace(",", ".")) if value not in (None, "") else default
@@ -54,7 +74,7 @@ class EcoSymbioPortal(CustomerPortal):
         """Entreprise membre de l'utilisateur connecte, sinon 404 (la page n'existe pas pour lui)."""
         company = request.env.user.partner_id.commercial_partner_id
         if not company.sudo().ecosymbio_member:
-            raise NotFound()
+            raise NotMember()
         return company
 
     def _listing(self, kind, record_id):
@@ -143,6 +163,7 @@ class EcoSymbioPortal(CustomerPortal):
     # ---------------------------------------------------------------- dashboard
 
     @http.route("/my/ecosymbio", type="http", auth="user", website=True)
+    @_guard
     def ecosymbio_dashboard(self, **kw):
         company = self._company()
         env = request.env
@@ -163,6 +184,7 @@ class EcoSymbioPortal(CustomerPortal):
     # ----------------------------------------------------------------- listings
 
     @http.route("/my/ecosymbio/listings", type="http", auth="user", website=True)
+    @_guard
     def ecosymbio_listings(self, **kw):
         self._company()
         env = request.env
@@ -181,6 +203,7 @@ class EcoSymbioPortal(CustomerPortal):
         )
 
     @http.route("/my/ecosymbio/<string:kind>/new", type="http", auth="user", website=True)
+    @_guard
     def ecosymbio_listing_new(self, kind, **kw):
         self._company()
         if kind not in LISTING_MODELS:
@@ -188,6 +211,7 @@ class EcoSymbioPortal(CustomerPortal):
         return self._listing_form(kind)
 
     @http.route("/my/ecosymbio/<string:kind>/<int:record_id>", type="http", auth="user", website=True)
+    @_guard
     def ecosymbio_listing_edit(self, kind, record_id, **kw):
         self._company()
         record = self._listing(kind, record_id)
@@ -210,6 +234,7 @@ class EcoSymbioPortal(CustomerPortal):
         return values
 
     @http.route("/my/ecosymbio/<string:kind>/save", type="http", auth="user", methods=["POST"], website=True)
+    @_guard
     def ecosymbio_listing_save(self, kind, record_id=None, publish=None, **post):
         company = self._company()
         if kind not in LISTING_MODELS:
@@ -251,6 +276,7 @@ class EcoSymbioPortal(CustomerPortal):
 
     @http.route("/my/ecosymbio/<string:kind>/<int:record_id>/action", type="http", auth="user",
                 methods=["POST"], website=True)
+    @_guard
     def ecosymbio_listing_action(self, kind, record_id, action=None, **kw):
         self._company()
         record = self._listing(kind, record_id)
@@ -268,6 +294,7 @@ class EcoSymbioPortal(CustomerPortal):
     # ------------------------------------------------------------ opportunities
 
     @http.route("/my/ecosymbio/opportunities", type="http", auth="user", website=True)
+    @_guard
     def ecosymbio_opportunities(self, **kw):
         self._company()
         matches = request.env["ecosymbio.match"].search([("state", "!=", "expired")])
@@ -277,6 +304,7 @@ class EcoSymbioPortal(CustomerPortal):
         )
 
     @http.route("/my/ecosymbio/opportunity/<int:match_id>", type="http", auth="user", website=True)
+    @_guard
     def ecosymbio_opportunity(self, match_id, **kw):
         self._company()
         match = self._match(match_id)
@@ -287,6 +315,7 @@ class EcoSymbioPortal(CustomerPortal):
 
     @http.route("/my/ecosymbio/opportunity/<int:match_id>/respond", type="http", auth="user",
                 methods=["POST"], website=True)
+    @_guard
     def ecosymbio_respond(self, match_id, decision=None, **kw):
         self._company()
         match = self._match(match_id)
@@ -299,6 +328,7 @@ class EcoSymbioPortal(CustomerPortal):
     # ---------------------------------------------------------------- exchanges
 
     @http.route("/my/ecosymbio/exchanges", type="http", auth="user", website=True)
+    @_guard
     def ecosymbio_exchanges(self, **kw):
         self._company()
         transactions = request.env["ecosymbio.transaction"].search([])
@@ -309,6 +339,7 @@ class EcoSymbioPortal(CustomerPortal):
 
     @http.route("/my/ecosymbio/exchange/<int:trx_id>/confirm", type="http", auth="user", methods=["POST"],
                 website=True)
+    @_guard
     def ecosymbio_exchange_confirm(self, trx_id, **kw):
         self._company()
         trx = request.env["ecosymbio.transaction"].browse(trx_id)

@@ -3,7 +3,7 @@
     <!-- Entree dans l'accueil du portail -->
     <template id="portal_my_home_ecosymbio" name="EcoSymbio entry" inherit_id="portal.portal_my_home" priority="40">
         <xpath expr="//div[@id='portal_common_category']" position="inside">
-            <t t-call="portal.portal_docs_entry">
+            <t t-call="portal.portal_docs_entry" t-if="request.env.user.partner_id.commercial_partner_id.sudo().ecosymbio_member">
                 <t t-set="icon" t-value="'/portal/static/src/img/portal-connection.svg'"/>
                 <t t-set="title">EcoSymbio</t>
                 <t t-set="text">Surplus, besoins et opportunites de symbiose industrielle</t>
@@ -12,6 +12,24 @@
                 <t t-set="config_card" t-value="True"/>
             </t>
         </xpath>
+    </template>
+
+    <!-- Compte non rattache a une entreprise membre -->
+    <template id="portal_not_member" name="EcoSymbio not a member">
+        <t t-call="portal.portal_layout">
+            <div class="container pb-5" style="max-width: 720px;">
+                <h2 class="mb-3">EcoSymbio</h2>
+                <div class="alert alert-warning">
+                    Le compte <b t-out="login"/> n'est rattache a aucune entreprise membre d'EcoSymbio.
+                </div>
+                <p t-if="is_internal">C'est un compte interne (par exemple <i>admin</i>) : il gere la plateforme depuis le
+                    <a href="/web">back-office</a>. Pour voir le portail entreprise, deconnectez-vous puis connectez-vous
+                    avec un compte portail d'entreprise, par exemple <code>textilepro@demo.ecosymbio</code>
+                    (apres avoir charge le jeu de demonstration).</p>
+                <p t-else="">Demandez a l'administrateur de rattacher votre contact a une entreprise membre.</p>
+                <a href="/my" class="btn btn-outline-secondary">Retour a mon compte</a>
+            </div>
+        </t>
     </template>
 
     <!-- Navigation commune -->

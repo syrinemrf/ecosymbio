@@ -46,7 +46,10 @@ class TestPortal(EcoHttpCase):
         self.portal_user(outsider, "out@test.eco")
         self.login("out@test.eco")
         for path in ("/my/ecosymbio", "/my/ecosymbio/listings", "/my/ecosymbio/opportunities"):
-            self.assertEqual(self.get(path).status_code, 404, path)
+            res = self.get(path)
+            self.assertEqual(res.status_code, 404, path)
+            self.assertIn("aucune entreprise membre", res.text)
+        self.assertNotIn("Surplus, besoins et opportunites", self.get("/my").text)
 
     def test_pages_render_for_a_member(self):
         self.login("a@test.eco")

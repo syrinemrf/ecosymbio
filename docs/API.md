@@ -44,7 +44,7 @@ curl -X POST "$ODOO/ecosymbio/api/v1/surplus?publish=1" \
 * Champs d'un surplus : `material`, `quantity`, `unit` (`kg`/`t`), `date_from`, `date_to`, `recurrence`,
   `min_lot_kg`, `unit_price`, `max_disclosure`, `note`. Champs d'un besoin : idem, plus `max_distance_km`,
   `max_price_per_kg`, `accept_hazardous` (sans `min_lot_kg` ni `unit_price`).
-* Le même moteur sert à l'import CSV du portail (*Mes annonces > Importer*), avec aperçu avant confirmation. Les
+* Le même moteur sert à l'import CSV du portail (*Mes annonces > Importer un fichier CSV*), avec aperçu avant confirmation. Les
   en-têtes français ou anglais sont acceptés (`matiere`, `quantite`, `unite`, `date_debut`, `reference_externe`…).
 
 ## Limites connues

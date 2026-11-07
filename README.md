@@ -20,7 +20,7 @@ odoo-bin -c conf/odoo.conf -d ecosymbio_dev -i ecosymbio_ai     # première inst
 odoo-bin -c conf/odoo.conf -d ecosymbio_dev -u ecosymbio_ai     # après une mise à jour du code
 ```
 
-Puis *Paramètres > Données de démonstration* ou la commande « Charger la démo » du module. Les entreprises de
+Puis, dans le menu EcoSymbio > Configuration, « Load demonstration dataset » (administrateur EcoSymbio). Les entreprises de
 démonstration sont **fictives** et signalées comme telles. Ouvrir une session portail dans une fenêtre privée,
 sur `…/web/login?db=ecosymbio_dev`.
 

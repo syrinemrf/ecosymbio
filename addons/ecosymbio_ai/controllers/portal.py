@@ -7,7 +7,9 @@ Principes de securite :
 - les gabarits ne recoivent que des dictionnaires de champs choisis explicitement ;
 - les actions engageantes (reponse, confirmation) passent par des methodes qui reverifient l'appartenance.
 """
+import csv
 import functools
+import io
 
 from werkzeug.exceptions import NotFound
 
@@ -290,6 +292,98 @@ class EcoSymbioPortal(CustomerPortal):
         if allowed[action]:
             methods[action]()
         return request.redirect("/my/ecosymbio/listings")
+
+    # ------------------------------------------------------------------- import
+
+    IMPORT_COLUMNS = {
+        "surplus": ["external_ref", "material", "quantity", "unit", "date_from", "date_to", "recurrence",
+                    "min_lot_kg", "unit_price", "max_disclosure", "note"],
+        "need": ["external_ref", "material", "quantity", "unit", "date_from", "date_to", "recurrence",
+                 "max_distance_km", "max_price_per_kg", "accept_hazardous", "max_disclosure", "note"],
+    }
+
+    @http.route("/my/ecosymbio/import", type="http", auth="user", website=True)
+    @_guard
+    def ecosymbio_import(self, **kw):
+        self._company()
+        return self._render("ecosymbio_ai.portal_import", page_name="ecosymbio_listings",
+                            materials=request.env["ecosymbio.material"].search([]))
+
+    @http.route("/my/ecosymbio/import/template/<string:kind>", type="http", auth="user", website=True)
+    @_guard
+    def ecosymbio_import_template(self, kind, **kw):
+        self._company()
+        kind = kind.removesuffix(".csv")
+        if kind not in LISTING_MODELS:
+            raise NotFound()
+        codes = [m.code for m in request.env["ecosymbio.material"].search([("code", "!=", False)], limit=2)]
+        columns = self.IMPORT_COLUMNS[kind]
+        sample = {"external_ref": "ERP-0001", "material": codes[0] if codes else "COTTON_SCRAP", "quantity": "500",
+                  "unit": "kg", "date_from": "2026-12-01", "date_to": "2027-03-31", "recurrence": "none",
+                  "min_lot_kg": "100", "unit_price": "0", "max_distance_km": "150", "max_price_per_kg": "0",
+                  "accept_hazardous": "non", "max_disclosure": "2", "note": ""}
+        out = io.StringIO()
+        writer = csv.writer(out, delimiter=";")
+        writer.writerow(columns)
+        writer.writerow([sample[c] for c in columns])
+        return request.make_response("\ufeff" + out.getvalue(), headers=[
+            ("Content-Type", "text/csv; charset=utf-8"),
+            ("Content-Disposition", f"attachment; filename=ecosymbio_{kind}_modele.csv"),
+        ])
+
+    def _import_rows(self, kind, text):
+        service = request.env["ecosymbio.import"]
+        return service.validate(kind, service.read_csv(text))
+
+    @staticmethod
+    def _import_row_view(row):
+        vals = row.get("vals") or {}
+        return {
+            "line": row["line"], "errors": row["errors"], "status": row.get("status"),
+            "material": request.env["ecosymbio.material"].browse(vals["material_id"]).name if vals else "",
+            "quantity": f"{vals['quantity']:g} {vals['unit']}" if vals else "",
+            "reference": row["record"].reference if row.get("record") else "",
+            "external_ref": vals.get("external_ref") or "",
+        }
+
+    @http.route("/my/ecosymbio/import/preview", type="http", auth="user", methods=["POST"], website=True)
+    @_guard
+    def ecosymbio_import_preview(self, kind=None, publish=None, **post):
+        self._company()
+        if kind not in LISTING_MODELS:
+            raise NotFound()
+        upload = request.httprequest.files.get("file")
+        try:
+            if not upload or not upload.filename:
+                raise ValidationError(_("Choisissez un fichier CSV."))
+            text = request.env["ecosymbio.import"].decode(upload.read(1_000_001))
+            rows = self._import_rows(kind, text)
+        except (ValidationError, UserError) as exc:
+            return self._render("ecosymbio_ai.portal_import", page_name="ecosymbio_listings", error=str(exc), kind=kind,
+                                materials=request.env["ecosymbio.material"].search([]))
+        views = [self._import_row_view(r) for r in rows]
+        return self._render("ecosymbio_ai.portal_import_preview", page_name="ecosymbio_listings", kind=kind,
+                            rows=views, n_ok=sum(1 for r in rows if not r["errors"]),
+                            n_error=sum(1 for r in rows if r["errors"]), payload=text, publish=bool(publish),
+                            filename=upload.filename)
+
+    @http.route("/my/ecosymbio/import/confirm", type="http", auth="user", methods=["POST"], website=True)
+    @_guard
+    def ecosymbio_import_confirm(self, kind=None, payload=None, publish=None, **post):
+        company = self._company()
+        if kind not in LISTING_MODELS or not payload:
+            raise NotFound()
+        try:
+            rows = self._import_rows(kind, payload)
+        except (ValidationError, UserError) as exc:
+            return self._render("ecosymbio_ai.portal_import", page_name="ecosymbio_listings", error=str(exc), kind=kind,
+                                materials=request.env["ecosymbio.material"].search([]))
+        rows = request.env["ecosymbio.import"].commit(kind, company, rows, publish=bool(publish))
+        views = [self._import_row_view(r) for r in rows]
+        return self._render("ecosymbio_ai.portal_import_result", page_name="ecosymbio_listings", kind=kind, rows=views,
+                            n_created=sum(1 for r in views if r["status"] == "created"),
+                            n_updated=sum(1 for r in views if r["status"] == "updated"),
+                            n_error=sum(1 for r in views if r["status"] == "error"), published=bool(publish))
 
     # ------------------------------------------------------------ opportunities
 

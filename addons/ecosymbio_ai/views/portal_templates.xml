@@ -116,7 +116,8 @@
                 <t t-call="ecosymbio_ai.portal_nav"/>
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <h4 class="mb-0">Mes surplus</h4>
-                    <a href="/my/ecosymbio/surplus/new" class="btn btn-primary btn-sm">Nouveau surplus</a>
+                    <div><a href="/my/ecosymbio/import" class="btn btn-outline-secondary btn-sm">Importer un fichier CSV</a>
+                    <a href="/my/ecosymbio/surplus/new" class="btn btn-primary btn-sm">Nouveau surplus</a></div>
                 </div>
                 <t t-call="ecosymbio_ai.portal_listing_table"><t t-set="rows" t-value="surpluses"/></t>
                 <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
@@ -201,6 +202,95 @@
                     <button type="submit" name="publish" value="1" class="btn btn-primary">Enregistrer et publier</button>
                     <a href="/my/ecosymbio/listings" class="btn btn-link">Retour</a>
                 </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- Import CSV -->
+    <template id="portal_import" name="EcoSymbio import">
+        <t t-call="portal.portal_layout">
+            <div class="container pb-5" style="max-width: 860px;">
+                <h2 class="mb-3">Importer des annonces</h2>
+                <t t-call="ecosymbio_ai.portal_nav"/>
+                <div t-if="error" class="alert alert-danger" t-out="error"/>
+                <p>Exportez vos surplus ou vos besoins depuis votre ERP ou votre tableur au format CSV, puis chargez le fichier.
+                    Vous verrez le resultat ligne par ligne <b>avant</b> que quoi que ce soit soit enregistre.</p>
+                <form method="post" action="/my/ecosymbio/import/preview" enctype="multipart/form-data" class="card card-body mb-4">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4"><label class="form-label" for="kind">Type d'annonces</label>
+                            <select name="kind" id="kind" class="form-select">
+                                <option value="surplus" t-att-selected="'selected' if kind != 'need' else None">Surplus</option>
+                                <option value="need" t-att-selected="'selected' if kind == 'need' else None">Besoins</option></select></div>
+                        <div class="col-md-8"><label class="form-label" for="file">Fichier CSV (UTF-8, separateur ; , ou tabulation)</label>
+                            <input type="file" name="file" id="file" accept=".csv,text/csv" class="form-control" required="required"/></div>
+                        <div class="col-12"><div class="form-check">
+                            <input type="checkbox" class="form-check-input" name="publish" id="publish" value="1"/>
+                            <label class="form-check-label" for="publish">Publier directement les annonces importees (sinon : brouillons)</label></div></div>
+                        <div class="col-12"><button class="btn btn-primary">Verifier le fichier</button></div>
+                    </div>
+                </form>
+                <h5>Modeles de fichier</h5>
+                <p><a href="/my/ecosymbio/import/template/surplus.csv">Modele surplus</a> -
+                    <a href="/my/ecosymbio/import/template/need.csv">Modele besoins</a></p>
+                <ul class="small text-muted">
+                    <li><b>material</b> et <b>quantity</b> sont obligatoires. La matiere est le code ou le nom du catalogue.</li>
+                    <li><b>external_ref</b> (facultatif) est l'identifiant de la ligne dans votre ERP : reimporter la meme reference met l'annonce a jour au lieu d'en creer une seconde.</li>
+                    <li>Dates : AAAA-MM-JJ ou JJ/MM/AAAA. Unites : kg ou t. Decimales : point ou virgule.</li>
+                    <li>Les annonces sont toujours creees au nom de votre entreprise, quel que soit le contenu du fichier.</li>
+                </ul>
+                <details class="small"><summary>Matieres du catalogue (<t t-out="len(materials)"/>)</summary>
+                    <table class="table table-sm mt-2"><thead><tr><th>Code</th><th>Matiere</th></tr></thead><tbody>
+                        <tr t-foreach="materials" t-as="mat"><td><code t-out="mat.code"/></td><td t-out="mat.name"/></tr></tbody></table></details>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_import_preview" name="EcoSymbio import preview">
+        <t t-call="portal.portal_layout">
+            <div class="container pb-5">
+                <h2 class="mb-3">Verification de <span t-out="filename"/></h2>
+                <t t-call="ecosymbio_ai.portal_nav"/>
+                <div t-attf-class="alert alert-#{'success' if not n_error else 'warning'}">
+                    <b t-out="n_ok"/> ligne(s) valide(s), <b t-out="n_error"/> en erreur. Rien n'est encore enregistre.
+                    <t t-if="n_error"> Les lignes en erreur seront ignorees ; corrigez le fichier et rechargez-le pour les inclure.</t>
+                </div>
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Ligne</th><th>Ref. ERP</th><th>Matiere</th><th class="text-end">Quantite</th><th>Resultat</th></tr></thead>
+                    <tbody><tr t-foreach="rows" t-as="r" t-att-class="'table-danger' if r['errors'] else ''">
+                        <td t-out="r['line']"/><td t-out="r['external_ref']"/><td t-out="r['material']"/>
+                        <td class="text-end" t-out="r['quantity']"/>
+                        <td><t t-if="not r['errors']"><span class="badge text-bg-success">Valide</span></t>
+                            <t t-else=""><span t-foreach="r['errors']" t-as="e" class="d-block small" t-out="e"/></t></td>
+                    </tr></tbody>
+                </table>
+                <form method="post" action="/my/ecosymbio/import/confirm" class="d-inline">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="kind" t-att-value="kind"/>
+                    <input type="hidden" name="publish" t-att-value="'1' if publish else ''"/>
+                    <textarea name="payload" hidden="hidden" t-out="payload"/>
+                    <button t-if="n_ok" class="btn btn-primary">Importer <t t-out="n_ok"/> ligne(s)<t t-if="publish"> et publier</t></button>
+                </form>
+                <a href="/my/ecosymbio/import" class="btn btn-link">Choisir un autre fichier</a>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_import_result" name="EcoSymbio import result">
+        <t t-call="portal.portal_layout">
+            <div class="container pb-5">
+                <h2 class="mb-3">Import termine</h2>
+                <t t-call="ecosymbio_ai.portal_nav"/>
+                <div t-attf-class="alert alert-#{'success' if not n_error else 'warning'}">
+                    <b t-out="n_created"/> creee(s), <b t-out="n_updated"/> mise(s) a jour, <b t-out="n_error"/> en erreur.
+                    <t t-if="not published and (n_created or n_updated)"> Les annonces sont en brouillon : publiez-les depuis la liste.</t>
+                </div>
+                <table class="table table-sm" t-if="n_error">
+                    <thead><tr><th>Ligne</th><th>Probleme</th></tr></thead>
+                    <tbody><t t-foreach="rows" t-as="r"><tr t-if="r['status'] == 'error'"><td t-out="r['line']"/>
+                        <td><span t-foreach="r['errors']" t-as="e" class="d-block" t-out="e"/></td></tr></t></tbody>
+                </table>
+                <a href="/my/ecosymbio/listings" class="btn btn-primary">Voir mes annonces</a>
             </div>
         </t>
     </template>

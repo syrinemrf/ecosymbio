@@ -179,3 +179,42 @@ class TestPortal(EcoHttpCase):
         html = self.get("/my/ecosymbio").text
         self.assertIn("400 kg", html)
         self.assertIn("fourchette", html)
+
+    # ------------------------------------------------------------------ import
+
+    def _upload(self, path, text, **data):
+        data = dict(data, csrf_token=self.csrf("/my/ecosymbio/import"))
+        return self.url_open(path, data=data, files={"file": ("lot.csv", text.encode(), "text/csv")},
+                             allow_redirects=False)
+
+    def test_import_preview_then_confirm(self):
+        self.login("a@test.eco")
+        text = "external_ref;material;quantity\nP-1;COTTON_SCRAP;40\nP-2;INCONNU;5\n"
+        before = self.Surplus.search_count([])
+        res = self._upload("/my/ecosymbio/import/preview", text, kind="surplus")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("Matiere inconnue", res.text)
+        self.assertEqual(self.Surplus.search_count([]), before, "l'apercu n'enregistre rien")
+        payload = re.search(r'<textarea[^>]*name="payload"[^>]*>(.*?)</textarea>', res.text, re.S).group(1)
+        import html as _html
+        res = self.post("/my/ecosymbio/import/confirm", {"kind": "surplus", "payload": _html.unescape(payload)},
+                        csrf_from="/my/ecosymbio/import")
+        self.assertEqual(res.status_code, 200)
+        created = self.Surplus.search([("external_ref", "=", "P-1")])
+        self.assertEqual((created.partner_id, created.state), (self.a, "draft"))
+        self.assertFalse(self.Surplus.search([("external_ref", "=", "P-2")]))
+
+    def test_import_template_and_non_member(self):
+        self.login("a@test.eco")
+        res = self.get("/my/ecosymbio/import/template/need.csv")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("max_distance_km", res.text)
+        self.assertEqual(self.get("/my/ecosymbio/import/template/other.csv").status_code, 404)
+        outsider = self.env["res.partner"].create({"name": "Outsider 2", "is_company": True})
+        self.portal_user(outsider, "out2@test.eco")
+        self.login("out2@test.eco")
+        self.assertEqual(self.get("/my/ecosymbio/import").status_code, 404)
+
+    def test_import_page_renders(self):
+        self.login("a@test.eco")
+        self.assertIn("Importer des annonces", self.get("/my/ecosymbio/import").text)

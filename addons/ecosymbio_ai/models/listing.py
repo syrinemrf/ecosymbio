@@ -46,7 +46,16 @@ class ListingMixin(models.AbstractModel):
     )
     state = fields.Selection(STATES, default="draft", required=True, tracking=True, index=True)
     note = fields.Text()
+    external_ref = fields.Char(
+        string="External reference", index=True, copy=False,
+        help="Key of the announcement in the company's own ERP. Re-importing the same reference updates it.",
+    )
     active = fields.Boolean(default=True)
+
+    _sql_constraints = [
+        ("external_ref_uniq", "unique(partner_id, external_ref)",
+         "This external reference is already used by the same company."),
+    ]
 
     @api.depends("quantity", "unit")
     def _compute_quantity_kg(self):
@@ -124,7 +133,7 @@ class Surplus(models.Model):
     @api.depends("quantity_kg", "match_ids.state", "match_ids.quantity_kg")
     def _compute_available_kg(self):
         for rec in self:
-            committed = sum(m.quantity_kg for m in rec.match_ids.sudo() if m.state in ("interested", "agreed"))
+            committed = sum(m.quantity_kg for m in rec.sudo().match_ids if m.state in ("interested", "agreed"))
             rec.available_kg = max(0.0, rec.quantity_kg - committed)
 
 

@@ -135,6 +135,7 @@ class EcoSymbioPortal(CustomerPortal):
             "scores": [
                 ("Matiere", match.score_material), ("Quantite", match.score_quantity),
                 ("Distance", match.score_distance), ("Disponibilite", match.score_date), ("Impact", match.score_eco),
+                ("Precedents reels", match.score_precedent),
             ],
             "used_scores": (match.available_scores or "").split(","),
             "explanation": match.explanation, "co2": (match.co2_low, match.co2_typical, match.co2_high),

@@ -7,6 +7,7 @@ from . import engine_config
 from . import emission_factor
 from . import listing
 from . import listing_import
+from . import precedent
 from . import impact
 from . import match_run
 from . import match

@@ -4,9 +4,10 @@ import time
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
-from ..tools import scoring
+from ..tools import precedent, scoring
 
 SECTOR_LABEL_FALLBACK = "secteur non precise"
+PRECEDENT_CONFIG = precedent.Config(mode="kernel")   # lambda = 0.5, alpha = 1 : fixes a priori, voir l'evaluation
 
 
 class MatchRun(models.Model):
@@ -153,7 +154,8 @@ class MatchRun(models.Model):
             (c.material_from_id.id, c.material_to_id.id): c.score
             for c in env["ecosymbio.material.compatibility"].sudo().search([])
         }
-        return {"config": config, "compat": compat}
+        return {"config": config, "compat": compat, "precedents": env["ecosymbio.precedent"].sudo()._corpus(),
+                "prec_cache": {}}
 
     @staticmethod
     def _coords(partner):
@@ -215,6 +217,8 @@ class MatchRun(models.Model):
         if qty < s.min_lot_kg:
             return {"reason": "lot"}
 
+        s_prec, prec_evidence = self._precedent_score(s, n, ctx)
+
         impact = self.env["ecosymbio.impact"]._estimate(s.material_id, n.material_id, qty, distance)
         s_eco = None
         if impact and impact["virgin_typical"] > 0:
@@ -226,10 +230,28 @@ class MatchRun(models.Model):
         return {
             "scores": {
                 "material": s_mat, "quantity": scoring.quantity_score(s.quantity_kg, n.quantity_kg),
-                "distance": s_dist, "date": s_date, "eco": s_eco,
+                "distance": s_dist, "date": s_date, "eco": s_eco, "precedent": s_prec,
             },
+            "prec_evidence": prec_evidence,
             "mat_source": mat_source, "distance": distance, "impact": impact, "notes": notes,
         }
+
+    def _precedent_score(self, s, n, ctx):
+        """S_p : plausibilite de la filiere d'apres des echanges reels documentes (voir tools/precedent.py).
+
+        None (critere ignore, poids renormalises) si un code manque ou si aucun cas documente n'est assez proche :
+        l'absence de precedent n'est pas une preuve d'incompatibilite, la bibliotheque etant petite et europeenne.
+        """
+        ewc = s.material_id.ewc_code
+        donor = precedent.normalise_nace(s.partner_id.commercial_partner_id.ecosymbio_nace_code)
+        receiver = precedent.normalise_nace(n.partner_id.commercial_partner_id.ecosymbio_nace_code)
+        if not (ewc and donor and receiver and ctx["precedents"]):
+            return None, []
+        key = (ewc, donor, receiver)
+        if key not in ctx["prec_cache"]:
+            value, evidence = precedent.score(ctx["precedents"], ewc, donor, receiver, PRECEDENT_CONFIG)
+            ctx["prec_cache"][key] = (value, evidence) if evidence else (None, [])
+        return ctx["prec_cache"][key]
 
     def _match_values(self, s, n, result, qty, run, weights):
         sc = result["scores"]
@@ -247,6 +269,7 @@ class MatchRun(models.Model):
             "score_distance": sc["distance"] if sc["distance"] is not None else 0.0,
             "score_date": sc["date"] if sc["date"] is not None else 0.0,
             "score_eco": sc["eco"] if sc["eco"] is not None else 0.0,
+            "score_precedent": sc["precedent"] if sc["precedent"] is not None else 0.0,
             "available_scores": ",".join(k for k, v in sc.items() if v is not None),
             "final_score": result["final"],
             "quantity_kg": qty, "distance_km": result["distance"] or 0.0,
@@ -258,7 +281,7 @@ class MatchRun(models.Model):
         sc, used = result["scores"], result["used"]
         labels = {
             "material": "matiere", "quantity": "quantite", "distance": "distance",
-            "date": "disponibilite", "eco": "impact",
+            "date": "disponibilite", "eco": "impact", "precedent": "precedents reels",
         }
         lines = [
             "Score global %.2f. %s (%.0f kg) pourrait couvrir le besoin en %s (%.0f kg) : "
@@ -277,6 +300,13 @@ class MatchRun(models.Model):
                 "Impact %.2f : CO2 net evite estime entre %.0f et %.0f kg (valeur typique %.0f kg)%s." % (
                     sc["eco"], co2["co2_low"], co2["co2_high"], co2["co2_typical"],
                     "" if co2["co2_validated"] else ", facteurs a valider"))
+        if sc["precedent"] is not None:
+            cited = "; ".join(
+                "%s (%s) : %s, similarite %.0f %%" % (ex["label"], ex["country"] or "pays non precise", ex["waste"] or
+                                                      "dechet", 100 * w)
+                for w, ex in result["prec_evidence"][:2])
+            lines.append("Precedents reels %.2f : des echanges documentes de filieres proches existent (%s)." % (
+                sc["precedent"], cited))
         ignored = [labels[k] for k, v in sc.items() if v is None]
         if ignored:
             lines.append("Non pris en compte faute de donnees : %s." % ", ".join(ignored))

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Idempotent : recharge les echanges MAESTRI et renseigne les codes EWC absents (jamais ecrases). -->
+    <function model="ecosymbio.precedent" name="_post_update"/>
+</odoo>

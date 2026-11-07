@@ -151,7 +151,7 @@
                         <field name="name"/>
                         <group string="Weights (sum = 1)">
                             <field name="w_material"/><field name="w_quantity"/><field name="w_distance"/>
-                            <field name="w_date"/><field name="w_eco"/>
+                            <field name="w_date"/><field name="w_eco"/><field name="w_precedent"/>
                         </group>
                         <group string="Thresholds">
                             <field name="min_score"/><field name="min_material"/>

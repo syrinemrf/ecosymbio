@@ -55,6 +55,7 @@ class Match(models.Model):
     score_distance = fields.Float()
     score_date = fields.Float()
     score_eco = fields.Float()
+    score_precedent = fields.Float(string="Score: real precedents")
     available_scores = fields.Char(help="Scores actually used in the final score.")
     final_score = fields.Float(index=True)
     explanation = fields.Text(readonly=True)

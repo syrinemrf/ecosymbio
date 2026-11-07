@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="engine_config_default" model="ecosymbio.engine.config">
-        <field name="name">Default (0.35 / 0.25 / 0.15 / 0.10 / 0.15)</field>
+        <field name="name">Default (material 0.315, quantity 0.225, distance 0.135, date 0.09, impact 0.135, precedents 0.10)</field>
     </record>
 
     <record id="cron_run_engine" model="ir.cron">

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecosymbio-mcp"
+version = "0.1.0"
+description = "Serveur MCP pour la plateforme EcoSymbio (symbiose industrielle) : agit pour une entreprise membre via l'API JSON v1."
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.12,<2"]
+license = { text = "LGPL-3.0-or-later" }
+
+[project.scripts]
+ecosymbio-mcp = "ecosymbio_mcp.server:main"
+
+[tool.setuptools]
+packages = ["ecosymbio_mcp"]

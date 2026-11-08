@@ -28,6 +28,12 @@ Les comptes internes ou non rattachés à une entreprise membre reçoivent `403`
 | GET | `/opportunities` | opportunités visibles |
 | GET | `/opportunities/<id>` | détail (score, explication, données selon le niveau de divulgation) |
 | POST | `/opportunities/<id>/respond` | `{"decision": "interested" \| "accepted" \| "refused"}` |
+| GET | `/exchanges` | échanges de l'entreprise (état, confirmations des deux parties) |
+| POST | `/exchanges/<id>/confirm` | confirme, pour l'entreprise de la clé, que l'échange a eu lieu ; il est réalisé quand les deux ont confirmé |
+
+Dans une opportunité, `score_detail` a des clés stables (`material`, `quantity`, `distance`, `date`, `eco`,
+`precedent`) et `criteria_used` liste les critères réellement pris en compte : un critère absent de cette liste
+n'a pas de donnée et n'entre pas dans le score (sa valeur dans `score_detail` n'a alors aucun sens).
 
 ## Importer des annonces
 

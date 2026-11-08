@@ -38,6 +38,9 @@ def api(func):
     """Authentifie par cle d'API, verifie l'appartenance et traduit les erreurs en JSON."""
     def wrapper(self, *args, **kwargs):
         try:
+            if not request.db:
+                raise ApiError(503, "Aucune base de données sélectionnée : le serveur doit n'exposer qu'une base "
+                                    "(option dbfilter d'Odoo).")
             header = request.httprequest.headers.get("Authorization", "")
             if not header.lower().startswith("bearer ") or not header[7:].strip():
                 raise ApiError(401, "Clé d'API manquante : en-tête Authorization: Bearer <clé>.")
@@ -79,6 +82,18 @@ def _listing(rec, kind):
         out.update(max_distance_km=rec.max_distance_km, max_price_per_kg=rec.max_price_per_kg,
                    accept_hazardous=rec.accept_hazardous)
     return out
+
+
+def _exchange(trx):
+    row = EcoSymbioPortal._trx_row(trx)
+    return {
+        "id": row["id"], "name": row["name"], "material": row["material"], "quantity_kg": row["quantity"],
+        "state": row["state"], "counterpart": row["counterpart"],
+        "i_confirmed": row["my_confirmed"], "they_confirmed": row["their_confirmed"],
+        "can_confirm": row["can_confirm"],
+        "co2e_kg": {"low": row["co2"][0], "typical": row["co2"][1], "high": row["co2"][2]},
+        "planned": row["planned"], "done": row["done"],
+    }
 
 
 def _opportunity(match):
@@ -153,3 +168,17 @@ class EcoSymbioApi(http.Controller):
             raise ApiError(422, "decision doit valoir interested, accepted ou refused.")
         match.action_respond(decision)
         return _json(_opportunity(match))
+
+    @http.route(f"{API}/exchanges", type="http", auth="none", methods=["GET"], csrf=False)
+    @api
+    def exchanges(self, **kw):
+        return _json([_exchange(t) for t in request.env["ecosymbio.transaction"].search([])])
+
+    @http.route(f"{API}/exchanges/<int:trx_id>/confirm", type="http", auth="none", methods=["POST"], csrf=False)
+    @api
+    def confirm_exchange(self, trx_id, **kw):
+        """Confirme, pour l'entreprise de la cle, que l'echange a eu lieu (realise quand les deux ont confirme)."""
+        trx = request.env["ecosymbio.transaction"].browse(trx_id)
+        trx.check_access_rule("read")
+        trx.action_confirm()
+        return _json(_exchange(trx))

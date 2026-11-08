@@ -76,6 +76,20 @@ class TestApi(EcoHttpCase):
         self.assertIn("material", data["criteria_used"])
         self.assertNotIn("precedent", data["criteria_used"], "aucun code NACE : le critère n'est pas pris en compte")
 
+    def test_exchange_needs_both_companies_to_confirm(self):
+        for who in ("a", "b"):
+            self.call(who, "POST", "/opportunities/%s/respond" % self.match.id, {"decision": "accepted"})
+        _status, rows = self.call("a", "GET", "/exchanges")
+        self.assertEqual(len(rows), 1)
+        trx_id = rows[0]["id"]
+        self.assertTrue(rows[0]["can_confirm"])
+        self.assertEqual(self.call("c", "POST", "/exchanges/%s/confirm" % trx_id)[0], 404)
+        self.assertEqual(self.call("c", "GET", "/exchanges")[1], [])
+        _status, data = self.call("a", "POST", "/exchanges/%s/confirm" % trx_id)
+        self.assertEqual((data["state"], data["i_confirmed"], data["they_confirmed"]), ("planned", True, False))
+        _status, data = self.call("b", "POST", "/exchanges/%s/confirm" % trx_id)
+        self.assertEqual(data["state"], "done")
+
     def test_other_company_cannot_read_or_answer(self):
         self.assertEqual(self.call("c", "GET", "/opportunities/%s" % self.match.id)[0], 404)
         self.assertEqual(self.call("c", "POST", "/opportunities/%s/respond" % self.match.id,

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Impact realise : uniquement les echanges termines, jamais les opportunites proposees. -->
+    <record id="view_transaction_graph" model="ir.ui.view">
+        <field name="name">ecosymbio.transaction.graph</field>
+        <field name="model">ecosymbio.transaction</field>
+        <field name="arch" type="xml">
+            <graph string="Impact realise" type="bar">
+                <field name="material_id"/>
+                <field name="waste_avoided_kg" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_transaction_pivot" model="ir.ui.view">
+        <field name="name">ecosymbio.transaction.pivot</field>
+        <field name="model">ecosymbio.transaction</field>
+        <field name="arch" type="xml">
+            <pivot string="Impact realise">
+                <field name="material_id" type="row"/>
+                <field name="date_done" interval="month" type="col"/>
+                <field name="waste_avoided_kg" type="measure"/>
+                <field name="co2_realised" type="measure"/>
+                <field name="value_recovered" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_impact" model="ir.actions.act_window">
+        <field name="name">Realised impact</field>
+        <field name="res_model">ecosymbio.transaction</field>
+        <field name="view_mode">graph,pivot,tree,form</field>
+        <field name="domain">[('state', '=', 'done')]</field>
+    </record>
+
+    <!-- Pipeline : de l'opportunite proposee a l'accord, avec la qualite du score. -->
+    <record id="view_match_graph" model="ir.ui.view">
+        <field name="name">ecosymbio.match.graph</field>
+        <field name="model">ecosymbio.match</field>
+        <field name="arch" type="xml">
+            <graph string="Pipeline" type="bar">
+                <field name="state"/>
+                <field name="quantity_kg" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_match_pivot" model="ir.ui.view">
+        <field name="name">ecosymbio.match.pivot</field>
+        <field name="model">ecosymbio.match</field>
+        <field name="arch" type="xml">
+            <pivot string="Pipeline">
+                <field name="material_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="quantity_kg" type="measure"/>
+                <field name="co2_typical" type="measure"/>
+                <field name="final_score" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_pipeline" model="ir.actions.act_window">
+        <field name="name">Pipeline</field>
+        <field name="res_model">ecosymbio.match</field>
+        <field name="view_mode">graph,pivot,tree,form</field>
+        <field name="context">{'search_default_group_state': 1}</field>
+    </record>
+
+    <menuitem id="menu_ecosymbio_dashboard" name="Dashboard" parent="menu_ecosymbio_root" sequence="5"
+              groups="ecosymbio_ai.group_ecosymbio_manager"/>
+    <menuitem id="menu_ecosymbio_impact" name="Realised impact" parent="menu_ecosymbio_dashboard"
+              action="action_impact" sequence="10"/>
+    <menuitem id="menu_ecosymbio_pipeline" name="Pipeline" parent="menu_ecosymbio_dashboard"
+              action="action_pipeline" sequence="20"/>
+</odoo>

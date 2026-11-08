@@ -20,6 +20,7 @@
         "views/match_views.xml",
         "views/portal_templates.xml",
         "views/menus.xml",
+        "views/dashboard_views.xml",
     ],
     "application": True,
     "installable": True,

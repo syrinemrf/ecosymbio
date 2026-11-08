@@ -38,15 +38,19 @@ class Transaction(models.Model):
     counterpart_label = fields.Char(compute="_compute_viewpoint")
     waste_avoided_kg = fields.Float(compute="_compute_realised", store=True)
     value_recovered = fields.Float(compute="_compute_realised", store=True)
+    co2_realised = fields.Float(
+        string="CO2e avoided, realised (kg)", compute="_compute_realised", store=True,
+        help="Typical estimate of the avoided emissions, counted only once the exchange is completed.")
 
     _sql_constraints = [("match_uniq", "unique(match_id)", "An opportunity gives at most one exchange.")]
 
-    @api.depends("state", "quantity_kg", "price_total")
+    @api.depends("state", "quantity_kg", "price_total", "co2_typical")
     def _compute_realised(self):
         for rec in self:
             done = rec.state == "done"
             rec.waste_avoided_kg = rec.quantity_kg if done else 0.0
             rec.value_recovered = rec.price_total if done else 0.0
+            rec.co2_realised = rec.co2_typical if done else 0.0
 
     @api.depends_context("uid")
     @api.depends("state", "match_id")

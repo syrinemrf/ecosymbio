@@ -21,16 +21,16 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 
 LISTING_MODELS = {"surplus": "ecosymbio.surplus", "need": "ecosymbio.need"}
 LISTING_STATES = {
-    "draft": ("Brouillon", "secondary"), "active": ("Publiee", "success"), "matched": ("Engagee", "info"),
-    "closed": ("Cloturee", "dark"), "cancelled": ("Annulee", "danger"),
+    "draft": ("Brouillon", "secondary"), "active": ("Publiée", "success"), "matched": ("Engagée", "info"),
+    "closed": ("Clôturée", "dark"), "cancelled": ("Annulée", "danger"),
 }
 MATCH_STATES = {
-    "proposed": ("Proposee", "secondary"), "interested": ("Interet exprime", "info"),
-    "agreed": ("Accord conclu", "success"), "refused": ("Refusee", "danger"), "expired": ("Expiree", "dark"),
+    "proposed": ("Proposée", "secondary"), "interested": ("Intérêt exprimé", "info"),
+    "agreed": ("Accord conclu", "success"), "refused": ("Refusée", "danger"), "expired": ("Expirée", "dark"),
 }
-PARTY_STATES = {"pending": "Sans reponse", "interested": "Interessee", "accepted": "D'accord", "refused": "A refuse"}
-TRX_STATES = {"planned": ("Prevu", "info"), "done": ("Realise", "success"), "cancelled": ("Annule", "danger")}
-LEVELS = {"0": "Anonyme", "1": "Profil sectoriel", "2": "Identite complete"}
+PARTY_STATES = {"pending": "Sans réponse", "interested": "Intéressée", "accepted": "D'accord", "refused": "A refusé"}
+TRX_STATES = {"planned": ("Prévu", "info"), "done": ("Réalisé", "success"), "cancelled": ("Annulé", "danger")}
+LEVELS = {"0": "Anonyme", "1": "Profil sectoriel", "2": "Identité complète"}
 NEXT_ANSWERS = {
     "pending": ("interested", "accepted", "refused"),
     "interested": ("accepted", "refused"),
@@ -38,8 +38,8 @@ NEXT_ANSWERS = {
     "refused": (),
 }
 ANSWER_LABELS = {
-    "interested": ("Je suis interesse", "btn-outline-primary"),
-    "accepted": ("J'accepte l'echange", "btn-success"),
+    "interested": ("Je suis intéressé", "btn-outline-primary"),
+    "accepted": ("J'accepte l'échange", "btn-success"),
     "refused": ("Je refuse", "btn-outline-danger"),
 }
 
@@ -66,7 +66,7 @@ def _float(value, default=0.0):
     try:
         return float(str(value).replace(",", ".")) if value not in (None, "") else default
     except ValueError:
-        raise ValidationError(_("Valeur numerique invalide : %s", value))
+        raise ValidationError(_("Valeur numérique invalide : %s", value))
 
 
 class EcoSymbioPortal(CustomerPortal):
@@ -133,17 +133,20 @@ class EcoSymbioPortal(CustomerPortal):
             "need_material": match.need_material_id.name, "quantity": match.quantity_kg,
             "distance_band": match.distance_band, "score": match.final_score,
             "scores": [
-                ("Matiere", match.score_material), ("Quantite", match.score_quantity),
-                ("Distance", match.score_distance), ("Disponibilite", match.score_date), ("Impact", match.score_eco),
-                ("Precedents reels", match.score_precedent),
+                ("Matière", match.score_material), ("Quantité", match.score_quantity),
+                ("Distance", match.score_distance), ("Disponibilité", match.score_date), ("Impact", match.score_eco),
+                ("Précédents réels", match.score_precedent),
             ],
             "used_scores": (match.available_scores or "").split(","),
+            "score_used": [k in (match.available_scores or "").split(",")
+                           for k in ("material", "quantity", "distance", "date", "eco", "precedent")],
             "explanation": match.explanation, "co2": (match.co2_low, match.co2_typical, match.co2_high),
             "co2_validated": match.co2_validated, "state": match.state, "state_label": state_label,
             "state_color": state_color, "level": match.disclosure_level, "level_label": LEVELS[match.disclosure_level],
             "counterpart": match.counterpart_label, "counterpart_name": match.counterpart_name,
             "contact": match.counterpart_contact, "my_side": match.my_side,
-            "my_state": PARTY_STATES.get(match.my_state, ""), "their_state": PARTY_STATES.get(match.their_state, ""),
+            "my_state": PARTY_STATES.get(match.my_state, ""), "my_state_key": match.my_state,
+            "their_state": PARTY_STATES.get(match.their_state, ""),
             "answers": [(a, ANSWER_LABELS[a][0], ANSWER_LABELS[a][1]) for a in answers],
         }
 
@@ -172,6 +175,11 @@ class EcoSymbioPortal(CustomerPortal):
         env = request.env
         done = env["ecosymbio.transaction"].search([("state", "=", "done")])
         planned = env["ecosymbio.transaction"].search([("state", "=", "planned")])
+        # ce qui attend une action de cette entreprise : repondre a une opportunite, confirmer un echange
+        open_matches = env["ecosymbio.match"].search(
+            [("state", "in", ("proposed", "interested"))], order="final_score desc")
+        todo_matches = open_matches.filtered(lambda m: m.my_state == "pending")
+        todo_trx = planned.filtered(lambda t: not t.my_confirmed)
         return self._render("ecosymbio_ai.portal_dashboard", **{
             "company": company.name, "page_name": "ecosymbio_dashboard",
             "n_surplus": env["ecosymbio.surplus"].search_count([("state", "=", "active")]),
@@ -182,6 +190,8 @@ class EcoSymbioPortal(CustomerPortal):
             "co2": (sum(done.mapped("co2_low")), sum(done.mapped("co2_typical")), sum(done.mapped("co2_high"))),
             "n_done": len(done),
             "co2_planned": sum(planned.mapped("co2_typical")),
+            "todo_matches": [self._match_row(m) for m in todo_matches],
+            "todo_trx": [self._trx_row(t) for t in todo_trx],
         })
 
     # ----------------------------------------------------------------- listings
@@ -257,7 +267,7 @@ class EcoSymbioPortal(CustomerPortal):
                 "note": (post.get("note") or "")[:500],
             }
             if not vals["material_id"] or not request.env["ecosymbio.material"].browse(vals["material_id"]).exists():
-                raise ValidationError(_("Choisissez une matiere du catalogue."))
+                raise ValidationError(_("Choisissez une matière du catalogue."))
             if kind == "surplus":
                 vals.update(min_lot_kg=_float(post.get("min_lot_kg")), unit_price=_float(post.get("unit_price")))
             else:

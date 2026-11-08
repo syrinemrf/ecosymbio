@@ -41,9 +41,9 @@ class Impact(models.AbstractModel):
         transport = self._find_factor("transport")
         notes = []
         if not prep:
-            notes.append("facteur de preparation absent, suppose nul")
+            notes.append("facteur de préparation absent, supposé nul")
         if not transport or distance_km is None:
-            notes.append("transport non estime")
+            notes.append("transport non estimé")
         d = distance_km or 0.0
 
         def pick(rec, level, default=0.0):
@@ -57,7 +57,7 @@ class Impact(models.AbstractModel):
             qty_kg, pick(virgin, "high"), pick(prep, "low"), d, pick(transport, "low") if transport else 0.0)
         factors = virgin | prep | transport
         for factor in factors.filtered("proxy"):
-            notes.append("facteur de substitution utilise : %s" % factor.name)
+            notes.append("facteur de substitution utilisé : %s" % factor.name)
         return {
             "low": low, "typical": typ, "high": high,
             "per_kg_typical": typ / qty_kg if qty_kg else 0.0,

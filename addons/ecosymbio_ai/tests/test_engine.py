@@ -38,7 +38,7 @@ class TestEngine(EcoCase):
         self.assertGreater(match.co2_typical, 0)
         self.assertTrue(match.co2_validated, "Chaque facteur est tracable jusqu'a une cellule de la source")
         self.assertIn("facteur de substitution", match.explanation, "le proxy textile doit etre signale")
-        self.assertIn("preparation absent", match.explanation)
+        self.assertIn("préparation absent", match.explanation)
 
     def test_impact_absent_without_virgin_factor(self):
         self.env.ref("ecosymbio_ai.f_virgin_recycled_fibre").unlink()

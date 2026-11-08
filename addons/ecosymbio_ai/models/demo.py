@@ -5,7 +5,7 @@ from odoo.exceptions import AccessError
 
 COMPANIES = [
     # key, name, sector, activity, nace, governorate, lat, lon
-    ("textilepro", "TextilePro", "textile", "Confection de vetements", "14.13", "Monastir", 35.7643, 10.8113),
+    ("textilepro", "TextilePro", "textile", "Confection de vêtements", "14.13", "Monastir", 35.7643, 10.8113),
     ("greenbuild", "GreenBuild", "construction", "Isolants biosources", "23.99", "Sousse", 35.8256, 10.6370),
     ("plastitun", "PlastiTun", "chemicals", "Transformation de plastiques", "22.29", "Sfax", 34.7406, 10.7603),
     ("agrinabeul", "AgriNabeul", "agrifood", "Huilerie", "10.41", "Nabeul", 36.4561, 10.7376),

@@ -113,7 +113,7 @@ class ListingImport(models.AbstractModel):
             raise ValidationError(_("Le fichier est vide."))
         header = [ALIASES.get(_norm(h)) for h in rows[0]]
         if "material" not in header or "quantity" not in header:
-            raise ValidationError(_("Colonnes obligatoires manquantes : material (matiere) et quantity (quantite)."))
+            raise ValidationError(_("Colonnes obligatoires manquantes : material (matière) et quantity (quantité)."))
         if len(rows) - 1 > MAX_ROWS:
             raise ValidationError(_("Trop de lignes (maximum %s).", MAX_ROWS))
         out = []
@@ -180,24 +180,24 @@ class ListingImport(models.AbstractModel):
         material = index.get(key)
         if not key or not material:
             raise ValidationError(
-                _("Matiere inconnue : %s (utilisez un code ou un nom du catalogue)", raw.get("material")))
-        quantity = _num(raw.get("quantity"), _("Quantite"))
+                _("Matière inconnue : %s (utilisez un code ou un nom du catalogue)", raw.get("material")))
+        quantity = _num(raw.get("quantity"), _("Quantité"))
         if quantity <= 0:
-            raise ValidationError(_("La quantite doit etre strictement positive."))
+            raise ValidationError(_("La quantité doit être strictement positive."))
         unit = UNIT_WORDS.get(_norm(raw.get("unit")) or "kg")
         if not unit:
-            raise ValidationError(_("Unite inconnue : %s (kg ou t)", raw.get("unit")))
+            raise ValidationError(_("Unité inconnue : %s (kg ou t)", raw.get("unit")))
         rec_key = _norm(raw.get("recurrence")).replace("_", "-") if raw.get("recurrence") else ""
         recurrence = RECURRENCE_WORDS.get(rec_key)
         if recurrence is None:
-            raise ValidationError(_("Recurrence inconnue : %s", raw.get("recurrence")))
+            raise ValidationError(_("Récurrence inconnue : %s", raw.get("recurrence")))
         disclosure = DISCLOSURE_WORDS.get(_norm(raw.get("max_disclosure")))
         if disclosure is None:
             raise ValidationError(_("Divulgation inconnue : %s (0, 1 ou 2)", raw.get("max_disclosure")))
-        date_from = _date(raw.get("date_from"), _("Date de debut"))
+        date_from = _date(raw.get("date_from"), _("Date de début"))
         date_to = _date(raw.get("date_to"), _("Date de fin"))
         if date_from and date_to and date_to < date_from:
-            raise ValidationError(_("La date de fin precede la date de debut."))
+            raise ValidationError(_("La date de fin précède la date de début."))
         vals = {
             "material_id": material.id, "quantity": quantity, "unit": unit, "recurrence": recurrence,
             "max_disclosure": disclosure, "date_from": date_from, "date_to": date_to,
@@ -208,7 +208,7 @@ class ListingImport(models.AbstractModel):
             vals.update(min_lot_kg=_num(raw.get("min_lot_kg"), _("Lot minimum")),
                         unit_price=_num(raw.get("unit_price"), _("Prix")))
             if vals["min_lot_kg"] < 0 or vals["unit_price"] < 0:
-                raise ValidationError(_("Le lot minimum et le prix ne peuvent pas etre negatifs."))
+                raise ValidationError(_("Le lot minimum et le prix ne peuvent pas être négatifs."))
         else:
             haz = raw.get("accept_hazardous")
             flag = ("1" if haz else "0") if isinstance(haz, bool) else _norm(haz)
@@ -219,7 +219,7 @@ class ListingImport(models.AbstractModel):
                         max_price_per_kg=_num(raw.get("max_price_per_kg"), _("Prix maximal")),
                         accept_hazardous=flag in TRUE_WORDS)
             if vals["max_distance_km"] < 0 or vals["max_price_per_kg"] < 0:
-                raise ValidationError(_("La distance et le prix maximaux ne peuvent pas etre negatifs."))
+                raise ValidationError(_("La distance et le prix maximaux ne peuvent pas être négatifs."))
         return vals
 
     # ------------------------------------------------------------------ ecriture
@@ -244,7 +244,7 @@ class ListingImport(models.AbstractModel):
                         existing = Model.search([("partner_id", "=", company.id), ("external_ref", "=", ref)], limit=1)
                     if existing:
                         if existing.state not in ("draft", "active", "cancelled"):
-                            raise ValidationError(_("L'annonce %s ne peut plus etre modifiee.", existing.reference))
+                            raise ValidationError(_("L'annonce %s ne peut plus être modifiée.", existing.reference))
                         existing.write(vals)
                         record, row["status"] = existing, "updated"
                     else:

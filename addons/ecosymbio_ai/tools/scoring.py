@@ -133,9 +133,9 @@ def distance_band(distance_km):
     if distance_km < 25:
         return "moins de 25 km"
     if distance_km < 100:
-        return "25 a 100 km"
+        return "25 à 100 km"
     if distance_km < 300:
-        return "100 a 300 km"
+        return "100 à 300 km"
     return "plus de 300 km"
 
 

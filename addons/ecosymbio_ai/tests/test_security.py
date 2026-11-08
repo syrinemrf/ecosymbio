@@ -52,7 +52,7 @@ class TestSecurity(EcoCase):
         rows = self.Match.with_user(user).search_read(
             [], ["counterpart_label", "counterpart_name", "final_score", "quantity_kg", "explanation",
                  "distance_band", "state", "my_side", "my_state", "their_state"])
-        return rows, json.dumps(rows, default=str)
+        return rows, json.dumps(rows, default=str, ensure_ascii=False)
 
     def test_level_0_hides_identity(self):
         rows, blob = self._dump(self.ua)
@@ -72,7 +72,7 @@ class TestSecurity(EcoCase):
         self.assertNotIn("TextilePro", blob)
         rows_a, blob_a = self._dump(self.ua)
         self.assertIn("Sousse", blob_a)
-        self.assertIn("verifiee", blob_a)
+        self.assertIn("vérifiée", blob_a)
         self.assertNotIn("GreenBuild", blob_a)
 
     def test_level_2_reveals_identity_to_both_parties_only(self):

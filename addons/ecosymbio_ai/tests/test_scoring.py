@@ -73,5 +73,5 @@ class TestScoring(BaseCase):
 
     def test_distance_band(self):
         self.assertEqual(scoring.distance_band(10), "moins de 25 km")
-        self.assertEqual(scoring.distance_band(150), "100 a 300 km")
+        self.assertEqual(scoring.distance_band(150), "100 à 300 km")
         self.assertEqual(scoring.distance_band(450), "plus de 300 km")

@@ -60,6 +60,28 @@ class TestPortal(EcoHttpCase):
             self.assertEqual(res.status_code, 200, path)
         self.assertIn("EcoSymbio", self.get("/my").text)
 
+    def test_dashboard_lists_what_awaits_my_action(self):
+        self.login("a@test.eco")
+        html = self.get("/my/ecosymbio").text
+        self.assertIn("À faire", html)
+        self.assertIn("/my/ecosymbio/opportunity/%s" % self.match.id, html)
+        self.assertNotIn("Commencez par publier", html, "l'entreprise A a déjà une annonce")
+        self.login("c@test.eco")
+        html = self.get("/my/ecosymbio").text
+        self.assertNotIn("À faire", html, "l'entreprise C n'est concernée par aucune opportunité")
+        self.assertIn("Commencez par publier", html)
+
+    def test_unused_criteria_are_not_drawn_as_zero(self):
+        self.login("a@test.eco")
+        html = self.get("/my/ecosymbio/opportunity/%s" % self.match.id).text
+        self.assertIn("non pris en compte", html)
+
+    def test_listing_form_has_a_note_field(self):
+        self.login("a@test.eco")
+        html = self.get("/my/ecosymbio/surplus/new").text
+        self.assertIn('<textarea name="note"', html)
+        self.assertIn("</textarea>", html)
+
     # ------------------------------------------------------------- annonces
 
     def test_company_only_sees_its_own_listings(self):
@@ -134,7 +156,7 @@ class TestPortal(EcoHttpCase):
         self.assertEqual(self.match.state, "agreed")
         html = self.get(url).text
         self.assertIn("GreenBuild", html)
-        self.assertIn("Identite complete", html)
+        self.assertIn("Identité complète", html)
         self.login("b@test.eco")
         self.assertIn("TextilePro", self.get(url).text)
 
@@ -193,7 +215,7 @@ class TestPortal(EcoHttpCase):
         before = self.Surplus.search_count([])
         res = self._upload("/my/ecosymbio/import/preview", text, kind="surplus")
         self.assertEqual(res.status_code, 200)
-        self.assertIn("Matiere inconnue", res.text)
+        self.assertIn("Matière inconnue", res.text)
         self.assertEqual(self.Surplus.search_count([]), before, "l'apercu n'enregistre rien")
         payload = re.search(r'<textarea[^>]*name="payload"[^>]*>(.*?)</textarea>', res.text, re.S).group(1)
         import html as _html

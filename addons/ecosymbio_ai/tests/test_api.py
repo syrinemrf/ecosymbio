@@ -70,6 +70,12 @@ class TestApi(EcoHttpCase):
         self.assertEqual((status, data["state"], data["disclosure_level"]), (200, "agreed", 2))
         self.assertIn("TextilePro", json.dumps(data))
 
+    def test_score_keys_are_stable_and_unused_criteria_are_listed(self):
+        _status, data = self.call("a", "GET", "/opportunities/%s" % self.match.id)
+        self.assertEqual(set(data["score_detail"]), {"material", "quantity", "distance", "date", "eco", "precedent"})
+        self.assertIn("material", data["criteria_used"])
+        self.assertNotIn("precedent", data["criteria_used"], "aucun code NACE : le critère n'est pas pris en compte")
+
     def test_other_company_cannot_read_or_answer(self):
         self.assertEqual(self.call("c", "GET", "/opportunities/%s" % self.match.id)[0], 404)
         self.assertEqual(self.call("c", "POST", "/opportunities/%s/respond" % self.match.id,

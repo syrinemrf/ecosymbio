@@ -92,4 +92,4 @@ class TestPrecedentModel(EcoCase):
         match = self.Match.search([])
         self.assertNotIn("precedent", match.available_scores.split(","))
         self.assertEqual(match.score_precedent, 0.0)
-        self.assertIn("precedents reels", match.explanation.split("Non pris en compte")[-1])
+        self.assertIn("précédents réels", match.explanation.split("Non pris en compte")[-1])

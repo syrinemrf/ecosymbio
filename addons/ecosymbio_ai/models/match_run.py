@@ -6,7 +6,7 @@ from odoo.exceptions import AccessError
 
 from ..tools import precedent, scoring
 
-SECTOR_LABEL_FALLBACK = "secteur non precise"
+SECTOR_LABEL_FALLBACK = "secteur non précisé"
 PRECEDENT_CONFIG = precedent.Config(mode="kernel")   # lambda = 0.5, alpha = 1 : fixes a priori, voir l'evaluation
 
 
@@ -166,10 +166,10 @@ class MatchRun(models.Model):
 
     def _material_similarity(self, m_from, m_to, compat):
         if m_from.id == m_to.id:
-            return 1.0, "meme matiere"
+            return 1.0, "même matière"
         explicit = compat.get((m_from.id, m_to.id))
         if explicit is not None:
-            return explicit, "compatibilite explicite"
+            return explicit, "compatibilité explicite"
         sim = scoring.wu_palmer(m_from.category_id.parent_path, m_to.category_id.parent_path)
         return sim, "taxonomie (Wu-Palmer)"
 
@@ -189,7 +189,7 @@ class MatchRun(models.Model):
         for line in n.spec_line_ids:
             sline = s.spec_line_ids.filtered(lambda sl, p=line.parameter_id: sl.parameter_id == p)[:1]
             if not sline:
-                notes.append("%s non renseigne par l'offreur" % line.parameter_id.name)
+                notes.append("%s non renseigné par l'offreur" % line.parameter_id.name)
                 continue
             if (line.has_min and sline.value < line.min_value) or (line.has_max and sline.value > line.max_value):
                 return {"reason": "spec"}
@@ -208,7 +208,7 @@ class MatchRun(models.Model):
                 return {"reason": "distance"}
             s_dist = scoring.distance_score(distance, max_km)
         else:
-            notes.append("distance inconnue (coordonnees absentes)")
+            notes.append("distance inconnue (coordonnées absentes)")
 
         if n.max_price_per_kg and s.unit_price > n.max_price_per_kg:
             return {"reason": "price"}
@@ -280,36 +280,36 @@ class MatchRun(models.Model):
     def _explain(self, s, n, result, qty, weights, co2):
         sc, used = result["scores"], result["used"]
         labels = {
-            "material": "matiere", "quantity": "quantite", "distance": "distance",
-            "date": "disponibilite", "eco": "impact", "precedent": "precedents reels",
+            "material": "matière", "quantity": "quantité", "distance": "distance",
+            "date": "disponibilité", "eco": "impact", "precedent": "précédents réels",
         }
         lines = [
             "Score global %.2f. %s (%.0f kg) pourrait couvrir le besoin en %s (%.0f kg) : "
-            "%.0f kg seraient attribues." % (
+            "%.0f kg seraient attribués." % (
                 result["final"], s.material_id.name, s.quantity_kg, n.material_id.name, n.quantity_kg, qty),
-            "Matiere %.2f (%s)." % (sc["material"], result["mat_source"]),
-            "Quantite %.2f : %.0f %% du besoin couvert par l'offre." % (sc["quantity"], 100 * sc["quantity"]),
+            "Matière %.2f (%s)." % (sc["material"], result["mat_source"]),
+            "Quantité %.2f : %.0f %% du besoin couvert par l'offre." % (sc["quantity"], 100 * sc["quantity"]),
         ]
         if sc["distance"] is not None:
             lines.append("Distance %.2f (%s)." % (sc["distance"], scoring.distance_band(result["distance"])))
         if sc["date"] is not None:
-            lines.append("Disponibilite %.2f : %.0f %% de la fenetre de besoin couverte." % (
+            lines.append("Disponibilité %.2f : %.0f %% de la fenêtre de besoin couverte." % (
                 sc["date"], 100 * sc["date"]))
         if sc["eco"] is not None:
             lines.append(
-                "Impact %.2f : CO2 net evite estime entre %.0f et %.0f kg (valeur typique %.0f kg)%s." % (
+                "Impact %.2f : CO2 net évité estimé entre %.0f et %.0f kg (valeur typique %.0f kg)%s." % (
                     sc["eco"], co2["co2_low"], co2["co2_high"], co2["co2_typical"],
                     "" if co2["co2_validated"] else ", facteurs a valider"))
         if sc["precedent"] is not None:
             cited = "; ".join(
-                "%s (%s) : %s, similarite %.0f %%" % (ex["label"], ex["country"] or "pays non precise", ex["waste"] or
+                "%s (%s) : %s, similarité %.0f %%" % (ex["label"], ex["country"] or "pays non précisé", ex["waste"] or
                                                       "dechet", 100 * w)
                 for w, ex in result["prec_evidence"][:2])
-            lines.append("Precedents reels %.2f : des echanges documentes de filieres proches existent (%s)." % (
+            lines.append("Précédents réels %.2f : des échanges documentés de filières proches existent (%s)." % (
                 sc["precedent"], cited))
         ignored = [labels[k] for k, v in sc.items() if v is None]
         if ignored:
-            lines.append("Non pris en compte faute de donnees : %s." % ", ".join(ignored))
+            lines.append("Non pris en compte faute de données : %s." % ", ".join(ignored))
         weights_txt = ", ".join("%s %.0f %%" % (labels[k], 100 * w) for k, w in used.items())
         lines.append("Poids effectifs : %s." % weights_txt)
         for note in result["notes"]:

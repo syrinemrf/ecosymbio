@@ -20,7 +20,7 @@ USER_GROUP = "ecosymbio_ai.group_ecosymbio_user"
 SECTOR_NAMES = {
     "textile": "textile", "agrifood": "agroalimentaire", "construction": "construction",
     "chemicals": "chimie et plastiques", "metal": "metallurgie", "wood_paper": "bois, papier et carton",
-    "energy": "energie et eau", "services": "services", "other": "autre",
+    "energy": "énergie et eau", "services": "services", "other": "autre",
 }
 
 
@@ -142,7 +142,7 @@ class Match(models.Model):
             side = rec._user_side()
             other = s.receiver_id if side == "supplier" else s.supplier_id
             level = int(s.disclosure_level or 0)
-            sector = SECTOR_NAMES.get(other.ecosymbio_sector, "secteur non precise")
+            sector = SECTOR_NAMES.get(other.ecosymbio_sector, "secteur non précisé")
             if level == 0:
                 rec.counterpart_label = "Entreprise du secteur %s (anonyme)" % sector
                 rec.counterpart_name = False
@@ -151,7 +151,7 @@ class Match(models.Model):
                 bits = [other.ecosymbio_activity or sector]
                 if other.ecosymbio_governorate:
                     bits.append(other.ecosymbio_governorate)
-                bits.append("verifiee" if other.ecosymbio_verified else "non verifiee")
+                bits.append("vérifiée" if other.ecosymbio_verified else "non vérifiée")
                 rec.counterpart_label = " - ".join(bits)
                 rec.counterpart_name = False
                 rec.counterpart_contact = False

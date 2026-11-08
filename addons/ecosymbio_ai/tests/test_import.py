@@ -30,9 +30,9 @@ class TestListingImport(EcoCase):
         self.assertEqual(first["unit_price"], 0.5)
         self.assertEqual(str(first["date_to"]), "2027-03-31")
         self.assertEqual(rows[1]["vals"]["quantity"], 300.5)
-        self.assertIn("Matiere inconnue", rows[2]["errors"][0])
+        self.assertIn("Matière inconnue", rows[2]["errors"][0])
         self.assertIn("positive", rows[3]["errors"][0])
-        self.assertIn("precede", rows[4]["errors"][0])
+        self.assertIn("précède", rows[4]["errors"][0])
 
     def test_commit_creates_drafts_in_the_callers_company_only(self):
         csv_text = "partner_id;material;quantity\n%s;COTTON_SCRAP;50\n" % self.c.id

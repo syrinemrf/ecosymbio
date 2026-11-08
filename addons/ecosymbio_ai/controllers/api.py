@@ -1,7 +1,7 @@
 """API JSON v1 pour les ERP et applications des entreprises membres.
 
 Authentification : cle d'API Odoo de l'utilisateur portail (Mon compte > Securite > Cles d'API),
-transmise en `Authorization: Bearer <cle>`. Les droits sont ceux de l'utilisateur : memes regles
+transmise en `Authorization: Bearer <clé>`. Les droits sont ceux de l'utilisateur : memes regles
 d'enregistrement, memes champs d'identite masques et memes niveaux de divulgation que le portail.
 """
 import json
@@ -14,6 +14,7 @@ from odoo.http import request
 from .portal import LISTING_MODELS, EcoSymbioPortal
 
 API = "/ecosymbio/api/v1"
+CRITERIA = ("material", "quantity", "distance", "date", "eco", "precedent")   # cles stables du contrat d'API
 _logger = logging.getLogger(__name__)
 
 
@@ -39,19 +40,19 @@ def api(func):
         try:
             header = request.httprequest.headers.get("Authorization", "")
             if not header.lower().startswith("bearer ") or not header[7:].strip():
-                raise ApiError(401, "Cle d'API manquante : en-tete Authorization: Bearer <cle>.")
+                raise ApiError(401, "Clé d'API manquante : en-tête Authorization: Bearer <clé>.")
             uid = request.env["res.users.apikeys"]._check_credentials(scope="rpc", key=header[7:].strip())
             if not uid:
-                raise ApiError(401, "Cle d'API invalide ou expiree.")
+                raise ApiError(401, "Clé d'API invalide ou expirée.")
             request.update_env(user=uid)
             user = request.env.user
             if user._is_internal() or not user.partner_id.commercial_partner_id.sudo().ecosymbio_member:
-                raise ApiError(403, "Ce compte n'est pas rattache a une entreprise membre.")
+                raise ApiError(403, "Ce compte n'est pas rattaché à une entreprise membre.")
             return func(self, *args, **kwargs)
         except ApiError as exc:
             return _with_status({"error": exc.message}, exc.status)
         except (AccessError, MissingError) as exc:
-            _logger.info("API refusee : %s", exc)
+            _logger.info("API refusée : %s", exc)
             return _with_status({"error": "Introuvable."}, 404)
         except (ValidationError, UserError) as exc:
             return _with_status({"error": str(exc)}, 422)
@@ -85,7 +86,9 @@ def _opportunity(match):
     return {
         "id": row["id"], "name": row["name"], "state": row["state"], "material": row["material"],
         "need_material": row["need_material"], "quantity_kg": row["quantity"], "distance_band": row["distance_band"],
-        "score": row["score"], "score_detail": {k.lower(): v for k, v in row["scores"]},
+        "score": row["score"],
+        "score_detail": {k: v for k, (_label, v) in zip(CRITERIA, row["scores"])},
+        "criteria_used": [k for k, used in zip(CRITERIA, row["score_used"]) if used],
         "explanation": row["explanation"],
         "co2e_kg": {"low": row["co2"][0], "typical": row["co2"][1], "high": row["co2"][2]},
         "disclosure_level": int(row["level"]), "counterpart": row["counterpart"], "contact": row["contact"] or None,

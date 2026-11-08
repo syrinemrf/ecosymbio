@@ -7,8 +7,11 @@ Projet de semestre (ITBS).
 ## Principes
 
 * **Vrai module Odoo** : les entreprises sont des `res.partner`, les utilisateurs externes des utilisateurs *Portail*.
-* **Pas de boîte noire** : score multicritère pondéré (matière, quantité, distance, temps, économique), élimination
-  tracée avec sa raison, explication affichée pour chaque proposition. Ce n'est pas du machine learning.
+* **Pas de boîte noire** : score multicritère pondéré (matière, quantité, distance, date, impact, précédents réels), élimination
+  tracée avec sa raison, explication affichée pour chaque proposition. Ce n'est pas du machine learning : le critère
+  « précédents réels » est un raisonnement à partir de cas (similarité hiérarchique EWC et NACE avec 199 échanges réels
+  de la base MAESTRI, CC BY-SA 4.0), évalué honnêtement dans `docs/evaluation/results.md` (parité avec les références
+  de fréquence, pas de gain significatif).
 * **Confidentialité progressive** : anonyme, puis profil après un intérêt, puis identité après acceptation des deux
   parties, plafonné par l'annonce.
 * **CO₂ estimé, jamais « mesuré »** : facteurs UK DESNZ 2026, tracés feuille et cellule par `scripts/verify_factors.py`.
@@ -31,14 +34,21 @@ odoo-bin -c conf/odoo.conf -d <base_jetable> -i ecosymbio_ai --test-enable --tes
 ruff check addons scripts
 ```
 
-106 tests (moteur, sécurité/règles d'accès, portail, import, API).
+124 tests Odoo (moteur, sécurité/règles d'accès, portail, import, API, précédents, tableau de bord) et 7 tests du
+serveur MCP (`cd ecosymbio_mcp && pytest`).
+
+Évaluation du critère « précédents réels » : `python scripts/evaluate_precedents.py` (voir `docs/evaluation/`).
 
 ## Intégration
 
-Import CSV depuis le portail et API JSON : voir [docs/API.md](docs/API.md). Conception (classes, cas d'utilisation,
+Import CSV depuis le portail et API JSON : voir [docs/API.md](docs/API.md). Serveur MCP pour un assistant (validation
+humaine requise avant tout accord) : voir [ecosymbio_mcp/README.md](ecosymbio_mcp/README.md). L'API exige une seule base
+de données (`dbfilter`), sinon elle répond 503. Conception (classes, cas d'utilisation,
 architecture, séquences, états, moteur) : `docs/conception/`.
 
 ## Limites assumées
 
 Proxy textile pour certains facteurs, pas de facteur de préparation, facteurs britanniques appliqués à la Tunisie,
-fourchette large pour le PET, aucune mesure de charge, pas de limitation de débit sur l'API.
+fourchette large pour le PET, aucune mesure de charge, pas de limitation de débit sur l'API. Le corpus de précédents est
+petit et européen, sans textile (le critère est alors ignoré et les poids renormalisés) ; les codes EWC ont été vérifiés
+sur une transcription, EUR-Lex n'étant pas accessible. Sources et licences des données : `data/sources/SOURCES.md`.

@@ -41,7 +41,7 @@ try {
 }
 
 Write-Host "Tests de $Module sur $TestDb (journal : $Log)"
-& $Py $OdooBin -c $Conf -d $TestDb -i $Module --test-enable --test-tags "/$Module" --stop-after-init --log-level=test --logfile $Log
+& $Py $OdooBin -c $Conf -d $TestDb --db-filter "^${TestDb}$" -i $Module --test-enable --test-tags "/$Module" --stop-after-init --log-level=test --logfile $Log
 $code = $LASTEXITCODE
 
 Write-Host ''

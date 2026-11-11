@@ -30,7 +30,7 @@ class Precedent(models.Model):
 
     exchange_ref = fields.Char(string="Exchange", required=True, index=True)
     case_ref = fields.Char(string="Case", required=True, index=True)
-    case_label = fields.Char(string="Source")
+    case_label = fields.Char(string="Case reference")
     country = fields.Char()
     waste = fields.Char(string="Waste description")
     ewc = fields.Char(string="EWC code(s)", help="One or several 6-digit codes separated by '/'.")

@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Habillage : remplace le logo et le copyright par défaut d'Odoo tant que la société n'a pas son propre logo -->
+    <template id="frontend_layout_branding" name="EcoSymbio branding" inherit_id="portal.frontend_layout">
+        <xpath expr="//a[hasclass('navbar-brand')]" position="replace">
+            <a href="/" class="navbar-brand logo">
+                <t t-if="res_company.uses_default_logo"><span class="fw-bold fs-4" style="color:#2e7d4f;"><i class="fa fa-leaf me-1"/>EcoSymbio</span></t>
+                <t t-else=""><img t-att-src="'/logo.png?company=%s' % res_company.id" t-att-alt="'Logo of %s' % res_company.name" t-att-title="res_company.name"/></t>
+            </a>
+        </xpath>
+        <xpath expr="//*[hasclass('o_footer_copyright_name')]" position="replace">
+            <span class="o_footer_copyright_name me-2">
+                <t t-if="res_company.uses_default_logo">EcoSymbio · plateforme de symbiose industrielle</t>
+                <t t-else="">Copyright © <span t-field="res_company.name" itemprop="name">Company name</span></t>
+            </span>
+        </xpath>
+    </template>
+
     <!-- Entree dans l'accueil du portail -->
     <template id="portal_my_home_ecosymbio" name="EcoSymbio entry" inherit_id="portal.portal_my_home" priority="40">
         <xpath expr="//div[@id='portal_common_category']" position="inside">
@@ -92,7 +108,8 @@
                                 <div class="fs-3 fw-bold"><t t-out="'%.2f' % value"/> DT</div></div>
                             <div class="col-md-4"><div class="text-muted small">CO2e évité (estimation)</div>
                                 <div class="fs-3 fw-bold"><t t-out="'%.0f' % co2[1]"/> kg</div>
-                                <div class="small text-muted">fourchette : <t t-out="'%.0f' % co2[0]"/> à <t t-out="'%.0f' % co2[2]"/> kg</div></div>
+                                <div class="small text-muted" t-if="co2[2]">fourchette : <t t-out="'%.0f' % co2[0]"/> à <t t-out="'%.0f' % co2[2]"/> kg</div>
+                                <div class="small text-muted" t-else="">aucun échange réalisé pour l'instant</div></div>
                         </div>
                         <p t-if="co2_planned" class="small text-muted mt-3 mb-0">
                             Échanges prévus, non encore réalisés : environ <t t-out="'%.0f' % co2_planned"/> kg CO2e (valeur typique).</p>
@@ -109,12 +126,15 @@
         <table class="table table-sm align-middle">
             <thead><tr><th>Référence</th><th>Matière</th><th class="text-end">Quantité</th><th>Fenêtre</th><th>Statut</th><th/></tr></thead>
             <tbody>
-                <tr t-if="not rows"><td colspan="6" class="text-muted">Aucune annonce.</td></tr>
+                <tr t-if="not rows"><td colspan="6" class="text-muted py-3">Aucune annonce pour le moment. Utilisez le bouton ci-dessus pour en publier une.</td></tr>
                 <tr t-foreach="rows" t-as="row">
                     <td t-out="row['reference']"/>
                     <td t-out="row['material']"/>
                     <td class="text-end"><t t-out="'%g' % row['quantity']"/> <t t-out="row['unit']"/></td>
-                    <td class="small"><t t-out="row['date_from'] or '...'"/> -> <t t-out="row['date_to'] or '...'"/></td>
+                    <td class="small text-nowrap">
+                        <t t-if="row['date_from']" t-out="row['date_from'].strftime('%d/%m/%Y')"/><t t-else="">dès maintenant</t>
+                        →
+                        <t t-if="row['date_to']" t-out="row['date_to'].strftime('%d/%m/%Y')"/><t t-else="">sans limite</t></td>
                     <td><span t-attf-class="badge text-bg-#{row['state_color']}" t-out="row['state_label']"/></td>
                     <td class="text-end text-nowrap">
                         <a t-if="row['editable']" t-attf-href="/my/ecosymbio/#{row['kind']}/#{row['id']}" class="btn btn-sm btn-outline-secondary">Modifier</a>
@@ -330,7 +350,7 @@
                         <tr t-if="not matches"><td colspan="7" class="text-muted">Aucune opportunité pour le moment. Publiez un surplus ou un besoin : le moteur cherche automatiquement.</td></tr>
                         <tr t-foreach="matches" t-as="m">
                             <td><a t-attf-href="/my/ecosymbio/opportunity/#{m['id']}" t-out="m['name']"/></td>
-                            <td><t t-out="m['material']"/><span t-if="m['material'] != m['need_material']" class="text-muted"> -> <t t-out="m['need_material']"/></span></td>
+                            <td><t t-out="m['material']"/><span t-if="m['material'] != m['need_material']" class="text-muted"> → <t t-out="m['need_material']"/></span></td>
                             <td class="text-end"><t t-out="'%.0f' % m['quantity']"/> kg</td>
                             <td t-out="m['counterpart']"/>
                             <td class="text-end"><t t-out="'%.2f' % m['score']"/></td>
@@ -351,7 +371,7 @@
                 <div t-if="error" class="alert alert-warning" t-out="error"/>
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div><h4 class="mb-1" t-out="match['name']"/>
-                        <div class="text-muted"><t t-out="match['material']"/><t t-if="match['material'] != match['need_material']"> -> <t t-out="match['need_material']"/></t>
+                        <div class="text-muted"><t t-out="match['material']"/><t t-if="match['material'] != match['need_material']"> → <t t-out="match['need_material']"/></t>
                             - <t t-out="'%.0f' % match['quantity']"/> kg - distance : <t t-out="match['distance_band']"/></div></div>
                     <span t-attf-class="badge text-bg-#{match['state_color']} fs-6" t-out="match['state_label']"/>
                 </div>
@@ -425,7 +445,7 @@
                             <td class="text-end"><t t-out="'%.0f' % t['co2'][1]"/> kg</td>
                             <td><span t-attf-class="badge text-bg-#{t['state_color']}" t-out="t['state_label']"/>
                                 <div t-if="t['state'] == 'planned'" class="small text-muted">
-                                    Vous : <t t-out="'confirme' if t['my_confirmed'] else 'a confirmer'"/> - Contrepartie : <t t-out="'confirme' if t['their_confirmed'] else 'en attente'"/></div></td>
+                                    Vous : <t t-out="'confirmé' if t['my_confirmed'] else 'à confirmer'"/> · Contrepartie : <t t-out="'confirmé' if t['their_confirmed'] else 'en attente'"/></div></td>
                             <td class="text-end">
                                 <form t-if="t['can_confirm']" method="post" t-attf-action="/my/ecosymbio/exchange/#{t['id']}/confirm">
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

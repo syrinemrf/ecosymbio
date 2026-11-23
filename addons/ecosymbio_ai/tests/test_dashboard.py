@@ -93,3 +93,23 @@ class TestSteeringDashboard(EcoCase):
         realised = self.Dash.get_data("all")["realised"]
         self.assertEqual(realised["co2_missing"], 1)
         self.assertEqual(realised["co2_typical"], 0.0)
+
+
+    def test_engine_block_reports_average_robustness(self):
+        engine = self.Dash.get_data("all")["engine"]
+        self.assertTrue(0.0 <= engine["avg_robustness"] <= 1.0)
+
+    def test_map_has_sites_and_flows_without_names(self):
+        import json
+
+        self.a.write({"ecosymbio_latitude": 36.4, "ecosymbio_longitude": 10.7})
+        self.b.write({"ecosymbio_latitude": 36.8, "ecosymbio_longitude": 10.2})
+        data = self.Dash.get_data("all")["map"]
+        self.assertEqual({s["id"] for s in data["sites"]} & {self.a.id, self.b.id}, {self.a.id, self.b.id})
+        self.assertEqual(len(data["flows"]), 1)
+        self.assertEqual(data["flows"][0]["status"], "planned")
+        self.trx.action_done()
+        self.assertEqual(self.Dash.get_data("all")["map"]["flows"][0]["status"], "realised")
+        blob = json.dumps(self.Dash.get_data("all")["map"])
+        for partner in (self.a, self.b):
+            self.assertNotIn(partner.name, blob)

@@ -61,6 +61,7 @@ class Dashboard(models.AbstractModel):
             "balance": self._balance(env),
             "flows": self._flows(done | planned),
             "territories": self._territories(done | planned),
+            "map": self._map(env, done, planned),
             "engine": self._engine(env),
             "quality": self._quality(done),
         }
@@ -189,6 +190,27 @@ class Dashboard(models.AbstractModel):
         return sorted(agg.values(), key=lambda r: -r["kg"])[:6]
 
     @staticmethod
+    def _map(env, done, planned):
+        """Sites des membres et flux entre eux. Aucun nom : un secteur et un gouvernorat par site."""
+        sector_names = dict(env["res.partner"]._fields["ecosymbio_sector"].selection)
+        sites = []
+        for p in env["res.partner"].search([("ecosymbio_member", "=", True)]):
+            if p.ecosymbio_latitude or p.ecosymbio_longitude:
+                domain = [("partner_id", "=", p.id), ("state", "=", "active")]
+                n_listings = env["ecosymbio.surplus"].search_count(domain) + env["ecosymbio.need"].search_count(domain)
+                sites.append({"id": p.id, "lat": p.ecosymbio_latitude, "lon": p.ecosymbio_longitude,
+                              "sector": sector_names.get(p.ecosymbio_sector, "Autre"),
+                              "governorate": p.ecosymbio_governorate or "", "listings": n_listings})
+        flows = {}
+        for status, records in (("realised", done), ("planned", planned)):
+            for rec in records:
+                key = (rec.supplier_id.id, rec.receiver_id.id, status)
+                row = flows.setdefault(key, {"from": rec.supplier_id.id, "to": rec.receiver_id.id,
+                                             "status": status, "kg": 0.0})
+                row["kg"] += rec.quantity_kg
+        return {"sites": sites, "flows": list(flows.values())}
+
+    @staticmethod
     def _engine(env):
         run = env["ecosymbio.match.run"].search([("n_pairs", ">", 0)], order="id desc", limit=1)
         if not run:
@@ -197,7 +219,10 @@ class Dashboard(models.AbstractModel):
             detail = json.loads(run.elimination_detail or "{}")
         except ValueError:
             detail = {}
+        live = env["ecosymbio.match"].search([("state", "in", ("proposed", "interested", "agreed"))])
+        robust = live.mapped("robustness_share")
         return {
+            "avg_robustness": (sum(robust) / len(robust)) if robust else None,
             "date": fields.Datetime.to_string(run.create_date),
             "pairs": run.n_pairs, "eliminated": run.n_eliminated, "below_threshold": run.n_below_threshold,
             "created": run.n_created,

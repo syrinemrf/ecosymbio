@@ -41,9 +41,9 @@
                 <p t-if="is_internal">C'est un compte interne (par exemple <i>admin</i>) : il gère la plateforme depuis le
                     <a href="/web">back-office</a>. Pour voir le portail entreprise, déconnectez-vous puis connectez-vous
                     avec un compte portail d'entreprise, par exemple <code>textilepro@demo.ecosymbio</code>
-                    (après avoir charge le jeu de démonstration).</p>
+                    (après avoir chargé le jeu de démonstration).</p>
                 <p t-else="">Demandez a l'administrateur de rattacher votre contact à une entreprise membre.</p>
-                <a href="/my" class="btn btn-outline-secondary">Retour a mon compte</a>
+                <a href="/my" class="btn btn-outline-secondary">Retour à mon compte</a>
             </div>
         </t>
     </template>
@@ -216,7 +216,7 @@
                     <div t-if="kind == 'surplus'" class="row g-3 mb-3">
                         <div class="col-md-6"><label class="form-label" for="min_lot_kg">Lot minimum (kg)</label>
                             <input type="number" step="any" min="0" name="min_lot_kg" id="min_lot_kg" class="form-control" t-att-value="values.get('min_lot_kg')"/></div>
-                        <div class="col-md-6"><label class="form-label" for="unit_price">Prix demande par kg (0 = gratuit)</label>
+                        <div class="col-md-6"><label class="form-label" for="unit_price">Prix demandé par kg (0 = gratuit)</label>
                             <input type="number" step="any" min="0" name="unit_price" id="unit_price" class="form-control" t-att-value="values.get('unit_price')"/></div>
                     </div>
                     <div t-else="" class="row g-3 mb-3">
@@ -299,7 +299,7 @@
                     <t t-if="n_error"> Les lignes en erreur seront ignorées ; corrigez le fichier et rechargez-le pour les inclure.</t>
                 </div>
                 <table class="table table-sm align-middle">
-                    <thead><tr><th>Ligne</th><th>Ref. ERP</th><th>Matière</th><th class="text-end">Quantité</th><th>Résultat</th></tr></thead>
+                    <thead><tr><th>Ligne</th><th>Réf. ERP</th><th>Matière</th><th class="text-end">Quantité</th><th>Résultat</th></tr></thead>
                     <tbody><tr t-foreach="rows" t-as="r" t-att-class="'table-danger' if r['errors'] else ''">
                         <td t-out="r['line']"/><td t-out="r['external_ref']"/><td t-out="r['material']"/>
                         <td class="text-end" t-out="r['quantity']"/>
@@ -325,7 +325,7 @@
                 <h2 class="mb-3">Import terminé</h2>
                 <t t-call="ecosymbio_ai.portal_nav"/>
                 <div t-attf-class="alert alert-#{'success' if not n_error else 'warning'}">
-                    <b t-out="n_created"/> créée(s), <b t-out="n_updated"/> mise(s) a jour, <b t-out="n_error"/> en erreur.
+                    <b t-out="n_created"/> créée(s), <b t-out="n_updated"/> mise(s) à jour, <b t-out="n_error"/> en erreur.
                     <t t-if="not published and (n_created or n_updated)"> Les annonces sont en brouillon : publiez-les depuis la liste.</t>
                 </div>
                 <table class="table table-sm" t-if="n_error">
@@ -392,6 +392,12 @@
                                         </t>
                                     </div>
                                 </t>
+                                <div class="small mt-3 p-2 rounded" style="background:#eef6f1;">
+                                    <b>Robustesse du résultat.</b> Si l'on fait varier chaque poids du moteur de ±30 %, le score reste entre
+                                    <b t-out="'%.2f' % match['robust'][1]"/> et <b t-out="'%.2f' % match['robust'][2]"/>, et la décision
+                                    (opportunité retenue ou non) est identique dans <b t-out="'%d' % round(match['robust'][0] * 100)"/> % des cas.
+                                    Les poids sont des choix a priori : cet indicateur dit à quel point ils pèsent sur ce résultat.
+                                </div>
                                 <pre class="small text-muted mt-3 mb-0" style="white-space: pre-wrap; font-family: inherit;" t-out="match['explanation']"/>
                             </div></div>
                         <div class="card"><div class="card-header fw-bold">Impact estimé si l'échange a lieu</div>
@@ -409,7 +415,7 @@
                                 <div class="small text-muted mb-2">Niveau de divulgation : <t t-out="match['level_label']"/></div>
                                 <div t-if="match['contact']">Contact : <t t-out="match['contact']"/></div>
                                 <p t-if="match['level'] == '0'" class="small text-muted mb-0">Son identité sera révélée progressivement : profil sectoriel
-                                    des qu'une partie est intéressée, identité complète après l'accord des deux.</p>
+                                    dès qu'une partie est intéressée, identité complète après l'accord des deux.</p>
                             </div></div>
                         <div class="card"><div class="card-header fw-bold">Votre réponse</div>
                             <div class="card-body">

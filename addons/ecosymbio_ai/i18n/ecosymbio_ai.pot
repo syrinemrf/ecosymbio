@@ -1,0 +1,3905 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ecosymbio_ai
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-23 12:36+0000\n"
+"PO-Revision-Date: 2026-11-23 12:36+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid ""
+"% des cas.\n"
+"                                    Les poids sont des choix a priori : cet indicateur dit à quel point ils pèsent sur ce résultat."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid ""
+"%(label)s : date invalide (%(value)s), format attendu AAAA-MM-JJ ou "
+"JJ/MM/AAAA"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "%(label)s : nombre invalide (%(value)s)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "(dangereuse)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid ") avec"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid ""
+", et la décision\n"
+"                                    (opportunité retenue ou non) est identique dans"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid ""
+", pas une analyse de cycle de vie certifiée :\n"
+"                    facteurs DESNZ 2026 (Royaume-Uni) appliqués à la Tunisie, avec une fourchette basse / typique / haute.\n"
+"                    Part de l'impact réalisé calculée avec des facteurs validés :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid ""
+".\n"
+"                    Seuls les échanges confirmés par les deux parties comptent comme réalisés."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid ". Les éliminations sont des règles dures, toujours motivées."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_not_member
+msgid ""
+". Pour voir le portail entreprise, déconnectez-vous puis connectez-vous\n"
+"                    avec un compte portail d'entreprise, par exemple <code>textilepro@demo.ecosymbio</code>\n"
+"                    (après avoir chargé le jeu de démonstration)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__unit_price
+msgid "0 means free of charge."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__max_price_per_kg
+msgid "0 means no limit."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__max_distance_km
+msgid "0 uses the engine default."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid ""
+"<b>Robustesse du résultat.</b> Si l'on fait varier chaque poids du moteur de"
+" ±30 %, le score reste entre"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid ""
+"<b>external_ref</b> (facultatif) est l'identifiant de la ligne dans votre "
+"ERP : réimporter la même référence met l'annonce à jour au lieu d'en créer "
+"une seconde."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid ""
+"<b>material</b> et <b>quantity</b> sont obligatoires. La matière est le code"
+" ou le nom du catalogue."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "<option value=\"\">Choisir...</option>"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+msgid "<span class=\"badge text-bg-success\">Valide</span>"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.frontend_layout_branding
+msgid ""
+"<span class=\"fw-bold fs-4\" style=\"color:#2e7d4f;\"><i class=\"fa fa-leaf "
+"me-1\"/>EcoSymbio</span>"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/material_category.py:0
+#, python-format
+msgid "A category cannot be its own ancestor."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/transaction.py:0
+#, python-format
+msgid "A completed exchange cannot be cancelled."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/emission_factor.py:0
+#, python-format
+msgid "A factor must satisfy 0 <= low <= typical <= high."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/material_compatibility.py:0
+#, python-format
+msgid "A material is trivially compatible with itself."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/parameter.py:0
+#, python-format
+msgid "A specification belongs to exactly one surplus or one need."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/emission_factor.py:0
+#, python-format
+msgid "A virgin or preparation factor needs a material or a category."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__my_state__accepted
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__receiver_state__accepted
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__supplier_state__accepted
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__their_state__accepted
+msgid "Accepted"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__accept_hazardous
+msgid "Accepts hazardous materials"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid ""
+"Acceptés par les deux parties, pas encore réalisés : un potentiel, pas un "
+"impact."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__message_needaction
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__message_needaction
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__message_needaction
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__message_needaction
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__active
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__active
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__active
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__active
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__active
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_compatibility__active
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__active
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__active
+msgid "Active"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__activity_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_exception_decoration
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__activity_exception_decoration
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_state
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__activity_state
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_type_icon
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__activity_type_icon
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:res.groups,name:ecosymbio_ai.group_ecosymbio_admin
+msgid "Administrator"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__state__agreed
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_match_search
+msgid "Agreed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__price_total
+msgid "Agreed value"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__res_partner__ecosymbio_sector__agrifood
+msgid "Agroalimentaire"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/match.py:0
+#, python-format
+msgid "An exchange already took place."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.constraint,message:ecosymbio_ai.constraint_ecosymbio_transaction_match_uniq
+msgid "An opportunity gives at most one exchange."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_listings
+msgid "Announcements"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Annuel"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_table
+msgid "Annuler"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Anonyme uniquement"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__disclosure_level__0
+msgid "Anonymous"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__max_disclosure__0
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__max_disclosure__0
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__max_disclosure__0
+msgid "Anonymous only"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__unit_price
+msgid "Asking price per kg"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__message_attachment_count
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__message_attachment_count
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__message_attachment_count
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__message_attachment_count
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "Au moins un facteur n'est pas encore valide."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Aucun échange réalisé ou prévu."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Aucun échange réalisé sur la période."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Aucun échange réalisé sur les 12 derniers mois."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+msgid ""
+"Aucun échange. Un échange est créé quand les deux parties acceptent une "
+"opportunité."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "Aucune action possible pour le moment."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_table
+msgid ""
+"Aucune annonce pour le moment. Utilisez le bouton ci-dessus pour en publier "
+"une."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Aucune annonce publiée."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunities
+msgid ""
+"Aucune opportunité pour le moment. Publiez un surplus ou un besoin : le "
+"moteur cherche automatiquement."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__res_partner__ecosymbio_sector__other
+msgid "Autre"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__date_from
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__date_from
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__date_from
+msgid "Available / needed from"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__available_scores
+msgid "Available Scores"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_need_form
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_surplus_form
+msgid "Back to draft"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Besoins"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "Besoins publiés"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_woo_wood
+msgid "Bois"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_woo
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__res_partner__ecosymbio_sector__wood_paper
+msgid "Bois, papier et carton"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_not_member
+msgid ""
+"C'est un compte interne (par exemple <i>admin</i>) : il gère la plateforme "
+"depuis le"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+msgid "CO2e (typique)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__co2_high
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__co2_high
+msgid "CO2e avoided, high (kg)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__co2_low
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__co2_low
+msgid "CO2e avoided, low (kg)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__co2_realised
+msgid "CO2e avoided, realised (kg)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__co2_typical
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__co2_typical
+msgid "CO2e avoided, typical (kg)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "CO2e évité (estimation)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "CO₂e typique"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "CO₂e évité (estimation)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "CO₂e évité par mois"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_glass_cullet
+msgid "Calcin de verre"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_need_form
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_surplus_form
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_transaction_form
+msgid "Cancel"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__state__cancelled
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__state__cancelled
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__state__cancelled
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_transaction__state__cancelled
+msgid "Cancelled"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_cardboard
+msgid "Carton usage"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__case_ref
+msgid "Case"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__case_label
+msgid "Case reference"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__category_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__category_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__category_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__category_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__category_id
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_material_search
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_surplus_search
+msgid "Category"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Chargement…"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_emission_factor__validated
+msgid ""
+"Checked against the cited source. Impact figures built on unvalidated "
+"factors are flagged."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__child_ids
+msgid "Child"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__res_partner__ecosymbio_sector__chemicals
+msgid "Chimie et plastiques"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+msgid "Choisir un autre fichier"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/controllers/portal.py:0
+#, python-format
+msgid "Choisissez un fichier CSV."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/controllers/portal.py:0
+#, python-format
+msgid "Choisissez une matière du catalogue."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_steel_scrap
+msgid "Chutes d'acier"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_aluminium_scrap
+msgid "Chutes d'aluminium"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_wood_offcuts
+msgid "Chutes de bois"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_cotton_scrap
+msgid "Chutes de coton"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_wool_scrap
+msgid "Chutes de laine"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_polyester_scrap
+msgid "Chutes de polyester"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_mixed_fabric
+msgid "Chutes de tissu coton-polyester"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__state__closed
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__state__closed
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__state__closed
+msgid "Closed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__code
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__code
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_parameter__code
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Code"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Colonne(s) non applicable(s) à ce type d'annonce : %s"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid ""
+"Colonnes obligatoires manquantes : material (matière) et quantity "
+"(quantité)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "Commencez par publier une annonce"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__state__matched
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__state__matched
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__state__matched
+msgid "Committed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_listing_mixin
+msgid "Common fields of surplus and need announcements"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_ecosymbio_companies
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_companies
+msgid "Companies"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__partner_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__partner_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__partner_id
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_surplus_search
+msgid "Company"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.frontend_layout_branding
+msgid "Company name"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_compat
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_compat
+msgid "Compatibilities"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__complete_name
+msgid "Complete Name"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_transaction__state__done
+msgid "Completed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__config_snapshot
+msgid "Config Snapshot"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_config
+msgid "Configuration"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "Confirmer"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+msgid "Confirmer la réalisation"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__res_partner__ecosymbio_sector__construction
+msgid "Construction et matériaux"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "Contact :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__context_note
+msgid "Context Note"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunities
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "Contrepartie"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "Contrepartie :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_wood_chips
+msgid "Copeaux de bois"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.frontend_layout_branding
+msgid "Copyright ©"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__counterpart_contact
+msgid "Counterpart Contact"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__counterpart_label
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__counterpart_label
+msgid "Counterpart Label"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__counterpart_name
+msgid "Counterpart Name"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__country
+msgid "Country"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_compatibility__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_parameter__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__create_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_compatibility__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_parameter__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__create_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_con_cer
+msgid "Céramique et verre"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+#, python-format
+msgid "DT"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_emission_factor__source
+msgid "Database or publication the value comes from."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__date_done
+msgid "Date Done"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__date_planned
+msgid "Date Planned"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Date de début"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Date de fin"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid ""
+"Dates : AAAA-MM-JJ ou JJ/MM/AAAA. Unités : kg ou t. Décimales : point ou "
+"virgule."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "De l'opportunité à l'échange"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__default_max_distance_km
+msgid "Default maximum distance (km)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_not_member
+msgid ""
+"Demandez a l'administrateur de rattacher votre contact à une entreprise "
+"membre."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/demo.py:0
+#, python-format
+msgid ""
+"Demonstration dataset loaded. Portal accounts: <key>@demo.ecosymbio / "
+"demo-<key> (e.g. textilepro@demo.ecosymbio / demo-textilepro). Delete them "
+"before any real use."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__depth
+msgid "Depth"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Dernier calcul :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__description
+msgid "Description"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_material_form
+msgid "Description, typical uses..."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_dashboard
+msgid "Detailed analysis"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__disclosure_level
+msgid "Disclosure Level"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_compatibility__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_parameter__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__display_name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Disponible jusqu'au"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Disponible à partir du"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__distance_band
+msgid "Distance Band"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__distance_km
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__distance_km
+msgid "Distance Km"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Distance maximale"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Distance maximale (km, 0 = valeur par défaut)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Distance moyenne :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Divulgation inconnue : %s (0, 1 ou 2)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Divulgation maximale de mon identité"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_precedent
+msgid "Documented industrial symbiosis exchange (MAESTRI library)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__donor_nace
+msgid "Donor NACE"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__state__draft
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__state__draft
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__duration_ms
+msgid "Duration Ms"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "Déchets évités"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Déclarer un besoin"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Déclarer un surplus"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid ""
+"Déclarez un surplus dont vous voulez vous débarrasser, ou un besoin à combler : le moteur cherche\n"
+"                            automatiquement des partenaires compatibles, sans révéler votre identité avant l'accord des deux parties."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__ewc_code
+msgid "EWC code"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__ewc
+msgid "EWC code(s)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/demo.py:0
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listings
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_my_home_ecosymbio
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_not_member
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunities
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_partner_form_ecosymbio
+#, python-format
+msgid "EcoSymbio"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.module.category,name:ecosymbio_ai.module_category_ecosymbio
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_root
+msgid "EcoSymbio AI"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_demo
+msgid "EcoSymbio demonstration dataset"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_partner__ecosymbio_member
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_users__ecosymbio_member
+msgid "EcoSymbio member"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_res_partner_filter_ecosymbio
+msgid "EcoSymbio members"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_dashboard
+msgid "EcoSymbio steering dashboard data"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.frontend_layout_branding
+msgid "EcoSymbio · plateforme de symbiose industrielle"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.server,name:ecosymbio_ai.cron_run_engine_ir_actions_server
+msgid "EcoSymbio: refresh opportunities"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__n_eliminated
+msgid "Eliminated (stage 1)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_run_form
+msgid "Eliminated pairs by rule"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__elimination_detail
+msgid "Elimination Detail"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_engine_config__min_material
+msgid ""
+"Elimination rule: below this value the materials are considered "
+"incompatible."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_factor
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_factors
+msgid "Emission factors"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Encodage du fichier non reconnu : utilisez UTF-8."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_run
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_runs
+msgid "Engine runs"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_config
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_engine
+msgid "Engine settings"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Enregistrer et publier"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Enregistrer le brouillon"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Entreprises du réseau"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid ""
+"Estimation fondée sur les facteurs DESNZ 2026 (contexte britannique applique"
+" a la Tunisie)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid ""
+"Estimation, pas une analyse de cycle de vie certifiée : facteurs d'émission\n"
+"                            britanniques (DESNZ 2026) appliqués à la Tunisie, avec une fourchette basse / typique / haute."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_engine_config__w_precedent
+msgid ""
+"Evidence from documented exchanges (MAESTRI library). Ignored, and the other"
+" weights renormalised, when no documented case is close enough."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__exchange_ref
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_match_form
+msgid "Exchange"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_transaction
+msgid "Exchange of material between two companies"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_transaction
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_transactions
+msgid "Exchanges"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__state__expired
+msgid "Expired"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Expirées :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__explanation
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_match_form
+msgid "Explanation"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid ""
+"Exportez vos surplus ou vos besoins depuis votre ERP ou votre tableur au format CSV, puis chargez le fichier.\n"
+"                    Vous verrez le résultat ligne par ligne <b>avant</b> que quoi que ce soit soit enregistré."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__external_ref
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__external_ref
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__external_ref
+msgid "External reference"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__co2_validated
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__co2_validated
+msgid "Factors validated"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_emission_factor__category_id
+msgid "Fallback scope: applies to the whole sub-tree."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_table
+msgid "Fenêtre"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_tex_nat
+msgid "Fibres naturelles"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_tex_syn
+msgid "Fibres synthétiques"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_recycled_fibre
+msgid "Fibres textiles recyclées"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Fichier CSV (UTF-8, séparateur ; , ou tabulation)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Fichier trop volumineux (maximum %s Ko)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_pe_film
+msgid "Films de polyéthylène"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__final_score
+msgid "Final Score"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__final_use
+msgid "Final Use"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Flux entre secteurs"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__message_follower_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__message_follower_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__message_follower_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__message_follower_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__message_partner_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__message_partner_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__message_partner_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__message_partner_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_type_icon
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__activity_type_icon
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_parameter__unit_label
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_spec_line__unit_label
+msgid "For example %, mg/kg, mm."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_emission_factor__context_note
+msgid "For example: foreign context, applied to Tunisia as an estimate."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Fournisseur"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_run_form
+msgid "Frozen parameters"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_match_run__config_snapshot
+msgid "Frozen parameters: the run can be replayed."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Gouvernorat du fournisseur, échanges réalisés et prévus."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_partner__ecosymbio_governorate
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_users__ecosymbio_governorate
+msgid "Governorate"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_crushed_aggregate
+msgid "Granulats de construction"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_con_agg
+msgid "Granulats et gravats"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_pet_virgin
+msgid "Granules de PET"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.parameter,name:ecosymbio_ai.param_size
+msgid "Granulométrie maximale"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_concrete_rubble
+msgid "Gravats de béton"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_olive_pomace
+msgid "Grignons d'olive"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__has_max
+msgid "Has Max"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__has_message
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__has_message
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__has_message
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__has_message
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__has_min
+msgid "Has Min"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__hazardous
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__hazardous
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_material_search
+msgid "Hazardous"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_material__hazardous
+msgid "Hazardous materials only match needs that accept them."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Hebdomadaire"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__high
+msgid "High"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__max_disclosure
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__max_disclosure
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__max_disclosure
+msgid ""
+"Highest level of identity disclosure this company accepts for this "
+"announcement."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_used_oil
+msgid "Huiles alimentaires usagées"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_org_oil
+msgid "Huiles et graisses"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.parameter,name:ecosymbio_ai.param_moisture
+msgid "Humidité"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_compatibility__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_parameter__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__id
+msgid "ID"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_exception_icon
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__activity_exception_icon
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_exception_icon
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__activity_exception_icon
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__disclosure_level__2
+msgid "Identity"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__message_needaction
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_match__message_needaction
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__message_needaction
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__message_needaction
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_transaction__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__message_has_error
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__message_has_sms_error
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_match__message_has_error
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_match__message_has_sms_error
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__message_has_error
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__message_has_sms_error
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__message_has_error
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__message_has_sms_error
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_transaction__message_has_error
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_transaction__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_transaction_form
+msgid "Impact (estimate)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "Impact des échanges réalisés"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "Impact estimé si l'échange a lieu"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_transaction_graph
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_transaction_pivot
+msgid "Impact realise"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_result
+msgid "Import terminé"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+msgid "Importer"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Importer des annonces"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listings
+msgid "Importer un fichier CSV"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Imprimer / PDF"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.module.category,description:ecosymbio_ai.module_category_ecosymbio
+msgid "Industrial symbiosis network"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__state__interested
+msgid "Interest expressed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__my_state__interested
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__receiver_state__interested
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__supplier_state__interested
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__their_state__interested
+msgid "Interested"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__message_is_follower
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__message_is_follower
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__message_is_follower
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__message_is_follower
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "J'accepte les matières dangereuses"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Jusqu'au profil sectoriel"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Jusqu'à l'identité complete"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__external_ref
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__external_ref
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__external_ref
+msgid ""
+"Key of the announcement in the company's own ERP. Re-importing the same "
+"reference updates it."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__kind
+msgid "Kind"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "L'annonce %s ne peut plus être modifiée."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid ""
+"L'identité n'est jamais révélée avant l'accord des deux parties, et jamais "
+"au-delà de ce niveau."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "La date de fin précède la date de début."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "La distance et le prix maximaux ne peuvent pas être négatifs."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "La quantité doit être strictement positive."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_compatibility__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_parameter__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__write_uid
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_compatibility__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_parameter__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__write_date
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_partner__ecosymbio_latitude
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_users__ecosymbio_latitude
+msgid "Latitude"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_not_member
+msgid "Le compte"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Le fichier est vide."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Le lot minimum et le prix ne peuvent pas être négatifs."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Le moteur n'a pas encore évalué de paires."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_result
+msgid "Les annonces sont en brouillon : publiez-les depuis la liste."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid ""
+"Les annonces sont toujours créées au nom de votre entreprise, quel que soit "
+"le contenu du fichier."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+msgid ""
+"Les lignes en erreur seront ignorées ; corrigez le fichier et rechargez-le "
+"pour les inclure."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Les émissions évitées sont des"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_result
+msgid "Ligne"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__product_tmpl_id
+msgid "Linked product"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_import
+msgid "Listing import service (CSV / JSON)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_load_demo
+msgid "Load demonstration dataset"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.server,name:ecosymbio_ai.action_load_demo_server
+msgid "Load the demonstration dataset"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_partner__ecosymbio_longitude
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_users__ecosymbio_longitude
+msgid "Longitude"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Lot minimum"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Lot minimum (kg)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__low
+msgid "Low"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_spec_line__min_value
+msgid "Lower tolerance (need)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:res.groups,name:ecosymbio_ai.group_ecosymbio_manager
+msgid "Manager"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match_run__trigger__manual
+msgid "Manual"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_transaction_form
+msgid "Mark as completed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Masse"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Masse détournée par matière (échanges réalisés)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__match_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__match_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__match_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__match_id
+msgid "Match"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_match_run
+msgid "Matching engine execution"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_engine_config
+msgid "Matching engine parameters"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__material_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__material_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__material_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__material_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__material_id
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_match_search
+msgid "Material"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_material
+msgid "Material (waste, by-product or raw material)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_material_category
+msgid "Material category (taxonomy)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_category
+msgid "Material taxonomy"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_material
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_materials
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_category_form
+msgid "Materials"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_table
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunities
+msgid "Matière"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Matière détournée du déchet"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Matière inconnue : %s (utilisez un code ou un nom du catalogue)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_animal_feed
+msgid "Matière première pour aliment du bétail"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Matières du catalogue ("
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Matières les plus valorisées"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_org
+msgid "Matières organiques"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__max_value
+msgid "Max Value"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__max_disclosure
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__max_disclosure
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__max_disclosure
+msgid "Maximum disclosure"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__max_distance_km
+msgid "Maximum distance (km)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__max_price_per_kg
+msgid "Maximum price per kg"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_spec_line__value
+msgid "Measured value (surplus)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Mensuel"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_nav
+msgid "Mes annonces"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listings
+msgid "Mes besoins"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listings
+msgid "Mes surplus"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__message_has_error
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__message_has_error
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__message_has_error
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__message_has_error
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__message_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__message_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__message_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__message_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__min_value
+msgid "Min Value"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__min_score
+msgid "Minimum final score"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__min_lot_kg
+msgid "Minimum lot (kg)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__min_material
+msgid "Minimum material compatibility"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_con
+msgid "Minéraux de construction"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_table
+msgid "Modifier"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Modèle besoins"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Modèle surplus"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Modèles de fichier"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__recurrence__monthly
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__recurrence__monthly
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__recurrence__monthly
+msgid "Monthly"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_emission_factor__material_id
+msgid "Most specific scope (virgin and preparation factors)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__my_activity_date_deadline
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__my_activity_date_deadline
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__my_confirmed
+msgid "My Confirmed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__my_side
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__my_side
+msgid "My Side"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__my_state
+msgid "My State"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__res_partner__ecosymbio_sector__metal
+msgid "Métallurgie et mécanique"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_met
+msgid "Métaux"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_met_fer
+msgid "Métaux ferreux"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_met_nfe
+msgid "Métaux non ferreux"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__n_below_threshold
+msgid "N Below Threshold"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__n_created
+msgid "N Created"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__n_expired
+msgid "N Expired"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__n_need
+msgid "N Need"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__n_surplus
+msgid "N Surplus"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__n_updated
+msgid "N Updated"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_partner__ecosymbio_nace_code
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_users__ecosymbio_nace_code
+msgid "NACE code"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material__name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_parameter__name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__name
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__name
+msgid "Name"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__need_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__need_id
+msgid "Need"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_need
+msgid "Need announcement"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__need_material_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_compatibility__material_to_id
+msgid "Needed material"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_need
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_need
+msgid "Needs"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_impact
+msgid "Net CO2 impact estimator"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing.py:0
+#, python-format
+msgid "New"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/match.py:0
+#, python-format
+msgid "New opportunity (score %.2f) for %.0f kg."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_date_deadline
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__activity_date_deadline
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_summary
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__activity_summary
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_type_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__activity_type_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "Niveau de divulgation :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__my_state__pending
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__receiver_state__pending
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__supplier_state__pending
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__their_state__pending
+msgid "No answer"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__note
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__note
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__note
+msgid "Note"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Note (visible de la contrepartie : n'y mettez pas votre nom)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_need_form
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_surplus_form
+msgid "Notes"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listings
+msgid "Nouveau besoin"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listings
+msgid "Nouveau surplus"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "Nouvelle opportunité :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__message_needaction_counter
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__message_needaction_counter
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__message_needaction_counter
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__message_needaction_counter
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__message_has_error_counter
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__message_has_error_counter
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__message_has_error_counter
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__message_has_error_counter
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__message_needaction_counter
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_match__message_needaction_counter
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__message_needaction_counter
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__message_needaction_counter
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_transaction__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__message_has_error_counter
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_match__message_has_error_counter
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__message_has_error_counter
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__message_has_error_counter
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_transaction__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Nécessaire à partir du"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__material_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_compatibility__material_from_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__material_id
+msgid "Offered material"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Offre et demande publiées"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_precedent__ewc
+msgid "One or several 6-digit codes separated by '/'."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__recurrence__none
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__recurrence__none
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__recurrence__none
+msgid "One-off"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/demo.py:0
+#, python-format
+msgid "Only EcoSymbio administrators can load the demonstration dataset."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/match.py:0
+#, python-format
+msgid "Only EcoSymbio managers can answer on behalf of a company."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/dashboard.py:0
+#, python-format
+msgid "Only EcoSymbio managers can open the steering dashboard."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/match_run.py:0
+#, python-format
+msgid "Only EcoSymbio managers can run the engine."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/transaction.py:0
+#, python-format
+msgid "Only a planned exchange can be completed."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/transaction.py:0
+#, python-format
+msgid "Only a planned exchange can be confirmed."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/match.py:0
+#, python-format
+msgid "Only the companies involved can answer an opportunity."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/transaction.py:0
+#, python-format
+msgid "Only the companies involved can confirm an exchange."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_match_search
+msgid "Open"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_match
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_opportunities
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_need_form
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_surplus_form
+msgid "Opportunities"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_match
+msgid "Opportunity (match between a surplus and a need)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunities
+msgid "Opportunité"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_nav
+msgid "Opportunités"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Opportunités créées :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Opportunités créées sur la période."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "Opportunités ouvertes"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_material__product_tmpl_id
+msgid "Optional link, the core does not depend on stock."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_material_compatibility__source
+msgid "Origin of the rule: literature, expert, historical exchange..."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_pla_pet
+msgid "PET"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_pet_flakes
+msgid "Paillettes de PET"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Paires évaluées :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__n_pairs
+msgid "Pairs evaluated"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_woo_pap
+msgid "Papier et carton"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid ""
+"Par catégorie de matière. Un écart net indique où chercher des preneurs ou "
+"des fournisseurs."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__parameter_id
+msgid "Parameter"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__parent_id
+msgid "Parent"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_category__parent_path
+msgid "Parent Path"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_match_form
+msgid "Parties"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.client,name:ecosymbio_ai.action_steering_dashboard
+msgid "Pilotage"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Pilotage EcoSymbio"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_pipeline
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_pipeline
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_match_graph
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_match_pivot
+msgid "Pipeline"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_transaction__state__planned
+msgid "Planned"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_pla
+msgid "Plastiques"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_pla_pe
+msgid "Polyéthylène"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Ponctuel"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "Pourquoi cette opportunité (score"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_partner__ecosymbio_activity
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_users__ecosymbio_activity
+msgid "Precise activity"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Preneur"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_emission_factor__kind__preparation
+msgid "Preparation of the recovered material (kg CO2e / kg)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Prix"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Prix demandé par kg (0 = gratuit)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Prix maximal"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Prix maximal par kg (0 = sans limite)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_result
+msgid "Problème"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__disclosure_level__1
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_partner_form_ecosymbio
+msgid "Profile"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__state__proposed
+msgid "Proposed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__proxy
+msgid "Proxy"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match_run__trigger__publication
+msgid "Publication"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_table
+msgid "Publier"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Publier directement les annonces importées (sinon : brouillons)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_need_form
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_surplus_form
+msgid "Publish"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__state__active
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__state__active
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__state__active
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_surplus_search
+msgid "Published"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__spec_line_ids
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_surplus_form
+msgid "Quality"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_parameter
+msgid "Quality parameter"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_parameter
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_parameters
+msgid "Quality parameters"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_spec_line
+msgid "Quality specification line"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__quantity
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__quantity
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__quantity
+msgid "Quantity"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__quantity_kg
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__quantity_kg
+msgid "Quantity (kg)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__quantity_kg
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__quantity_kg
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__quantity_kg
+msgid "Quantity Kg"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_table
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunities
+#, python-format
+msgid "Quantité"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__range_basis
+msgid "Range Basis"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_impact
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_impact
+msgid "Realised impact"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__receiver_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__receiver_id
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__my_side__receiver
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_transaction__my_side__receiver
+msgid "Receiver"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__receiver_confirmed
+msgid "Receiver Confirmed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__receiver_nace
+msgid "Receiver NACE"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__receiver_state
+msgid "Receiver State"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__recurrence
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__recurrence
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__recurrence
+msgid "Recurrence"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__reference
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__reference
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__reference
+msgid "Reference"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Reference externe en double dans le fichier : %s"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__my_state__refused
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__receiver_state__refused
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__state__refused
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__supplier_state__refused
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__their_state__refused
+msgid "Refused"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Refusées :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_user_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__activity_user_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Retour"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_not_member
+msgid "Retour à mon compte"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__robustness_high
+msgid "Robustness High"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__robustness_low
+msgid "Robustness Low"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__robustness_share
+msgid "Robustness to weights"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__run_id
+msgid "Run"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__auto_run
+msgid "Run on publication"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_run_form
+msgid "Run the engine again"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_run_now
+msgid "Run the engine now"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.server,name:ecosymbio_ai.action_run_engine_server
+msgid "Run the matching engine"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Récurrence"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Récurrence inconnue : %s"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+msgid "Réf. ERP"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_table
+msgid "Référence"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "Répondre"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_org_food
+msgid "Résidus agroalimentaires"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+msgid "Résultat"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__message_has_sms_error
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__message_has_sms_error
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__message_has_sms_error
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__message_has_sms_error
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match_run__trigger__cron
+msgid "Scheduled"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_compatibility__score
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunities
+msgid "Score"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__score_date
+msgid "Score Date"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__score_distance
+msgid "Score Distance"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__score_eco
+msgid "Score Eco"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__score_material
+msgid "Score Material"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__score_quantity
+msgid "Score Quantity"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Score moyen des accords :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__score_precedent
+msgid "Score: real precedents"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_match_form
+msgid "Scores"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_match__available_scores
+msgid "Scores actually used in the final score."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_partner__ecosymbio_sector
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_users__ecosymbio_sector
+msgid "Sector (broad)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__res_partner__ecosymbio_sector__services
+msgid "Services et commerce"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_match__robustness_share
+msgid ""
+"Share of random weight variations (each weight x0.7 to x1.3) that leave the "
+"decision (score above the threshold, or not) unchanged."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__min_lot_kg
+msgid "Smallest quantity worth shipping."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material,name:ecosymbio_ai.mat_solvent_waste
+msgid "Solvants usagés"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid ""
+"Son identité sera révélée progressivement : profil sectoriel\n"
+"                                    dès qu'une partie est intéressée, identité complète après l'accord des deux."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__source
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_material_compatibility__source
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__source
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_factor_form
+msgid "Source"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_emission_factor
+msgid "Sourced emission factor"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Sous le seuil :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__state
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__state
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__state
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__state
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__state
+msgid "State"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__status
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_match_search
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_surplus_search
+msgid "Status"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_state
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__activity_state
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_table
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunities
+msgid "Statut"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_steering
+msgid "Steering dashboard"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__available_kg
+msgid "Still available (kg)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_material_compatibility__score
+msgid "Substitutability between 0 and 1."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__supplier_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__supplier_id
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match__my_side__supplier
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_transaction__my_side__supplier
+msgid "Supplier"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__supplier_confirmed
+msgid "Supplier Confirmed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__supplier_state
+msgid "Supplier State"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__supplier_sector
+msgid "Supplier sector"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__surplus_id
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__surplus_id
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Surplus"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_surplus
+msgid "Surplus announcement"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "Surplus publiés"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_my_home_ecosymbio
+msgid "Surplus, besoins et opportunités de symbiose industrielle"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.actions.act_window,name:ecosymbio_ai.action_surplus
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_surplus
+msgid "Surpluses"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_partner_form_ecosymbio
+msgid "Symbiosis network"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid ""
+"Synthèse pour les décideurs : ce que le réseau a réellement accompli, et ce "
+"qui est en cours."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_nav
+msgid "Tableau de bord"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Taux d'accord"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.parameter,name:ecosymbio_ai.param_contaminants
+msgid "Taux de contaminants"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.ui.menu,name:ecosymbio_ai.menu_ecosymbio_categories
+msgid "Taxonomy"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Territoires"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_match_run__trigger__test
+msgid "Test"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__res_partner__ecosymbio_sector__textile
+msgid "Textile et habillement"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_tex
+msgid "Textiles"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.constraint,message:ecosymbio_ai.constraint_ecosymbio_material_category_code_uniq
+msgid "The category code must be unique."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/material_compatibility.py:0
+#, python-format
+msgid "The compatibility score must be between 0 and 1."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_emission_factor__proxy
+msgid ""
+"The factor describes a substitute product, not the material itself. Impact "
+"figures say so."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/parameter.py:0
+#, python-format
+msgid "The lower tolerance exceeds the upper tolerance."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.constraint,message:ecosymbio_ai.constraint_ecosymbio_parameter_code_uniq
+msgid "The parameter code must be unique."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing.py:0
+#, python-format
+msgid "The quantity must be strictly positive."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/engine_config.py:0
+#, python-format
+msgid "The six weights must sum to 1."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing.py:0
+#, python-format
+msgid "The start date is after the end date."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__their_confirmed
+msgid "Their Confirmed"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__their_state
+msgid "Their State"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/match.py:0
+#, python-format
+msgid "This answer is not allowed from the current status."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.constraint,message:ecosymbio_ai.constraint_ecosymbio_precedent_exchange_ref_uniq
+msgid "This exchange is already recorded."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.constraint,message:ecosymbio_ai.constraint_ecosymbio_listing_mixin_external_ref_uniq
+#: model:ir.model.constraint,message:ecosymbio_ai.constraint_ecosymbio_need_external_ref_uniq
+#: model:ir.model.constraint,message:ecosymbio_ai.constraint_ecosymbio_surplus_external_ref_uniq
+msgid "This external reference is already used by the same company."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.constraint,message:ecosymbio_ai.constraint_ecosymbio_material_name_cat_uniq
+msgid "This material already exists in the category."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/match.py:0
+#, python-format
+msgid "This opportunity is closed."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.constraint,message:ecosymbio_ai.constraint_ecosymbio_material_compatibility_pair_uniq
+msgid "This pair is already declared."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.constraint,message:ecosymbio_ai.constraint_ecosymbio_match_pair_uniq
+msgid "This surplus and this need are already matched."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_config_form
+msgid "Thresholds"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/engine_config.py:0
+#, python-format
+msgid "Thresholds must be between 0 and 1."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ecosymbio.material.category,name:ecosymbio_ai.cat_tex_mix
+msgid "Tissus et chutes mixtes"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__spec_line_ids
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_need_form
+msgid "Tolerances"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__transaction_ids
+msgid "Transaction"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Transparence du moteur"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_emission_factor__kind__transport
+msgid "Transport (kg CO2e / tonne-km)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__trigger
+msgid "Trigger"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Trop d'éléments (maximum %s)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Trop de lignes (maximum %s)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Type d'annonces"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__activity_exception_decoration
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__activity_exception_decoration
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__typical
+msgid "Typical"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_transaction__co2_realised
+msgid ""
+"Typical estimate of the avoided emissions, counted only once the exchange is"
+" completed."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__unit
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__unit
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_parameter__unit_label
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__unit_label
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__unit
+msgid "Unit"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__unit_label
+msgid "Unit Label"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Unité"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Unité inconnue : %s (kg ou t)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/match.py:0
+#, python-format
+msgid "Unknown decision."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/match.py:0
+#, python-format
+msgid "Unknown side."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__date_to
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__date_to
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__date_to
+msgid "Until / deadline"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__max_disclosure__2
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__max_disclosure__2
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__max_disclosure__2
+msgid "Up to full identity"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__max_disclosure__1
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__max_disclosure__1
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__max_disclosure__1
+msgid "Up to sector profile"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_spec_line__max_value
+msgid "Upper tolerance (need)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__url
+msgid "Url"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_engine_config__default_max_distance_km
+msgid "Used when a need does not state its own maximum distance."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match_run__user_id
+#: model:res.groups,name:ecosymbio_ai.group_ecosymbio_user
+msgid "User"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/controllers/portal.py:0
+#, python-format
+msgid "Valeur numérique invalide : %s"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Valeur oui/non attendue pour accepte_dangereux : %s"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+#, python-format
+msgid "Valeur récupérée"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__validated
+msgid "Validated"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_spec_line__value
+msgid "Value"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__value_recovered
+msgid "Value Recovered"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_partner__ecosymbio_verified
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_users__ecosymbio_verified
+msgid "Verified company"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_emission_factor__version
+msgid "Version"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_emission_factor__version
+msgid "Version or year of the source, mandatory for ADEME data."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_emission_factor__kind__virgin
+msgid "Virgin material replaced (kg CO2e / kg)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Voir les échanges"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_result
+msgid "Voir mes annonces"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "Votre réponse"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "Vous :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+msgid "Vérification de"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import
+msgid "Vérifier le fichier"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__waste_avoided_kg
+msgid "Waste Avoided Kg"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_material__ewc_code
+msgid ""
+"Waste code of the European List of Wastes (6 digits, no spaces). Used by the"
+" real-precedents criterion; leave empty for a product or when the "
+"classification is not certain: the criterion is then ignored."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_precedent__waste
+msgid "Waste description"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_listing_mixin__website_message_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_match__website_message_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_need__website_message_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_surplus__website_message_ids
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_transaction__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_listing_mixin__website_message_ids
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_match__website_message_ids
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_need__website_message_ids
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_surplus__website_message_ids
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_transaction__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__recurrence__weekly
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__recurrence__weekly
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__recurrence__weekly
+msgid "Weekly"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__w_date
+msgid "Weight: date"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__w_distance
+msgid "Weight: distance"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__w_eco
+msgid "Weight: impact"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__w_material
+msgid "Weight: material"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__w_quantity
+msgid "Weight: quantity"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_ecosymbio_engine_config__w_precedent
+msgid "Weight: real precedents"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model,name:ecosymbio_ai.model_ecosymbio_material_compatibility
+msgid "Weighted substitutability between two materials"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_config_form
+msgid "Weights (sum = 1)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/engine_config.py:0
+#, python-format
+msgid "Weights cannot be negative."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,help:ecosymbio_ai.field_ecosymbio_emission_factor__range_basis
+msgid "Where the low and high bounds come from."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__recurrence__yearly
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__recurrence__yearly
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__recurrence__yearly
+msgid "Yearly"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "aucun échange réalisé"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "aucun échange réalisé pour l'instant"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_not_member
+msgid "back-office"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "besoins publiés"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_result
+msgid "créée(s),"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_table
+msgid "dès maintenant"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_result
+msgid "en erreur."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+msgid "en erreur. Rien n'est encore enregistré."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "estimations"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "et"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+msgid "et publier"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "fourchette"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "fourchette :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__unit__kg
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__unit__kg
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__unit__kg
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunities
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "kg"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "kg - distance :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "kg CO2e (valeur typique)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "kg CO2e évités"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "kg de"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "kg, score"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+msgid "ligne(s)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_preview
+msgid "ligne(s) valide(s),"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_import_result
+msgid "mise(s) à jour,"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_not_member
+msgid "n'est rattaché a aucune entreprise membre d'EcoSymbio."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "non estimé"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+msgid "non pris en compte (données insuffisantes)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "opportunité(s) tranchée(s)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "prix convenus des échanges réalisés"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_table
+msgid "sans limite"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "sur"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "surplus et"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_listing_mixin__unit__t
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_need__unit__t
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__ecosymbio_surplus__unit__t
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "tonne"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+msgid "· Contrepartie :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "· environ"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "À faire"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "À retenir"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_exchanges
+msgid "Échange"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_nav
+msgid "Échanges"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+#, python-format
+msgid "Échanges prévus"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "Échanges prévus, non encore réalisés : environ"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Échanges réalisés et prévus ; secteurs seulement, aucune identité."
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid ""
+"Échanges réalisés uniquement, sur les 12 derniers mois. Barres : valeur "
+"typique ; marques : hypothèses basse et haute."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_listing_form
+msgid "Échéance"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "Éliminées :"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-python
+#: code:addons/ecosymbio_ai/models/listing_import.py:0
+#, python-format
+msgid "Élément non valide (objet attendu)."
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields.selection,name:ecosymbio_ai.selection__res_partner__ecosymbio_sector__energy
+msgid "Énergie et eau"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_opportunity
+#, python-format
+msgid "à"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "échange(s) réalisé(s)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#. odoo-javascript
+#: code:addons/ecosymbio_ai/static/src/dashboard/dashboard.xml:0
+#, python-format
+msgid "échange(s) sans facteur d'émission, non comptés)"
+msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
+msgid "— confirmez dès qu'il a eu lieu"
+msgstr ""

@@ -41,6 +41,7 @@ class Demo(models.AbstractModel):
     @api.model
     def _load_demo(self, with_users=False):
         """Idempotent : les entreprises sont retrouvees par nom, les annonces par reference de note."""
+        self = self.with_context(ecosymbio_no_mail=True)  # la demonstration n'envoie aucun e-mail
         Partner = self.env["res.partner"].sudo()
         partners = {}
         for key, name, sector, activity, nace, gov, lat, lon in COMPANIES:
@@ -130,6 +131,8 @@ class Demo(models.AbstractModel):
     def _create_portal_users(self, partners):
         Users = self.env["res.users"].sudo().with_context(no_reset_password=True)
         portal = self.env.ref("base.group_portal")
+        # Interface en francais si la langue est installee (Parametres > Langues) ; sinon la langue par defaut.
+        french = self.env["res.lang"].sudo().search([("code", "=", "fr_FR"), ("active", "=", True)], limit=1)
         for key, partner in partners.items():
             login = "%s@demo.ecosymbio" % key
             if Users.search([("login", "=", login)], limit=1):
@@ -138,6 +141,7 @@ class Demo(models.AbstractModel):
                 "name": "%s (demo)" % partner.name, "login": login, "password": "demo-%s" % key,
                 "groups_id": [(6, 0, [portal.id])], "company_id": self.env.company.id,
                 "partner_id": self._contact_for(partner).id,
+                **({"lang": french.code} if french else {}),
             })
 
     @api.model

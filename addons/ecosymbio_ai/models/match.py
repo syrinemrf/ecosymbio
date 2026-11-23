@@ -1,7 +1,9 @@
+import json
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from ..tools import scoring
+from ..tools import scoring, sensitivity
 
 PARTY_STATES = [
     ("pending", "No answer"),
@@ -59,6 +61,12 @@ class Match(models.Model):
     available_scores = fields.Char(help="Scores actually used in the final score.")
     final_score = fields.Float(index=True)
     explanation = fields.Text(readonly=True)
+    robustness_share = fields.Float(
+        string="Robustness to weights", compute="_compute_robustness", digits=(4, 2),
+        help="Share of random weight variations (each weight x0.7 to x1.3) that leave the decision "
+             "(score above the threshold, or not) unchanged.")
+    robustness_low = fields.Float(compute="_compute_robustness", digits=(4, 2))
+    robustness_high = fields.Float(compute="_compute_robustness", digits=(4, 2))
 
     co2_low = fields.Float(string="CO2e avoided, low (kg)")
     co2_typical = fields.Float(string="CO2e avoided, typical (kg)")
@@ -87,6 +95,30 @@ class Match(models.Model):
     ]
 
     # ---------------------------------------------------------------- computes
+
+    @api.depends("final_score", "available_scores", "run_id")
+    def _compute_robustness(self):
+        """Sensibilite de la decision aux poids, avec la configuration FIGEE du calcul (rejouable)."""
+        for rec in self:
+            rec.robustness_share = rec.robustness_low = rec.robustness_high = 0.0
+            if not rec.available_scores:
+                continue
+            snap = {}
+            if rec.sudo().run_id.config_snapshot:
+                try:
+                    snap = json.loads(rec.sudo().run_id.config_snapshot)
+                except ValueError:
+                    snap = {}
+            weights = snap.get("weights")
+            if not weights:
+                config = self.env["ecosymbio.engine.config"].sudo().search([], limit=1)
+                weights, threshold = config._weights(), config.min_score
+            else:
+                threshold = snap.get("min_score", 0.3)
+            used = rec.available_scores.split(",")
+            scores = {k: (getattr(rec, "score_" + k) if k in used else None) for k in scoring.SCORE_KEYS}
+            res = sensitivity.pair_robustness(scores, weights, threshold, seed=rec.id or 0)
+            rec.robustness_share, rec.robustness_low, rec.robustness_high = res["stable_share"], res["low"], res["high"]
 
     @api.depends("surplus_id", "need_id")
     def _compute_name(self):
@@ -202,6 +234,7 @@ class Match(models.Model):
             raise UserError(_("An exchange already took place."))
         self.write({field: decision})
         self._refresh_state()
+        self.env["ecosymbio.notification"].party_answered(self, side, decision)
 
     def _refresh_state(self):
         for rec in self:
@@ -218,6 +251,7 @@ class Match(models.Model):
                 rec.write({"state": new})
                 if new == "agreed":
                     rec._create_transaction()
+                    self.env["ecosymbio.notification"].agreement_reached(rec)
                 if new == "refused":
                     rec.transaction_ids.filtered(lambda t: t.state == "planned").write({"state": "cancelled"})
 
@@ -239,3 +273,4 @@ class Match(models.Model):
             body = _("New opportunity (score %.2f) for %.0f kg.") % (rec.final_score, rec.quantity_kg)
             rec.surplus_id.message_post(body=body, subtype_xmlid="mail.mt_note")
             rec.need_id.message_post(body=body, subtype_xmlid="mail.mt_note")
+            self.env["ecosymbio.notification"].match_created(rec)

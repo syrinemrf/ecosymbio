@@ -120,17 +120,45 @@
                         <div t-else="" class="eco-empty">Aucun échange réalisé ou prévu.</div>
                     </div>
 
-                    <div class="eco-card">
-                        <h2>Territoires</h2>
-                        <p class="eco-hint">Gouvernorat du fournisseur, échanges réalisés et prévus.</p>
-                        <t t-if="d.territories.length">
-                            <div t-foreach="d.territories" t-as="row" t-key="row.label" class="eco-bar-row">
-                                <span class="eco-bar-label" t-out="row.label"/>
-                                <span class="eco-bar"><span class="eco-bar-fill" t-attf-style="width: #{barWidth(row.kg, territoryMax)}%"/></span>
-                                <span class="eco-bar-value" t-out="mass(row.kg)"/>
+                    <div class="eco-card eco-wide">
+                        <h2>Carte du réseau</h2>
+                        <p class="eco-hint">Sites des membres (taille : annonces actives), échanges réalisés (trait plein) et prévus (pointillés). Teinte du gouvernorat : masse échangée. Aucun nom d'entreprise.</p>
+                        <div t-if="state.geo" class="eco-map-wrap">
+                            <svg class="eco-map" viewBox="0 0 380 560" role="img" aria-label="Carte de la Tunisie : sites et flux du réseau">
+                                <g>
+                                    <path t-foreach="mapGovernorates" t-as="g" t-key="g.name" t-att-d="g.d" t-att-fill="g.fill"
+                                          stroke="#ffffff" stroke-width="0.8"><title><t t-out="g.name"/> : <t t-out="mass(g.kg)"/></title></path>
+                                </g>
+                                <g fill="none" stroke-linecap="round">
+                                    <path t-foreach="mapFlows" t-as="f" t-key="f_index" t-att-d="f.d" t-att-stroke-width="f.width"
+                                          t-att-stroke="f.status === 'realised' ? '#1f5c3a' : '#c27a1a'"
+                                          t-att-stroke-dasharray="f.status === 'realised' ? '' : '6 4'" opacity="0.85"><title t-out="f.label"/></path>
+                                </g>
+                                <g>
+                                    <circle t-foreach="mapSites" t-as="s" t-key="s.id" t-att-cx="s.x" t-att-cy="s.y" t-att-r="s.r"
+                                            fill="#1f5c3a" stroke="#ffffff" stroke-width="1.5"><title><t t-out="s.sector"/>, <t t-out="s.governorate"/> : <t t-out="s.listings"/> annonce(s) active(s)</title></circle>
+                                </g>
+                            </svg>
+                            <div class="eco-map-side">
+                                <h3>Par gouvernorat</h3>
+                                <p class="eco-hint">Masse échangée (réalisés et prévus), gouvernorat du fournisseur.</p>
+                                <t t-if="d.territories.length">
+                                    <div t-foreach="d.territories" t-as="row" t-key="row.label" class="eco-bar-row">
+                                        <span class="eco-bar-label" t-out="row.label"/>
+                                        <span class="eco-bar"><span class="eco-bar-fill" t-attf-style="width: #{barWidth(row.kg, territoryMax)}%"/></span>
+                                        <span class="eco-bar-value" t-out="mass(row.kg)"/>
+                                    </div>
+                                </t>
+                                <div t-else="" class="eco-empty">Aucun échange réalisé ou prévu.</div>
                             </div>
-                        </t>
-                        <div t-else="" class="eco-empty">Aucun échange réalisé ou prévu.</div>
+                            <div class="eco-map-legend">
+                                <div><span class="eco-key eco-key-line"/> Échange réalisé</div>
+                                <div><span class="eco-key eco-key-dash"/> Échange prévu</div>
+                                <div><span class="eco-key eco-key-dot"/> Site d'un membre</div>
+                                <div class="eco-key-note">Fond de carte : geoBoundaries, © contributeurs OpenStreetMap (ODbL).</div>
+                            </div>
+                        </div>
+                        <div t-else="" class="eco-empty">Fond de carte indisponible.</div>
                     </div>
 
                     <div class="eco-card">
@@ -153,6 +181,7 @@
                                 <span>Éliminées : <b t-out="d.engine.eliminated"/></span>
                                 <span>Sous le seuil : <b t-out="d.engine.below_threshold"/></span>
                                 <span>Opportunités créées : <b t-out="d.engine.created"/></span>
+                                <span t-if="d.engine.avg_robustness !== null" title="Part des variations de poids de ±30 % qui laissent chaque décision inchangée, en moyenne sur les opportunités ouvertes.">Robustesse aux poids : <b t-out="pct(d.engine.avg_robustness)"/></span>
                             </div>
                             <div t-foreach="d.engine.reasons" t-as="r" t-key="r.label" class="eco-bar-row">
                                 <span class="eco-bar-label" t-out="r.label"/>

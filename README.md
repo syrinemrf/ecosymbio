@@ -34,10 +34,24 @@ odoo-bin -c conf/odoo.conf -d <base_jetable> -i ecosymbio_ai --test-enable --tes
 ruff check addons scripts
 ```
 
-124 tests Odoo (moteur, sécurité/règles d'accès, portail, import, API, précédents, tableau de bord) et 7 tests du
+149 tests Odoo (moteur, sécurité/règles d'accès, portail, import, API, précédents, tableau de bord, sensibilité, notifications, traduction) et 7 tests du
 serveur MCP (`cd ecosymbio_mcp && pytest`).
 
 Évaluation du critère « précédents réels » : `python scripts/evaluate_precedents.py` (voir `docs/evaluation/`).
+Sensibilité des poids : `python scripts/sensitivity_analysis.py` (voir `docs/evaluation/sensitivity.md`).
+
+## Pilotage, robustesse, notifications, langue
+
+* **Tableau de bord de pilotage** (menu EcoSymbio > Steering dashboard, gestionnaires) : indicateurs réels, tendance
+  mensuelle du CO₂e évité avec fourchette, offre et demande, entonnoir, flux entre secteurs, carte du réseau, transparence
+  du moteur. Agrégats seulement ; l'impact *réalisé* est séparé du *prévu* ; un échange sans facteur d'émission est
+  signalé, jamais compté comme zéro.
+* **Robustesse aux poids** : chaque opportunité indique la part des variations de poids de ±30 % qui laissent la
+  décision inchangée (`tools/sensitivity.py`). Les poids restent des choix a priori ; on mesure leur influence.
+* **Notifications e-mail** (nouvelle opportunité, réponse de la contrepartie, accord, échange réalisé) : jamais plus
+  d'identité que le portail n'en montrerait au même moment ; désactivables par entreprise.
+* **Français** : `i18n/fr.po` traduit le back-office. Installer le français (Paramètres > Langues) rend aussi les
+  pages Odoo du portail en français ; les comptes de démonstration l'utilisent alors automatiquement.
 
 ## Intégration
 

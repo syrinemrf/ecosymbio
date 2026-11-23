@@ -38,7 +38,9 @@
                             <field name="score_material"/><field name="score_quantity"/><field name="score_distance"/>
                             <field name="score_date"/><field name="score_eco"/><field name="score_precedent"/>
                         </group>
-                        <group><field name="final_score"/><field name="available_scores"/><field name="run_id"/></group>
+                        <group><field name="final_score"/><field name="available_scores"/><field name="run_id"/>
+                            <field name="robustness_share" widget="percentage"/>
+                            <field name="robustness_low"/><field name="robustness_high"/></group>
                     </group>
                     <group string="Explanation"><field name="explanation" nolabel="1"/></group>
                     <field name="transaction_ids" readonly="1">

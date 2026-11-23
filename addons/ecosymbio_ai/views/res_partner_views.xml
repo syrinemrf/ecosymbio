@@ -11,6 +11,7 @@
                         <group string="Symbiosis network">
                             <field name="ecosymbio_member"/>
                             <field name="ecosymbio_verified" groups="ecosymbio_ai.group_ecosymbio_manager"/>
+                            <field name="ecosymbio_notify"/>
                         </group>
                         <group string="Profile">
                             <field name="ecosymbio_sector"/>

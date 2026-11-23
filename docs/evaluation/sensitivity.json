@@ -1,0 +1,80 @@
+{
+  "rel": 0.3,
+  "n_pairs": 4000,
+  "n_draws": 20,
+  "seed": 2026,
+  "threshold": 0.3,
+  "decision_change_rate": 0.0127625,
+  "mean_abs_score_change": 0.014316302035429955,
+  "pair_order_flip_rate": 0.043775,
+  "one_at_a_time": {
+    "material": {
+      "moins": {
+        "decision_changes": 0.01575,
+        "mean_abs_delta": 0.0191876899312262
+      },
+      "plus": {
+        "decision_changes": 0.01525,
+        "mean_abs_delta": 0.015874329129945478
+      }
+    },
+    "quantity": {
+      "moins": {
+        "decision_changes": 0.0135,
+        "mean_abs_delta": 0.015492774300794333
+      },
+      "plus": {
+        "decision_changes": 0.01075,
+        "mean_abs_delta": 0.013533500735822688
+      }
+    },
+    "distance": {
+      "moins": {
+        "decision_changes": 0.00975,
+        "mean_abs_delta": 0.009977653775751204
+      },
+      "plus": {
+        "decision_changes": 0.00675,
+        "mean_abs_delta": 0.009200921477975282
+      }
+    },
+    "date": {
+      "moins": {
+        "decision_changes": 0.007,
+        "mean_abs_delta": 0.0068252560461925455
+      },
+      "plus": {
+        "decision_changes": 0.00475,
+        "mean_abs_delta": 0.006466381823705309
+      }
+    },
+    "eco": {
+      "moins": {
+        "decision_changes": 0.01,
+        "mean_abs_delta": 0.009774262100969355
+      },
+      "plus": {
+        "decision_changes": 0.0095,
+        "mean_abs_delta": 0.009013363273311002
+      }
+    },
+    "precedent": {
+      "moins": {
+        "decision_changes": 0.0075,
+        "mean_abs_delta": 0.007425646623858369
+      },
+      "plus": {
+        "decision_changes": 0.00675,
+        "mean_abs_delta": 0.00699308468460448
+      }
+    }
+  },
+  "weights": {
+    "material": 0.315,
+    "quantity": 0.225,
+    "distance": 0.135,
+    "date": 0.09,
+    "eco": 0.135,
+    "precedent": 0.1
+  }
+}

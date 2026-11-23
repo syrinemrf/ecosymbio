@@ -126,7 +126,7 @@ class ListingImport(models.AbstractModel):
     def read_json(self, payload):
         items = payload if isinstance(payload, list) else [payload]
         if len(items) > MAX_ROWS:
-            raise ValidationError(_("Trop d'elements (maximum %s).", MAX_ROWS))
+            raise ValidationError(_("Trop d'éléments (maximum %s).", MAX_ROWS))
         out = []
         for i, item in enumerate(items, start=1):
             if not isinstance(item, dict):
@@ -156,7 +156,7 @@ class ListingImport(models.AbstractModel):
             row["errors"], row["vals"] = [], None
             raw = row["raw"]
             if raw is None:
-                row["errors"].append(_("Element non valide (objet attendu)."))
+                row["errors"].append(_("Élément non valide (objet attendu)."))
                 continue
             try:
                 vals = self._row_vals(kind, raw, index)
@@ -175,7 +175,7 @@ class ListingImport(models.AbstractModel):
         forbidden = (NEED_ONLY if kind == "surplus" else SURPLUS_ONLY) & filled
         if forbidden:
             raise ValidationError(
-                _("Colonne(s) non applicable(s) a ce type d'annonce : %s", ", ".join(sorted(forbidden))))
+                _("Colonne(s) non applicable(s) à ce type d'annonce : %s", ", ".join(sorted(forbidden))))
         key = _norm(raw.get("material"))
         material = index.get(key)
         if not key or not material:

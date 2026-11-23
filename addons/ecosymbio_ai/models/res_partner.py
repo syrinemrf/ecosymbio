@@ -3,11 +3,11 @@ from odoo import fields, models
 SECTORS = [
     ("textile", "Textile et habillement"),
     ("agrifood", "Agroalimentaire"),
-    ("construction", "Construction et materiaux"),
+    ("construction", "Construction et matériaux"),
     ("chemicals", "Chimie et plastiques"),
-    ("metal", "Metallurgie et mecanique"),
+    ("metal", "Métallurgie et mécanique"),
     ("wood_paper", "Bois, papier et carton"),
-    ("energy", "Energie et eau"),
+    ("energy", "Énergie et eau"),
     ("services", "Services et commerce"),
     ("other", "Autre"),
 ]
@@ -18,6 +18,9 @@ class ResPartner(models.Model):
 
     ecosymbio_member = fields.Boolean(string="EcoSymbio member", tracking=True, copy=False)
     ecosymbio_verified = fields.Boolean(string="Verified company", tracking=True, copy=False)
+    ecosymbio_notify = fields.Boolean(
+        string="E-mail notifications", default=True,
+        help="Send e-mails to this company for new opportunities, answers and agreements.")
     ecosymbio_sector = fields.Selection(SECTORS, string="Sector (broad)")
     ecosymbio_activity = fields.Char(string="Precise activity")
     ecosymbio_nace_code = fields.Char(string="NACE code")

@@ -7,3 +7,10 @@
 
 `addons/ecosymbio_ai/data/precedents.csv` est derive de `maestri_library.xlsx` par `scripts/build_precedents.py`
 (lignes reprises sans modification, codes normalises) ; il reste donc sous CC BY-SA 4.0.
+
+## Fond de carte
+
+`addons/ecosymbio_ai/static/src/dashboard/tunisia_adm1.json` : frontières des 24 gouvernorats de Tunisie, dérivées de
+geoBoundaries (gbOpen, TUN, ADM1, version simplifiée), elles-mêmes issues d'OpenStreetMap (année représentée : 2017).
+Licence : Open Data Commons Open Database License 1.0 (ODbL), https://www.openstreetmap.org/copyright. Seule la précision
+des coordonnées a été réduite (3 décimales). L'attribution figure sous la carte du tableau de bord.

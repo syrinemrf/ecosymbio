@@ -140,6 +140,7 @@ class EcoSymbioPortal(CustomerPortal):
             "used_scores": (match.available_scores or "").split(","),
             "score_used": [k in (match.available_scores or "").split(",")
                            for k in ("material", "quantity", "distance", "date", "eco", "precedent")],
+            "robust": (match.robustness_share, match.robustness_low, match.robustness_high),
             "explanation": match.explanation, "co2": (match.co2_low, match.co2_typical, match.co2_high),
             "co2_validated": match.co2_validated, "state": match.state, "state_label": state_label,
             "state_color": state_color, "level": match.disclosure_level, "level_label": LEVELS[match.disclosure_level],

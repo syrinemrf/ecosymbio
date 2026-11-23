@@ -93,6 +93,8 @@ class Transaction(models.Model):
             if rec.state != "planned":
                 raise UserError(_("Only a planned exchange can be completed."))
         self.write({"state": "done", "date_done": fields.Date.context_today(self)})
+        for rec in self:
+            self.env["ecosymbio.notification"].exchange_completed(rec)
 
     def action_cancel(self):
         for rec in self:

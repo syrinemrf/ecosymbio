@@ -22,6 +22,13 @@
         "views/menus.xml",
         "views/dashboard_views.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "ecosymbio_ai/static/src/dashboard/dashboard.js",
+            "ecosymbio_ai/static/src/dashboard/dashboard.xml",
+            "ecosymbio_ai/static/src/dashboard/dashboard.scss",
+        ],
+    },
     "application": True,
     "installable": True,
 }

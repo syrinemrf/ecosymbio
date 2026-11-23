@@ -62,7 +62,15 @@
         <field name="context">{'search_default_group_state': 1}</field>
     </record>
 
-    <menuitem id="menu_ecosymbio_dashboard" name="Dashboard" parent="menu_ecosymbio_root" sequence="5"
+    <!-- Tableau de bord de pilotage (page interactive pour les decideurs) -->
+    <record id="action_steering_dashboard" model="ir.actions.client">
+        <field name="name">Pilotage</field>
+        <field name="tag">ecosymbio_dashboard</field>
+    </record>
+    <menuitem id="menu_ecosymbio_steering" name="Steering dashboard" parent="menu_ecosymbio_root" sequence="1"
+              action="action_steering_dashboard" groups="ecosymbio_ai.group_ecosymbio_manager"/>
+
+    <menuitem id="menu_ecosymbio_dashboard" name="Detailed analysis" parent="menu_ecosymbio_root" sequence="5"
               groups="ecosymbio_ai.group_ecosymbio_manager"/>
     <menuitem id="menu_ecosymbio_impact" name="Realised impact" parent="menu_ecosymbio_dashboard"
               action="action_impact" sequence="10"/>

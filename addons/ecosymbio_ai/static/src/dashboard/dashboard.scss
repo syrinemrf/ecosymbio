@@ -1,0 +1,40 @@
+.o_ecosymbio_dashboard {
+    padding: 24px 32px 48px;
+    overflow-y: auto;
+    height: 100%;
+    background: #f6f8f7;
+    color: #2b3a33;
+
+    .eco-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+        h1 { font-size: 1.7rem; margin: 0; color: #1f5c3a; }
+        .eco-sub { margin: 4px 0 0; color: #66756d; } }
+    .eco-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .eco-kpi { background: #fff; border-radius: 10px; padding: 16px 18px; border: 1px solid #e1e8e4;
+        .eco-kpi-label { font-size: .8rem; color: #66756d; text-transform: uppercase; letter-spacing: .03em; }
+        .eco-kpi-value { font-size: 1.8rem; font-weight: 700; line-height: 1.2; margin: 4px 0; }
+        .eco-kpi-note { font-size: .8rem; color: #66756d; } }
+    .eco-kpi-main { background: #2e7d4f; border-color: #2e7d4f; color: #fff;
+        .eco-kpi-label, .eco-kpi-note { color: #dff0e5; } }
+    .eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+    .eco-card { background: #fff; border-radius: 10px; padding: 18px 20px; border: 1px solid #e1e8e4;
+        h2 { font-size: 1.05rem; margin: 0 0 4px; color: #1f5c3a; }
+        .eco-hint { font-size: .8rem; color: #66756d; margin-bottom: 12px; } }
+    .eco-insights { margin-bottom: 16px; border-left: 4px solid #2e7d4f; ul { margin: 8px 0 0; padding-left: 18px; li { margin-bottom: 4px; } } }
+    .eco-chart { position: relative; height: 260px; }
+    .eco-empty { color: #8a949e; font-style: italic; padding: 24px 0; text-align: center; }
+    .eco-bar-row { display: grid; grid-template-columns: minmax(120px, 38%) 1fr auto; align-items: center; gap: 10px; margin-bottom: 8px; font-size: .9rem; }
+    .eco-bar { background: #e8efeb; border-radius: 4px; height: 12px; overflow: hidden; display: block; }
+    .eco-bar-fill { display: block; height: 100%; background: #2e7d4f; border-radius: 4px; }
+    .eco-bar-grey { background: #8a949e; }
+    .eco-bar-value { font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+    .eco-sublines { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0; font-size: .85rem; color: #4d5c54; }
+    .eco-table { width: 100%; font-size: .88rem; th { text-align: left; color: #66756d; font-weight: 600; padding: 4px 6px; border-bottom: 1px solid #e1e8e4; } td { padding: 6px; border-bottom: 1px solid #f0f3f1; } }
+    .eco-big { font-size: 2.4rem; font-weight: 700; color: #1f5c3a; }
+    .eco-footnote { margin-top: 20px; font-size: .8rem; color: #66756d; }
+}
+
+@media print {
+    .o_ecosymbio_dashboard { background: #fff; overflow: visible; height: auto; padding: 0;
+        .eco-tools { display: none; }
+        .eco-card, .eco-kpi { break-inside: avoid; } }
+}

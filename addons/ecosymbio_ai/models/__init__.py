@@ -12,4 +12,5 @@ from . import impact
 from . import match_run
 from . import match
 from . import transaction
+from . import dashboard
 from . import demo

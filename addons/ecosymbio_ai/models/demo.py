@@ -101,7 +101,30 @@ class Demo(models.AbstractModel):
             else:
                 created_n |= rec
         self.env["ecosymbio.match.run"].sudo()._run_engine(trigger="manual")
+        self._settle_demo_history(created, today)
         return True
+
+    @api.model
+    def _settle_demo_history(self, surpluses, today):
+        """Deux echanges deja realises, pour que le tableau de bord ne soit pas vide en demonstration.
+
+        Ils suivent le vrai parcours (accord des deux parties puis realisation) ; seule la date de
+        realisation est reculee. Ce sont des donnees fictives, comme toute la demonstration.
+        """
+        history = {"demo-5": 70, "demo-7": 35}  # annonce -> il y a combien de jours l'echange a eu lieu
+        Match = self.env["ecosymbio.match"].sudo()
+        for tag, days_ago in history.items():
+            surplus = surpluses.filtered(lambda r, t=tag: r.note == t)
+            match = Match.search([("surplus_id", "in", surplus.ids), ("state", "in", ("proposed", "interested"))],
+                                 order="final_score desc", limit=1)
+            if not match:
+                continue
+            match._set_party_state("supplier", "accepted")
+            match._set_party_state("receiver", "accepted")
+            trx = match.transaction_ids
+            if trx and trx.state == "planned":
+                trx.action_done()
+                trx.date_done = today - timedelta(days=days_ago)
 
     @api.model
     def _create_portal_users(self, partners):

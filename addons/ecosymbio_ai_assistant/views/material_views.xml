@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_material_form_assistant" model="ir.ui.view">
+        <field name="name">ecosymbio.material.form.assistant</field>
+        <field name="model">ecosymbio.material</field>
+        <field name="inherit_id" ref="ecosymbio_ai.view_material_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='description']" position="after">
+                <group string="Synonyms (qualification assistant)">
+                    <field name="synonyms" nolabel="1" colspan="2" placeholder="One name per line"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

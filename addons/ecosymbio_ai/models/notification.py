@@ -3,7 +3,9 @@
 Regle de confidentialite : un e-mail ne revele JAMAIS plus que ce que le portail montrerait au meme moment.
 Avant l'accord des deux parties, il ne contient ni nom ni coordonnees de la contrepartie, seulement le secteur
 ou le profil autorise par le niveau de divulgation (`counterpart_label`).
-Les e-mails sont mis en file d'attente (`mail.mail`) : l'envoi reel est fait par la tache planifiee d'Odoo.
+Les e-mails sont mis en file d'attente (`mail.mail`) puis envoyes par la tache planifiee d'Odoo. Cette tache ne
+tourne qu'une fois par heure par defaut : on la declenche (`_trigger`) apres chaque mise en file pour que
+l'envoi parte dans la minute qui suit, sans attendre.
 """
 import logging
 from html import escape
@@ -46,12 +48,44 @@ class Notification(models.AbstractModel):
                     'text-decoration:none;">%s</a></p>' % (escape(link), escape(link_label or _("Open")))
         body += '<p style="color:#888;font-size:12px;">%s</p>' % escape(
             _("EcoSymbio notification. You can turn these e-mails off on your company record."))
-        return self.env["mail.mail"].sudo().create({
+        mail = self.env["mail.mail"].sudo().create({
             "subject": "[EcoSymbio] %s" % subject,
             "body_html": body,
             "email_to": ", ".join(emails),
             "auto_delete": True,
         })
+        self._wake_queue()
+        return mail
+
+    @api.model
+    def _wake_queue(self):
+        """Demande a la tache d'envoi de passer des que possible (sinon : jusqu'a une heure d'attente)."""
+        cron = self.env.ref("mail.ir_cron_mail_scheduler_action", raise_if_not_found=False)
+        if cron:
+            cron.sudo()._trigger()
+
+    @api.model
+    def send_test(self, recipient):
+        """E-mail de test envoye IMMEDIATEMENT a `recipient` ; retourne (ok, detail) d'apres l'etat reel du mail.
+
+        Sert a verifier la configuration SMTP depuis l'interface : le resultat est celui du serveur sortant,
+        pas une simple mise en file.
+        """
+        recipient = (recipient or "").strip()
+        if not recipient:
+            return False, _("Aucune adresse e-mail pour le destinataire.")
+        mail = self.env["mail.mail"].sudo().create({
+            "subject": "[EcoSymbio] %s" % _("Test d'envoi"),
+            "body_html": "<p>%s</p>" % escape(_("Ceci est un e-mail de test de la plateforme EcoSymbio AI. "
+                                                  "Si vous le lisez, l'envoi fonctionne.")),
+            "email_to": recipient,
+            "auto_delete": False,
+        })
+        mail.send(raise_exception=False)
+        mail.invalidate_recordset()
+        if mail.state == "sent":
+            return True, _("E-mail de test envoyé à %s.", recipient)
+        return False, _("Échec de l'envoi : %s", mail.failure_reason or mail.state)
 
     @api.model
     def _opportunity_link(self, match):

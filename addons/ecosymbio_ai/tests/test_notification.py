@@ -72,3 +72,46 @@ class TestNotifications(EcoCase):
         self.surplus(), self.need()
         self.env["ecosymbio.match.run"].with_context(ecosymbio_no_mail=True).sudo()._run_engine(trigger="manual")
         self.assertFalse(self._mails())
+
+    # ------------------------------------------------------------ file d'envoi et e-mail de test
+
+    def test_queue_is_woken_after_queueing(self):
+        cron = self.env.ref("mail.ir_cron_mail_scheduler_action")
+        Trigger = self.env["ir.cron.trigger"].sudo()
+        before = Trigger.search_count([("cron_id", "=", cron.id)])
+        self._propose()
+        self.assertGreater(Trigger.search_count([("cron_id", "=", cron.id)]), before)
+
+    def test_queue_is_not_woken_when_nobody_is_notified(self):
+        cron = self.env.ref("mail.ir_cron_mail_scheduler_action")
+        Trigger = self.env["ir.cron.trigger"].sudo()
+        self.a.ecosymbio_notify = self.b.ecosymbio_notify = False
+        before = Trigger.search_count([("cron_id", "=", cron.id)])
+        self._propose()
+        self.assertEqual(Trigger.search_count([("cron_id", "=", cron.id)]), before)
+
+    def test_send_test_reports_success(self):
+        ok, detail = self.env["ecosymbio.notification"].send_test("me@test.eco")
+        self.assertTrue(ok, detail)
+        mail = self._mails("me@test.eco")
+        self.assertEqual(mail.state, "sent")
+        self.assertIn("[EcoSymbio]", mail.subject)
+
+    def test_send_test_reports_a_server_failure(self):
+        from unittest.mock import patch
+        with patch("odoo.addons.base.models.ir_mail_server.IrMailServer.send_email",
+                   side_effect=Exception("SMTP refuse")):
+            ok, detail = self.env["ecosymbio.notification"].send_test("me@test.eco")
+        self.assertFalse(ok)
+        self.assertIn("SMTP refuse", detail)
+        self.assertEqual(self._mails("me@test.eco").state, "exception")
+
+    def test_send_test_without_address(self):
+        ok, _detail = self.env["ecosymbio.notification"].send_test("")
+        self.assertFalse(ok)
+
+    def test_partner_button_returns_a_client_notification(self):
+        self.env.user.email = "admin@test.eco"
+        action = self.a.action_ecosymbio_send_test_mail()
+        self.assertEqual(action["tag"], "display_notification")
+        self.assertEqual(action["params"]["type"], "success")

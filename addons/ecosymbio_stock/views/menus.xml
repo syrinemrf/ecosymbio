@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_server_detect_surplus" model="ir.actions.server">
+        <field name="name">Detect surplus from stock</field>
+        <field name="model_id" ref="model_ecosymbio_stock_detection"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_detect()</field>
+    </record>
+    <menuitem id="menu_ecosymbio_detect_surplus" name="Detect surplus from stock"
+              parent="ecosymbio_ai.menu_ecosymbio_config" action="action_server_detect_surplus" sequence="80"
+              groups="ecosymbio_ai.group_ecosymbio_manager"/>
+</odoo>

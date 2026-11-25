@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_listing_form_assistant" name="EcoSymbio qualification assistant"
+              inherit_id="ecosymbio_ai.portal_listing_form">
+        <xpath expr="//select[@id='material_id']/parent::div" position="before">
+            <div class="mb-3 p-3 border rounded bg-light" id="qualify_box" t-att-data-url="'/my/ecosymbio/qualify'">
+                <label class="form-label" for="qualify_text">Décrivez la matière avec vos mots (facultatif)</label>
+                <div class="input-group">
+                    <input type="text" id="qualify_text" class="form-control" maxlength="500"
+                           placeholder="ex. chutes de tissu en coton de notre atelier de confection"/>
+                    <button type="button" id="qualify_btn" class="btn btn-outline-secondary">Suggérer une matière</button>
+                </div>
+                <div id="qualify_result" class="mt-2 small" aria-live="polite"/>
+                <div class="form-text">Ce sont des suggestions : rien n'est enregistré avant que vous ne choisissiez la matière et validiez l'annonce.</div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -12,6 +12,10 @@
                             <field name="ecosymbio_member"/>
                             <field name="ecosymbio_verified" groups="ecosymbio_ai.group_ecosymbio_manager"/>
                             <field name="ecosymbio_notify"/>
+                            <button name="action_ecosymbio_send_test_mail" type="object"
+                                    string="Send a test e-mail to me" class="btn-secondary"
+                                    groups="ecosymbio_ai.group_ecosymbio_manager"
+                                    help="Sends a real e-mail to your own address and shows whether the outgoing mail server accepted it."/>
                         </group>
                         <group string="Profile">
                             <field name="ecosymbio_sector"/>

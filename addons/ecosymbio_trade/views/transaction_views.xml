@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_transaction_form_trade" model="ir.ui.view">
+        <field name="name">ecosymbio.transaction.form.trade</field>
+        <field name="model">ecosymbio.transaction</field>
+        <field name="inherit_id" ref="ecosymbio_ai.view_transaction_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_cancel']" position="after">
+                <button name="action_create_sale_order" string="Sales quotation" type="object"
+                        invisible="state == 'cancelled'" groups="sales_team.group_sale_salesman"/>
+                <button name="action_create_purchase_order" string="Purchase order" type="object"
+                        invisible="state == 'cancelled'" groups="purchase.group_purchase_user"/>
+            </xpath>
+            <xpath expr="//group[group/field[@name='co2_typical']]" position="before">
+                <group string="Commercial documents" groups="ecosymbio_ai.group_ecosymbio_user">
+                    <field name="sale_order_id"/>
+                    <field name="purchase_order_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

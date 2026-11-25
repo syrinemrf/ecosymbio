@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import _, fields, models
 
 SECTORS = [
     ("textile", "Textile et habillement"),
@@ -27,3 +27,13 @@ class ResPartner(models.Model):
     ecosymbio_governorate = fields.Char(string="Governorate")
     ecosymbio_latitude = fields.Float(string="Latitude", digits=(10, 7))
     ecosymbio_longitude = fields.Float(string="Longitude", digits=(10, 7))
+
+    def action_ecosymbio_send_test_mail(self):
+        """Envoie un e-mail de test a l'utilisateur courant et affiche le resultat reel du serveur sortant."""
+        self.ensure_one()
+        ok, detail = self.env["ecosymbio.notification"].send_test(self.env.user.email)
+        return {
+            "type": "ir.actions.client", "tag": "display_notification",
+            "params": {"title": _("E-mail de test"), "message": detail, "sticky": not ok,
+                       "type": "success" if ok else "danger"},
+        }

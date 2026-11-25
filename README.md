@@ -7,11 +7,8 @@ Projet de semestre (ITBS).
 ## Principes
 
 * **Vrai module Odoo** : les entreprises sont des `res.partner`, les utilisateurs externes des utilisateurs *Portail*.
-* **Pas de boîte noire** : score multicritère pondéré (matière, quantité, distance, date, impact, précédents réels), élimination
-  tracée avec sa raison, explication affichée pour chaque proposition. Ce n'est pas du machine learning : le critère
-  « précédents réels » est un raisonnement à partir de cas (similarité hiérarchique EWC et NACE avec 199 échanges réels
-  de la base MAESTRI, CC BY-SA 4.0), évalué honnêtement dans `docs/evaluation/results.md` (parité avec les références
-  de fréquence, pas de gain significatif).
+* **Pas de boîte noire** : score multicritère pondéré (matière, quantité, distance, temps, économique), élimination
+  tracée avec sa raison, explication affichée pour chaque proposition. Ce n'est pas du machine learning.
 * **Confidentialité progressive** : anonyme, puis profil après un intérêt, puis identité après acceptation des deux
   parties, plafonné par l'annonce.
 * **CO₂ estimé, jamais « mesuré »** : facteurs UK DESNZ 2026, tracés feuille et cellule par `scripts/verify_factors.py`.
@@ -34,35 +31,30 @@ odoo-bin -c conf/odoo.conf -d <base_jetable> -i ecosymbio_ai --test-enable --tes
 ruff check addons scripts
 ```
 
-149 tests Odoo (moteur, sécurité/règles d'accès, portail, import, API, précédents, tableau de bord, sensibilité, notifications, traduction) et 7 tests du
-serveur MCP (`cd ecosymbio_mcp && pytest`).
+194 tests : 155 pour le cœur (moteur, sécurité/règles d'accès, portail, import, API, notifications), 9 pour le stock,
+8 pour le négoce, 22 pour l'assistant de qualification. Vérification de l'envoi d'e-mails de bout en bout :
+`scripts/smtp_check.py` (voir [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md)).
 
-Évaluation du critère « précédents réels » : `python scripts/evaluate_precedents.py` (voir `docs/evaluation/`).
-Sensibilité des poids : `python scripts/sensitivity_analysis.py` (voir `docs/evaluation/sensitivity.md`).
+## Modules optionnels
 
-## Pilotage, robustesse, notifications, langue
+Le cœur (`ecosymbio_ai`) fonctionne seul. Trois extensions, indépendantes, s'installent à la demande :
 
-* **Tableau de bord de pilotage** (menu EcoSymbio > Steering dashboard, gestionnaires) : indicateurs réels, tendance
-  mensuelle du CO₂e évité avec fourchette, offre et demande, entonnoir, flux entre secteurs, carte du réseau, transparence
-  du moteur. Agrégats seulement ; l'impact *réalisé* est séparé du *prévu* ; un échange sans facteur d'émission est
-  signalé, jamais compté comme zéro.
-* **Robustesse aux poids** : chaque opportunité indique la part des variations de poids de ±30 % qui laissent la
-  décision inchangée (`tools/sensitivity.py`). Les poids restent des choix a priori ; on mesure leur influence.
-* **Notifications e-mail** (nouvelle opportunité, réponse de la contrepartie, accord, échange réalisé) : jamais plus
-  d'identité que le portail n'en montrerait au même moment ; désactivables par entreprise.
-* **Français** : `i18n/fr.po` traduit le back-office. Installer le français (Paramètres > Langues) rend aussi les
-  pages Odoo du portail en français ; les comptes de démonstration l'utilisent alors automatiquement.
+| Module | Dépend de | Rôle |
+|---|---|---|
+| `ecosymbio_stock` | stock | détecte l'excédent de stock des produits surveillés et crée un **brouillon** d'annonce (jamais publiée automatiquement) |
+| `ecosymbio_trade` | sale, purchase | à partir d'un échange, crée le devis de vente (fournisseur) ou la commande d'achat (receveur), si l'identité a été divulguée (niveau 2) |
+| `ecosymbio_ai_assistant` | — | propose des matières à partir d'une description libre (règles pondérées expliquées ; vérification par modèle de langage facultative, désactivée par défaut) |
+
+```bash
+odoo-bin -c conf/odoo.conf -d ecosymbio_dev -i ecosymbio_stock,ecosymbio_trade,ecosymbio_ai_assistant
+```
 
 ## Intégration
 
-Import CSV depuis le portail et API JSON : voir [docs/API.md](docs/API.md). Serveur MCP pour un assistant (validation
-humaine requise avant tout accord) : voir [ecosymbio_mcp/README.md](ecosymbio_mcp/README.md). L'API exige une seule base
-de données (`dbfilter`), sinon elle répond 503. Conception (classes, cas d'utilisation,
+Import CSV depuis le portail et API JSON : voir [docs/API.md](docs/API.md). Conception (classes, cas d'utilisation,
 architecture, séquences, états, moteur) : `docs/conception/`.
 
 ## Limites assumées
 
 Proxy textile pour certains facteurs, pas de facteur de préparation, facteurs britanniques appliqués à la Tunisie,
-fourchette large pour le PET, aucune mesure de charge, pas de limitation de débit sur l'API. Le corpus de précédents est
-petit et européen, sans textile (le critère est alors ignoré et les poids renormalisés) ; les codes EWC ont été vérifiés
-sur une transcription, EUR-Lex n'étant pas accessible. Sources et licences des données : `data/sources/SOURCES.md`.
+fourchette large pour le PET, aucune mesure de charge, pas de limitation de débit sur l'API.

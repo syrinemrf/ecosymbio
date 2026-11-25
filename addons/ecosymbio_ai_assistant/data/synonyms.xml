@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Synonymes courants (francais et anglais) des matieres de reference : charges une seule fois (noupdate). -->
+    <record id="ecosymbio_ai.mat_cotton_scrap" model="ecosymbio.material"><field name="synonyms">chutes de tissu en coton&#10;déchets de coton&#10;coton de confection&#10;cotton scraps&#10;cotton offcuts&#10;cotton waste</field></record>
+    <record id="ecosymbio_ai.mat_wool_scrap" model="ecosymbio.material"><field name="synonyms">déchets de laine&#10;chutes de tricot en laine&#10;wool scraps&#10;wool waste</field></record>
+    <record id="ecosymbio_ai.mat_recycled_fibre" model="ecosymbio.material"><field name="synonyms">fibres de coton recyclées&#10;fibre textile régénérée&#10;effilochés&#10;recycled textile fibre&#10;shoddy</field></record>
+    <record id="ecosymbio_ai.mat_polyester_scrap" model="ecosymbio.material"><field name="synonyms">déchets de polyester&#10;chutes de tissu polyester&#10;polyester offcuts&#10;polyester waste</field></record>
+    <record id="ecosymbio_ai.mat_mixed_fabric" model="ecosymbio.material"><field name="synonyms">chutes de tissu mélangé&#10;tissu coton polyester&#10;déchets textiles mixtes&#10;mixed fabric scraps</field></record>
+    <record id="ecosymbio_ai.mat_pet_flakes" model="ecosymbio.material"><field name="synonyms">flocons de PET&#10;bouteilles plastiques broyées&#10;PET broyé&#10;PET recyclé broyé&#10;pet flakes&#10;rPET flakes</field></record>
+    <record id="ecosymbio_ai.mat_pet_virgin" model="ecosymbio.material"><field name="synonyms">granulés de PET&#10;PET vierge&#10;pet pellets</field></record>
+    <record id="ecosymbio_ai.mat_pe_film" model="ecosymbio.material"><field name="synonyms">film plastique polyéthylène&#10;film étirable&#10;film agricole&#10;polyethylene film&#10;plastic film&#10;PE film</field></record>
+    <record id="ecosymbio_ai.mat_steel_scrap" model="ecosymbio.material"><field name="synonyms">ferraille d'acier&#10;déchets d'acier&#10;chutes de tôle&#10;steel scrap&#10;steel offcuts&#10;metal sheet offcuts</field></record>
+    <record id="ecosymbio_ai.mat_aluminium_scrap" model="ecosymbio.material"><field name="synonyms">déchets d'aluminium&#10;chutes d'alu&#10;aluminum scrap&#10;aluminium offcuts</field></record>
+    <record id="ecosymbio_ai.mat_wood_offcuts" model="ecosymbio.material"><field name="synonyms">déchets de bois&#10;chutes de menuiserie&#10;bois de coupe&#10;sciure et chutes&#10;wood offcuts&#10;wood waste&#10;timber offcuts</field></record>
+    <record id="ecosymbio_ai.mat_wood_chips" model="ecosymbio.material"><field name="synonyms">plaquettes de bois&#10;bois broyé&#10;copeaux&#10;wood chips&#10;wood shavings</field></record>
+    <record id="ecosymbio_ai.mat_cardboard" model="ecosymbio.material"><field name="synonyms">carton usagé&#10;cartons d'emballage&#10;papier carton&#10;cardboard&#10;used cardboard&#10;packaging cardboard</field></record>
+    <record id="ecosymbio_ai.mat_olive_pomace" model="ecosymbio.material"><field name="synonyms">grignon d'olive&#10;margines et grignons&#10;résidus d'huilerie&#10;olive pomace&#10;olive press cake</field></record>
+    <record id="ecosymbio_ai.mat_animal_feed" model="ecosymbio.material"><field name="synonyms">aliment pour bétail&#10;aliment du bétail&#10;fourrage&#10;alimentation animale&#10;animal feed&#10;livestock feed</field></record>
+    <record id="ecosymbio_ai.mat_used_oil" model="ecosymbio.material"><field name="synonyms">huile de friture usagée&#10;huile alimentaire usagée&#10;huile de cuisson usagée&#10;used cooking oil&#10;waste cooking oil</field></record>
+    <record id="ecosymbio_ai.mat_solvent_waste" model="ecosymbio.material"><field name="synonyms">solvant usagé&#10;déchets de solvants&#10;diluant usagé&#10;white spirit usagé&#10;waste solvent&#10;spent solvent</field></record>
+    <record id="ecosymbio_ai.mat_concrete_rubble" model="ecosymbio.material"><field name="synonyms">gravats&#10;béton concassé&#10;déchets de démolition&#10;concrete rubble&#10;demolition waste</field></record>
+    <record id="ecosymbio_ai.mat_crushed_aggregate" model="ecosymbio.material"><field name="synonyms">granulats concassés&#10;agrégats&#10;gravier concassé&#10;crushed aggregate&#10;crushed stone</field></record>
+    <record id="ecosymbio_ai.mat_glass_cullet" model="ecosymbio.material"><field name="synonyms">verre cassé&#10;verre recyclé&#10;calcin&#10;débris de verre&#10;glass cullet&#10;broken glass</field></record>
+</odoo>

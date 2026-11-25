@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_ecosymbio_stock" model="ir.ui.view">
+        <field name="name">product.template.form.ecosymbio.stock</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="ecosymbio_detect_surplus" groups="ecosymbio_ai.group_ecosymbio_manager"/>
+                <field name="ecosymbio_keep_qty" groups="ecosymbio_ai.group_ecosymbio_manager"
+                       invisible="not ecosymbio_detect_surplus"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

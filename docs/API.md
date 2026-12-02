@@ -29,6 +29,7 @@ Les comptes internes ou non rattachés à une entreprise membre reçoivent `403`
 | GET | `/opportunities/<id>` | détail (score, explication, données selon le niveau de divulgation) |
 | POST | `/opportunities/<id>/respond` | `{"decision": "interested" \| "accepted" \| "refused"}` |
 | GET | `/exchanges` | échanges de l'entreprise (état, confirmations des deux parties) |
+| GET | `/me/summary` | tableau de bord de l'entreprise : CO₂e évité sur 12 mois, opportunités en attente, sécurité de ses approvisionnements et débouchés (`secure`, `backed`, `fragile`, sans identité des partenaires), besoins sans offre, surplus qui expirent, position anonyme dans le réseau (si au moins 5 membres actifs) |
 | POST | `/exchanges/<id>/confirm` | confirme, pour l'entreprise de la clé, que l'échange a eu lieu ; il est réalisé quand les deux ont confirmé |
 
 Dans une opportunité, `score_detail` a des clés stables (`material`, `quantity`, `distance`, `date`, `eco`,

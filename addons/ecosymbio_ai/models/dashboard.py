@@ -14,6 +14,8 @@ from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
+from ..tools import resilience as res_tools
+
 PERIODS = {"30": 30, "90": 90, "365": 365, "all": None}
 ELIMINATION_LABELS = {
     "same_company": "Même entreprise des deux côtés",
@@ -48,6 +50,7 @@ class Dashboard(models.AbstractModel):
             done_domain.append(("date_done", ">=", start))
         done = Trx.search(done_domain)
         planned = Trx.search([("state", "=", "planned")])
+        computed = env["ecosymbio.resilience"]._compute()
 
         return {
             "period": period,
@@ -64,6 +67,9 @@ class Dashboard(models.AbstractModel):
             "map": self._map(env, done, planned),
             "engine": self._engine(env),
             "quality": self._quality(done),
+            "pipeline": self._pipeline(Match),
+            "resilience": env["ecosymbio.resilience"]._summary(computed=computed),
+            "actions": self._actions(env, today, computed),
         }
 
     # ------------------------------------------------------------------ blocs
@@ -235,3 +241,179 @@ class Dashboard(models.AbstractModel):
         co2 = sum(done.mapped("co2_typical"))
         validated = sum(done.filtered("co2_validated").mapped("co2_typical"))
         return {"validated_share": (validated / co2) if co2 else None}
+
+    @staticmethod
+    def _pipeline(Match):
+        """Ce qui est en jeu si les entreprises repondent : opportunites ouvertes, pas encore acceptees."""
+        live = Match.search([("state", "in", ("proposed", "interested"))])
+        return {"count": len(live), "kg": sum(live.mapped("quantity_kg")),
+                "co2_typical": sum(live.mapped("co2_typical")),
+                "interested": len(live.filtered(lambda m: m.state == "interested"))}
+
+    # ------------------------------------------------------------------ aide a la decision
+
+    @api.model
+    def _actions(self, env, today, computed):
+        """Actions recommandees au facilitateur, chacune motivee par des chiffres et reliee aux fiches concernees.
+
+        Regles explicites (pas d'apprentissage) ; priorite haute quand un impact estime ou un risque de rupture
+        est en jeu. Chaque action ouvre la liste exacte des enregistrements qui la justifient.
+        """
+        _links, _b_in, _b_out, res = computed
+        Match, Trx = env["ecosymbio.match"], env["ecosymbio.transaction"]
+        Surplus, Need = env["ecosymbio.surplus"], env["ecosymbio.need"]
+        actions = []
+
+        def add(level, title, detail, model, ids, kg=0.0, co2=0.0, button="Voir"):
+            if ids:
+                actions.append({"level": level, "title": title, "detail": detail, "model": model,
+                                "domain": [["id", "in", list(ids)]], "count": len(ids), "kg": kg, "co2": co2,
+                                "button": button})
+
+        stale = Match.search([("state", "in", ("proposed", "interested")),
+                              ("create_date", "<", fields.Datetime.to_string(today - timedelta(days=14)))])
+        add("high" if sum(stale.mapped("co2_typical")) > 0 else "medium",
+            "Relancer %d opportunité(s) sans réponse depuis plus de 14 jours" % len(stale),
+            "Sans réponse, elles expireront au prochain calcul du moteur. Une relance personnalisée (téléphone, "
+            "visite) est le levier le plus efficace du facilitateur.",
+            "ecosymbio.match", stale.ids, sum(stale.mapped("quantity_kg")), sum(stale.mapped("co2_typical")),
+            "Voir les opportunités")
+
+        overdue = Trx.search([("state", "=", "planned"), ("date_planned", "<", today - timedelta(days=7))])
+        add("medium", "Faire confirmer %d échange(s) prévu(s) dont la date est passée" % len(overdue),
+            "Tant qu'un échange n'est pas confirmé par les deux parties, son impact n'est pas compté comme réalisé.",
+            "ecosymbio.transaction", overdue.ids, sum(overdue.mapped("quantity_kg")),
+            sum(overdue.mapped("co2_typical")), "Voir les échanges")
+
+        fragile = [r for r in res["in"]["streams"] if r["status"] == res_tools.FRAGILE]
+        if fragile:
+            receivers = {r["company"] for r in fragile}
+            add("high", "Sécuriser %d flux d'approvisionnement qui dépendent d'un seul fournisseur, sans secours"
+                % len(fragile),
+                "Si ce fournisseur s'arrête, le preneur n'a aucune alternative publiée (Xu et al., 2026 : diversité "
+                "des fournisseurs et accès à des secours renforcent la résilience). Recruter un second fournisseur "
+                "de ces matières : " + ", ".join(sorted({env["ecosymbio.material"].browse(r["material"]).name
+                                                          for r in fragile})) + ".",
+                "res.partner", receivers, sum(r["kg"] for r in fragile), sum(r["co2"] for r in fragile),
+                "Voir les entreprises dépendantes")
+
+        single = {(r["company"], r["material"]): set(r["partners"]) for r in res["in"]["streams"]
+                  if r["n_current"] == 1}
+        diversify = Match.search([("state", "in", ("proposed", "interested"))]).filtered(
+            lambda m: (m.receiver_id.id, m.need_material_id.id) in single
+            and m.supplier_id.id not in single[(m.receiver_id.id, m.need_material_id.id)])
+        add("medium", "Encourager %d opportunité(s) qui donneraient un second fournisseur à un flux mono-source"
+            % len(diversify),
+            "Ces opportunités ne sont pas seulement un gain d'impact : elles réduisent la dépendance d'un preneur "
+            "à un fournisseur unique.",
+            "ecosymbio.match", diversify.ids, sum(diversify.mapped("quantity_kg")),
+            sum(diversify.mapped("co2_typical")), "Voir les opportunités")
+
+        live = ("proposed", "interested", "agreed")
+        expiring = Surplus.search([("state", "=", "active"), ("date_to", ">=", today),
+                                   ("date_to", "<=", today + timedelta(days=30))]).filtered(
+            lambda s: not s.match_ids.filtered(lambda m: m.state in live))
+        add("medium", "Trouver un preneur pour %d surplus qui expirent dans les 30 jours" % len(expiring),
+            "Aucune opportunité n'est ouverte : sans action, ces matières risquent d'aller en décharge. Pistes : "
+            "élargir la distance acceptée, réduire le lot minimum, solliciter un recycleur.",
+            "ecosymbio.surplus", expiring.ids, sum(expiring.mapped("quantity_kg")), 0.0, "Voir les surplus")
+
+        orphan = Need.search([("state", "=", "active")]).filtered(
+            lambda n: not n.match_ids.filtered(lambda m: m.state in live))
+        add("info", "Recruter des fournisseurs pour %d besoin(s) sans aucune offre compatible" % len(orphan),
+            "Ces besoins signalent une demande non satisfaite dans le territoire : ce sont des cibles de prospection.",
+            "ecosymbio.need", orphan.ids, sum(orphan.mapped("quantity_kg")), 0.0, "Voir les besoins")
+
+        start = today - timedelta(days=365)
+        negative = Trx.search([("state", "in", ("planned", "done")), ("co2_typical", "<", 0),
+                               "|", ("date_done", "=", False), ("date_done", ">=", start)])
+        add("medium", "Réexaminer %d échange(s) dont le bilan CO₂e estimé est négatif" % len(negative),
+            "Le transport émet plus que ce que la matière évite (matière vierge peu émissive, longue distance). "
+            "L'échange peut rester utile (déchet évité, coût), mais il ne doit pas être présenté comme un gain "
+            "climatique : rapprocher les partenaires ou mutualiser les transports.",
+            "ecosymbio.transaction", negative.ids, sum(negative.mapped("quantity_kg")),
+            sum(negative.mapped("co2_typical")), "Voir les échanges")
+
+        shown, covered = 0, set()
+        for crit in res["critical"]:
+            # un meme lien bilateral rend critiques ses deux membres : une seule action par lien
+            if shown >= 2 or set(crit["pairs"]) <= covered:
+                continue
+            covered |= set(crit["pairs"])
+            shown += 1
+            partner = env["res.partner"].browse(crit["partner"])
+            add("high" if crit["kg"] >= 1000 else "medium",
+                "Point de défaillance unique : %s" % env["ecosymbio.resilience"]._label(partner),
+                "Cette entreprise est %s, sans secours publié, pour %d flux (%.1f t sur 12 mois). Préparer une "
+                "solution de continuité : un second partenaire, ou un stock tampon chez le preneur (Mollica et al., "
+                "2026)." % (" et ".join({"supplier": "le seul fournisseur", "receiver": "le seul preneur"}[r]
+                                        for r in crit["roles"]), crit["streams"], crit["kg"] / 1000.0),
+                "res.partner", [partner.id], crit["kg"], crit["co2"], "Ouvrir la fiche")
+
+        order = {"high": 0, "medium": 1, "info": 2}
+        actions.sort(key=lambda a: (order[a["level"]], -a["co2"], -a["kg"]))
+        return actions
+
+    # ------------------------------------------------------------------ vue d'une entreprise (portail, API)
+
+    MIN_PEERS = 5  # en dessous, aucune comparaison : un agregat sur trop peu d'entreprises les rendrait reconnaissables
+
+    @api.model
+    def _company_summary(self, company):
+        """Aide a la decision pour UNE entreprise. N'expose que ses propres donnees et des agregats anonymes.
+
+        Methode privee (non appelable a distance) : l'appelant fournit l'entreprise deduite de l'utilisateur.
+        """
+        env = self.sudo().env
+        company = company.commercial_partner_id
+        today = fields.Date.context_today(self)
+        Trx = env["ecosymbio.transaction"]
+        mine = Trx.search([("state", "=", "done"), "|", ("supplier_id", "=", company.id),
+                           ("receiver_id", "=", company.id)])
+        first = (today - relativedelta(months=5)).replace(day=1)
+        months, cursor = [], first
+        while cursor <= today:
+            key = cursor.strftime("%Y-%m")
+            rows = mine.filtered(lambda t, k=key: t.date_done and t.date_done.strftime("%Y-%m") == k)
+            months.append({"month": key, "label": cursor.strftime("%m/%y"), "kg": sum(rows.mapped("quantity_kg")),
+                           "co2": sum(rows.mapped("co2_typical"))})
+            cursor += relativedelta(months=1)
+        peak = max([m["kg"] for m in months] + [0])
+        for m in months:
+            m["width"] = int(round(100 * m["kg"] / peak)) if peak else 0
+
+        start = today - timedelta(days=365)
+        per = {}
+        for t in Trx.search([("state", "=", "done"), ("date_done", ">=", start)]):
+            for p in (t.supplier_id.id, t.receiver_id.id):
+                per[p] = per.get(p, 0.0) + t.co2_typical
+        benchmark = None
+        if len(per) >= self.MIN_PEERS:
+            values = sorted(per.values())
+            own = per.get(company.id, 0.0)
+            rank = sum(1 for v in values if v <= own) / len(values)
+            half = len(values) // 2
+            median = values[half] if len(values) % 2 else (values[half - 1] + values[half]) / 2
+            benchmark = {"mine": own, "median": median, "peers": len(values),
+                         "tier": "tiers le plus actif" if rank > 2 / 3 else (
+                             "tiers intermédiaire" if rank > 1 / 3 else "tiers le moins actif")}
+
+        live = ("proposed", "interested", "agreed")
+        expiring = env["ecosymbio.surplus"].search([
+            ("partner_id", "child_of", company.id), ("state", "=", "active"),
+            ("date_to", ">=", today), ("date_to", "<=", today + timedelta(days=30))]).filtered(
+            lambda s: not s.match_ids.filtered(lambda m: m.state in live))
+        orphan = env["ecosymbio.need"].search([
+            ("partner_id", "child_of", company.id), ("state", "=", "active")]).filtered(
+            lambda n: not n.match_ids.filtered(lambda m: m.state in live))
+        own_res = env["ecosymbio.resilience"]._for_company(company)
+        return {
+            "orphan_needs": [{"id": n.id, "reference": n.reference, "material": n.material_id.name,
+                              "kg": n.quantity_kg} for n in orphan],
+            "months": months, "benchmark": benchmark,
+            "supply": own_res["supply"], "outlets": own_res["outlets"],
+            "expiring": [{"id": s.id, "reference": s.reference, "material": s.material_id.name,
+                          "kg": s.quantity_kg, "date_to": s.date_to} for s in expiring],
+            "realised_12m": {"kg": sum(mine.filtered(lambda t: t.date_done >= start).mapped("quantity_kg")),
+                             "co2_typical": per.get(company.id, 0.0)},
+        }

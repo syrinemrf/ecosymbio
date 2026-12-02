@@ -169,6 +169,35 @@ class EcoSymbioApi(http.Controller):
         match.action_respond(decision)
         return _json(_opportunity(match))
 
+    @http.route(f"{API}/me/summary", type="http", auth="none", methods=["GET"], csrf=False)
+    @api
+    def my_summary(self, **kw):
+        """Tableau de bord de l'entreprise de la cle : impact, resilience de ses flux, alertes (sans identites)."""
+        company = request.env.user.partner_id.commercial_partner_id
+        data = request.env["ecosymbio.dashboard"].sudo()._company_summary(company)
+        open_matches = request.env["ecosymbio.match"].search([("state", "in", ("proposed", "interested"))])
+        return _json({
+            "realised_12_months": {"kg": data["realised_12m"]["kg"],
+                                   "co2e_kg_typical": data["realised_12m"]["co2_typical"]},
+            "monthly": [{"month": m["month"], "kg": m["kg"], "co2e_kg_typical": m["co2"]} for m in data["months"]],
+            "open_opportunities": {"count": len(open_matches),
+                                   "awaiting_my_answer": len(open_matches.filtered(lambda m: m.my_state == "pending")),
+                                   "co2e_kg_typical_at_stake": sum(open_matches.mapped("co2_typical"))},
+            "supply_streams": [{k: r[k] for k in ("material", "kg", "n_current", "n_backup", "status")}
+                               for r in data["supply"]],
+            "outlet_streams": [{k: r[k] for k in ("material", "kg", "n_current", "n_backup", "status")}
+                               for r in data["outlets"]],
+            "needs_without_offer": [{"reference": e["reference"], "material": e["material"], "kg": e["kg"]}
+                                    for e in data["orphan_needs"]],
+            "expiring_surplus_without_taker": [{"reference": e["reference"], "material": e["material"], "kg": e["kg"],
+                                                "date_to": e["date_to"]} for e in data["expiring"]],
+            "benchmark": data["benchmark"] and {"tier": data["benchmark"]["tier"], "peers": data["benchmark"]["peers"],
+                                                "network_median_co2e_kg": data["benchmark"]["median"]},
+            "note": "CO2e : estimations (facteurs DESNZ 2026), pas une analyse de cycle de vie. Statuts de flux : "
+                    "secure = au moins deux partenaires, backed = un seul mais une offre de secours publiée, "
+                    "fragile = un seul sans secours.",
+        })
+
     @http.route(f"{API}/exchanges", type="http", auth="none", methods=["GET"], csrf=False)
     @api
     def exchanges(self, **kw):

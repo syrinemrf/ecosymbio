@@ -98,6 +98,79 @@
                         <a href="/my/ecosymbio/import" class="btn btn-link">Importer un fichier CSV</a>
                     </div>
                 </div>
+                <div class="card mb-4 border-warning" t-if="expiring">
+                    <div class="card-header fw-bold">Surplus qui expirent bientôt sans preneur</div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center" t-foreach="expiring" t-as="x">
+                            <span><b t-out="x['material']"/> (<t t-out="'%.0f' % x['kg']"/> kg) jusqu'au <t t-out="x['date_to'].strftime('%d/%m/%Y')"/> :
+                                aucune opportunité. Élargissez la distance acceptée ou réduisez le lot minimum.</span>
+                            <a t-attf-href="/my/ecosymbio/surplus/#{x['id']}" class="btn btn-sm btn-outline-warning">Modifier</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card mb-4 border-info" t-if="orphan_needs">
+                    <div class="card-header fw-bold">Besoins sans aucune offre compatible</div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center" t-foreach="orphan_needs" t-as="x">
+                            <span><b t-out="x['material']"/> (<t t-out="'%.0f' % x['kg']"/> kg) : aucune offre publiée n'y répond pour l'instant.
+                                Élargir la distance acceptée ou la tolérance de qualité augmente vos chances ; le facilitateur en est informé.</span>
+                            <a t-attf-href="/my/ecosymbio/need/#{x['id']}" class="btn btn-sm btn-outline-info">Modifier</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="row g-3 mb-4" t-if="supply or outlets">
+                    <div class="col-lg-6" t-if="supply"><div class="card h-100">
+                        <div class="card-header fw-bold">Sécurité de mes approvisionnements</div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>Matière reçue</th><th class="text-end">12 mois</th><th>Fournisseurs</th><th>État</th></tr></thead>
+                                <tbody><tr t-foreach="supply" t-as="r">
+                                    <td t-out="r['material']"/><td class="text-end"><t t-out="'%.0f' % r['kg']"/> kg</td>
+                                    <td><t t-out="r['n_current']"/><t t-if="r['n_backup']"> + <t t-out="r['n_backup']"/> secours publié(s)</t></td>
+                                    <td><span t-attf-class="badge text-bg-#{'success' if r['status'] == 'secure' else ('warning' if r['status'] == 'backed' else 'danger')}" t-out="r['status_label']"/></td>
+                                </tr></tbody>
+                            </table>
+                            <p class="small text-muted m-2">Un seul fournisseur sans secours : en cas d'arrêt, vous n'avez pas d'alternative sur la plateforme. Publier un besoin ouvert permet d'en trouver une.</p>
+                        </div></div></div>
+                    <div class="col-lg-6" t-if="outlets"><div class="card h-100">
+                        <div class="card-header fw-bold">Sécurité de mes débouchés</div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>Matière cédée</th><th class="text-end">12 mois</th><th>Preneurs</th><th>État</th></tr></thead>
+                                <tbody><tr t-foreach="outlets" t-as="r">
+                                    <td t-out="r['material']"/><td class="text-end"><t t-out="'%.0f' % r['kg']"/> kg</td>
+                                    <td><t t-out="r['n_current']"/><t t-if="r['n_backup']"> + <t t-out="r['n_backup']"/> besoin(s) compatible(s)</t></td>
+                                    <td><span t-attf-class="badge text-bg-#{'success' if r['status'] == 'secure' else ('warning' if r['status'] == 'backed' else 'danger')}" t-out="r['status_label']"/></td>
+                                </tr></tbody>
+                            </table>
+                            <p class="small text-muted m-2">Les nombres de partenaires sont donnés sans leur identité.</p>
+                        </div></div></div>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-7"><div class="card h-100">
+                        <div class="card-header fw-bold">Mes échanges réalisés, 6 derniers mois</div>
+                        <div class="card-body">
+                            <div t-foreach="months" t-as="m" class="d-flex align-items-center mb-1 small">
+                                <span style="width:3.5rem" t-out="m['label']"/>
+                                <span class="flex-grow-1 bg-light rounded me-2" style="height:12px"><span class="d-block rounded h-100" t-attf-style="width: #{m['width']}%; background:#2e7d4f"/></span>
+                                <span class="text-end" style="width:9rem"><t t-out="'%.0f' % m['kg']"/> kg · <t t-out="'%.0f' % m['co2']"/> kg CO2e</span>
+                            </div>
+                        </div></div></div>
+                    <div class="col-lg-5"><div class="card h-100">
+                        <div class="card-header fw-bold">Ma position dans le réseau</div>
+                        <div class="card-body">
+                            <t t-if="benchmark">
+                                <p class="mb-2">Sur 12 mois, votre entreprise fait partie du <b t-out="benchmark['tier']"/> parmi
+                                    <t t-out="benchmark['peers']"/> membres ayant réalisé au moins un échange.</p>
+                                <p class="small text-muted mb-0">Votre CO2e évité : <b><t t-out="'%.0f' % benchmark['mine']"/> kg</b> ;
+                                    médiane du réseau : <t t-out="'%.0f' % benchmark['median']"/> kg (estimations).</p>
+                            </t>
+                            <p t-else="" class="text-muted small mb-0">Comparaison indisponible : il faut au moins cinq membres actifs
+                                pour qu'un agrégat ne permette pas de reconnaître une entreprise.</p>
+                            <p t-if="at_stake" class="small mt-3 mb-0">Opportunités ouvertes : environ <b><t t-out="'%.0f' % at_stake"/> kg CO2e</b>
+                                évitables si elles aboutissent.</p>
+                        </div></div></div>
+                </div>
                 <div class="card">
                     <div class="card-header fw-bold">Impact des échanges réalisés</div>
                     <div class="card-body">
@@ -374,6 +447,11 @@
                         <div class="text-muted"><t t-out="match['material']"/><t t-if="match['material'] != match['need_material']"> → <t t-out="match['need_material']"/></t>
                             - <t t-out="'%.0f' % match['quantity']"/> kg - distance : <t t-out="match['distance_band']"/></div></div>
                     <span t-attf-class="badge text-bg-#{match['state_color']} fs-6" t-out="match['state_label']"/>
+                </div>
+                <div t-if="diversifies" class="alert alert-success">
+                    <b>Sécurise votre approvisionnement.</b> Aujourd'hui, un seul fournisseur vous livre
+                    <t t-out="diversifies['material']"/> (<t t-out="'%.0f' % diversifies['kg']"/> kg sur 12 mois).
+                    Cette opportunité vous apporterait un second fournisseur : en cas d'arrêt du premier, vous ne seriez pas à court.
                 </div>
                 <div class="row g-3">
                     <div class="col-lg-7">

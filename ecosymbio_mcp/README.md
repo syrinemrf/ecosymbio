@@ -14,6 +14,7 @@ Tout ce qui est interdit à l'entreprise sur le portail l'est aussi ici, car l'A
 | `list_opportunities`, `get_opportunity` | opportunités, score par critère, explication, CO₂ évité estimé | non |
 | `respond_to_opportunity` | `interested`, `accepted` ou `refused` | **oui** |
 | `list_exchanges` | échanges planifiés ou réalisés | non |
+| `get_my_summary` | tableau de bord de l'entreprise : impact sur 12 mois, sécurité de ses approvisionnements et débouchés, alertes | non |
 | `confirm_exchange` | confirme qu'un échange a eu lieu | **oui** |
 
 Les outils qui engagent l'entreprise ne sont pas déclarés en lecture seule (`readOnlyHint=false`) et leur description demande

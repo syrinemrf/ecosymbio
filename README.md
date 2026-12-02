@@ -12,6 +12,9 @@ Projet de semestre (ITBS).
 * **Confidentialité progressive** : anonyme, puis profil après un intérêt, puis identité après acceptation des deux
   parties, plafonné par l'annonce.
 * **CO₂ estimé, jamais « mesuré »** : facteurs UK DESNZ 2026, tracés feuille et cellule par `scripts/verify_factors.py`.
+* **Résilience du réseau (v0.8)** : la plateforme signale les flux qui dépendent d'un seul partenaire sans secours,
+  les points de défaillance unique, simule le départ d'un membre et recommande des actions au facilitateur
+  (voir [docs/RESILIENCE.md](docs/RESILIENCE.md), d'après Xu et al. 2026 et Mollica et al. 2026).
 
 ## Installation (Odoo 17 Community)
 
@@ -20,8 +23,10 @@ odoo-bin -c conf/odoo.conf -d ecosymbio_dev -i ecosymbio_ai     # première inst
 odoo-bin -c conf/odoo.conf -d ecosymbio_dev -u ecosymbio_ai     # après une mise à jour du code
 ```
 
-Puis, dans le menu EcoSymbio > Configuration, « Load demonstration dataset » (administrateur EcoSymbio). Les entreprises de
-démonstration sont **fictives** et signalées comme telles. Ouvrir une session portail dans une fenêtre privée,
+Puis, dans le menu EcoSymbio > Configuration, « Load demonstration dataset » (administrateur EcoSymbio) : 20 entreprises
+**fictives** (coordonnées réelles des villes), 12 mois d'échanges générés par le vrai moteur, des opportunités ouvertes
+et des situations à risque, pour que les tableaux de bord ne soient jamais vides. Comptes portail :
+`<clé>@demo.ecosymbio` / `demo-<clé>` (par exemple `greenbuild@demo.ecosymbio` / `demo-greenbuild`). Ouvrir une session portail dans une fenêtre privée,
 sur `…/web/login?db=ecosymbio_dev`.
 
 ## Tests
@@ -31,8 +36,9 @@ odoo-bin -c conf/odoo.conf -d <base_jetable> -i ecosymbio_ai --test-enable --tes
 ruff check addons scripts
 ```
 
-194 tests : 155 pour le cœur (moteur, sécurité/règles d'accès, portail, import, API, notifications), 9 pour le stock,
-8 pour le négoce, 22 pour l'assistant de qualification. Vérification de l'envoi d'e-mails de bout en bout :
+213 tests : 174 pour le cœur (moteur, sécurité/règles d'accès, portail, import, API, notifications, résilience,
+tableaux de bord, démonstration), 9 pour le stock, 8 pour le négoce, 22 pour l'assistant de qualification ; 8 tests
+pour le serveur MCP. Vérification de l'envoi d'e-mails de bout en bout :
 `scripts/smtp_check.py` (voir [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md)).
 
 ## Modules optionnels

@@ -3908,3 +3908,23 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:ecosymbio_ai.portal_dashboard
 msgid "— confirmez dès qu'il a eu lieu"
 msgstr ""
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_partner_form_ecosymbio
+msgid "Send a test e-mail to me"
+msgstr "M'envoyer un e-mail de test"
+
+#. module: ecosymbio_ai
+#: model_terms:ir.ui.view,arch_db:ecosymbio_ai.view_partner_form_ecosymbio
+msgid ""
+"Sends a real e-mail to your own address and shows whether the outgoing mail "
+"server accepted it."
+msgstr ""
+"Envoie un vrai e-mail à votre adresse et indique si le serveur sortant l'a "
+"accepté."
+
+#. module: ecosymbio_ai
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_partner__ecosymbio_notify
+#: model:ir.model.fields,field_description:ecosymbio_ai.field_res_users__ecosymbio_notify
+msgid "E-mail notifications"
+msgstr "Notifications par e-mail"

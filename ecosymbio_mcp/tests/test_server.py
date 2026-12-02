@@ -79,8 +79,9 @@ class TestMcp(unittest.TestCase):
         tools = {t.name: t for t in asyncio.run(self.mcp.list_tools())}
         self.assertEqual(set(tools), {
             "list_materials", "list_my_listings", "publish_listing", "list_opportunities", "get_opportunity",
-            "respond_to_opportunity", "list_exchanges", "confirm_exchange"})
-        for name in ("list_materials", "list_my_listings", "list_opportunities", "get_opportunity", "list_exchanges"):
+            "respond_to_opportunity", "list_exchanges", "confirm_exchange", "get_my_summary"})
+        for name in ("list_materials", "list_my_listings", "list_opportunities", "get_opportunity", "list_exchanges",
+                     "get_my_summary"):
             self.assertTrue(tools[name].annotations.readOnlyHint, name)
         for name in ("publish_listing", "respond_to_opportunity", "confirm_exchange"):
             self.assertFalse(tools[name].annotations.readOnlyHint, name)
@@ -90,6 +91,10 @@ class TestMcp(unittest.TestCase):
         self.call("list_opportunities")
         self.assertEqual(SEEN[-1][:2], ("GET", "/ecosymbio/api/v1/opportunities"))
         self.assertEqual(SEEN[-1][3], "Bearer " + KEY)
+
+    def test_summary_tool_reads_the_company_dashboard(self):
+        self.call("get_my_summary")
+        self.assertEqual(SEEN[-1][:2], ("GET", "/ecosymbio/api/v1/me/summary"))
 
     def test_publish_builds_the_right_request_for_each_kind(self):
         self.call("publish_listing", {"kind": "need", "material": "STEEL_SCRAP", "quantity": 2, "unit": "t",

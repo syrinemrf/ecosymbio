@@ -3,126 +3,218 @@
     <t t-name="ecosymbio_ai.Dashboard">
         <div class="o_ecosymbio_dashboard">
             <div class="eco-head">
-                <div>
-                    <h1>Pilotage EcoSymbio</h1>
-                    <p class="eco-sub">Synthèse pour les décideurs : ce que le réseau a réellement accompli, et ce qui est en cours.</p>
+                <div class="eco-title">
+                    <span class="eco-logo"><i class="fa fa-leaf"/></span>
+                    <div>
+                        <h1>Pilotage EcoSymbio</h1>
+                        <p class="eco-sub">Ce que le réseau a accompli, où il est fragile, et quoi faire ensuite.</p>
+                    </div>
                 </div>
                 <div class="eco-tools">
-                    <div class="btn-group" role="group">
+                    <div class="eco-seg" role="group" aria-label="Période">
                         <t t-foreach="periods" t-as="p" t-key="p.key">
-                            <button type="button" t-attf-class="btn btn-sm #{state.period === p.key ? 'btn-primary' : 'btn-outline-secondary'}"
+                            <button type="button" t-attf-class="#{state.period === p.key ? 'active' : ''}"
                                     t-on-click="() => this.setPeriod(p.key)"><t t-out="p.label"/></button>
                         </t>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-secondary ms-2" t-on-click="print">
-                        <i class="fa fa-print me-1"/>Imprimer / PDF</button>
+                    <button type="button" class="eco-icon-btn" title="Imprimer ou enregistrer en PDF" t-on-click="print">
+                        <i class="fa fa-print"/></button>
                 </div>
             </div>
+
+            <nav class="eco-tabs" t-if="state.data">
+                <t t-foreach="tabs" t-as="tab" t-key="tab.key">
+                    <button type="button" t-attf-class="eco-tab #{state.tab === tab.key ? 'active' : ''}"
+                            t-on-click="() => this.setTab(tab.key)">
+                        <i t-attf-class="fa #{tab.icon}"/> <t t-out="tab.label"/>
+                        <span t-if="tab.key === 'actions' and highCount" class="eco-badge" t-out="highCount"/>
+                    </button>
+                </t>
+            </nav>
 
             <t t-if="state.data">
                 <t t-set="d" t-value="state.data"/>
 
-                <!-- Indicateurs principaux -->
-                <div class="eco-kpis">
-                    <div class="eco-kpi">
-                        <div class="eco-kpi-label">Matière détournée du déchet</div>
-                        <div class="eco-kpi-value" t-out="mass(d.realised.kg)"/>
-                        <div class="eco-kpi-note"><t t-out="d.realised.count"/> échange(s) réalisé(s)</div>
-                    </div>
-                    <div class="eco-kpi eco-kpi-main">
-                        <div class="eco-kpi-label">CO₂e évité (estimation)</div>
-                        <div class="eco-kpi-value" t-out="co2(d.realised.co2_typical)"/>
-                        <div class="eco-kpi-note" t-if="d.realised.count">fourchette <t t-out="co2(d.realised.co2_low)"/> à <t t-out="co2(d.realised.co2_high)"/>
-                            <t t-if="d.realised.co2_missing"><br/>(<t t-out="d.realised.co2_missing"/> échange(s) sans facteur d'émission, non comptés)</t></div>
-                        <div class="eco-kpi-note" t-else="">aucun échange réalisé</div>
-                    </div>
-                    <div class="eco-kpi">
-                        <div class="eco-kpi-label">Valeur récupérée</div>
-                        <div class="eco-kpi-value"><t t-out="num(d.realised.value, 0)"/> DT</div>
-                        <div class="eco-kpi-note">prix convenus des échanges réalisés</div>
-                    </div>
-                    <div class="eco-kpi">
-                        <div class="eco-kpi-label">Entreprises du réseau</div>
-                        <div class="eco-kpi-value" t-out="d.network.members"/>
-                        <div class="eco-kpi-note"><t t-out="d.network.active_surplus"/> surplus et <t t-out="d.network.active_need"/> besoins publiés</div>
-                    </div>
-                    <div class="eco-kpi">
-                        <div class="eco-kpi-label">Taux d'accord</div>
-                        <div class="eco-kpi-value" t-out="pct(d.funnel.agreement_rate)"/>
-                        <div class="eco-kpi-note">sur <t t-out="d.funnel.decided"/> opportunité(s) tranchée(s)</div>
-                    </div>
-                </div>
-
-                <!-- À retenir -->
-                <div class="eco-card eco-insights">
-                    <h2>À retenir</h2>
-                    <ul>
-                        <li t-foreach="insights" t-as="line" t-key="line_index" t-out="line"/>
-                    </ul>
-                </div>
-
-                <div class="eco-grid">
-                    <div class="eco-card">
-                        <h2>CO₂e évité par mois</h2>
-                        <p class="eco-hint">Échanges réalisés uniquement, sur les 12 derniers mois. Barres : valeur typique ; marques : hypothèses basse et haute.</p>
-                        <div t-if="d.monthly.some((m) => m.typical > 0)" class="eco-chart"><canvas t-ref="trend"/></div>
-                        <div t-else="" class="eco-empty">Aucun échange réalisé sur les 12 derniers mois.</div>
-                    </div>
-
-                    <div class="eco-card">
-                        <h2>Offre et demande publiées</h2>
-                        <p class="eco-hint">Par catégorie de matière. Un écart net indique où chercher des preneurs ou des fournisseurs.</p>
-                        <div t-if="d.balance.length" class="eco-chart"><canvas t-ref="balance"/></div>
-                        <div t-else="" class="eco-empty">Aucune annonce publiée.</div>
-                    </div>
-
-                    <div class="eco-card">
-                        <h2>De l'opportunité à l'échange</h2>
-                        <p class="eco-hint">Opportunités créées sur la période.</p>
-                        <div t-foreach="funnelSteps" t-as="step" t-key="step_index" class="eco-bar-row">
-                            <span class="eco-bar-label" t-out="step.label"/>
-                            <span class="eco-bar"><span class="eco-bar-fill" t-attf-style="width: #{step.width}%"/></span>
-                            <span class="eco-bar-value" t-out="step.value"/>
+                <!-- ============================================================ VUE D'ENSEMBLE -->
+                <t t-if="state.tab === 'overview'">
+                    <div class="eco-kpis">
+                        <div class="eco-kpi eco-kpi-main">
+                            <div class="eco-kpi-icon"><i class="fa fa-cloud"/></div>
+                            <div class="eco-kpi-label">CO₂e évité</div>
+                            <div class="eco-kpi-value" t-out="co2(d.realised.co2_typical)"/>
+                            <div class="eco-kpi-note" t-if="d.realised.count">estimation, fourchette <t t-out="co2(d.realised.co2_low)"/> à <t t-out="co2(d.realised.co2_high)"/></div>
+                            <div class="eco-kpi-note" t-else="">aucun échange réalisé</div>
                         </div>
-                        <div class="eco-sublines">
-                            <span>Refusées : <b t-out="d.funnel.refused"/></span>
-                            <span>Expirées : <b t-out="d.funnel.expired"/></span>
-                            <span>Score moyen des accords : <b t-out="d.funnel.avg_score_agreed === null ? 'n/d' : num(d.funnel.avg_score_agreed, 2)"/></span>
-                            <span>Distance moyenne : <b t-out="d.realised.avg_distance_km === null ? 'n/d' : num(d.realised.avg_distance_km) + ' km'"/></span>
+                        <div class="eco-kpi">
+                            <div class="eco-kpi-icon"><i class="fa fa-recycle"/></div>
+                            <div class="eco-kpi-label">Matière détournée</div>
+                            <div class="eco-kpi-value" t-out="mass(d.realised.kg)"/>
+                            <div class="eco-kpi-note"><t t-out="d.realised.count"/> échanges réalisés</div>
+                        </div>
+                        <div class="eco-kpi">
+                            <div class="eco-kpi-icon"><i class="fa fa-money"/></div>
+                            <div class="eco-kpi-label">Valeur récupérée</div>
+                            <div class="eco-kpi-value"><t t-out="num(d.realised.value)"/> DT</div>
+                            <div class="eco-kpi-note"><t t-out="d.network.members"/> entreprises membres</div>
+                        </div>
+                        <div class="eco-kpi eco-kpi-ring">
+                            <svg viewBox="0 0 84 84" class="eco-ring">
+                                <circle cx="42" cy="42" r="34" class="eco-ring-bg"/>
+                                <circle cx="42" cy="42" r="34" class="eco-ring-fg" t-att-stroke-dasharray="ringDash(d.resilience.supply.coverage)"/>
+                                <text x="42" y="47" text-anchor="middle" t-out="pct(d.resilience.supply.coverage)"/>
+                            </svg>
+                            <div>
+                                <div class="eco-kpi-label">Résilience</div>
+                                <div class="eco-kpi-note">de la masse reçue a une alternative (second fournisseur ou secours)</div>
+                            </div>
                         </div>
                     </div>
 
+                    <div class="eco-grid eco-grid-2-1">
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>CO₂e évité par mois</h2><span class="eco-hint">12 derniers mois · échanges réalisés</span></div>
+                            <div t-if="d.monthly.some((m) => m.typical !== 0)" class="eco-chart"><canvas t-ref="trend"/></div>
+                            <div t-else="" class="eco-empty"><i class="fa fa-bar-chart"/> Aucun échange réalisé sur les 12 derniers mois.</div>
+                        </div>
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>D'où vient l'impact</h2><span class="eco-hint">CO₂e par matière</span></div>
+                            <div t-if="d.by_material.some((m) => m.co2 > 0)" class="eco-chart"><canvas t-ref="donut"/></div>
+                            <div t-else="" class="eco-empty"><i class="fa fa-pie-chart"/> Pas encore d'impact estimé.</div>
+                        </div>
+                    </div>
+
+                    <div class="eco-grid eco-grid-1-1">
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>L'essentiel</h2></div>
+                            <ul class="eco-headlines">
+                                <li t-foreach="headlines" t-as="h" t-key="h_index"><i t-attf-class="fa #{h.icon}"/><span t-out="h.text"/></li>
+                            </ul>
+                        </div>
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>À traiter en priorité</h2>
+                                <button t-if="d.actions.length" type="button" class="eco-link" t-on-click="() => this.setTab('actions')">
+                                    Toutes les actions (<t t-out="d.actions.length"/>) <i class="fa fa-angle-right"/></button></div>
+                            <t t-if="d.actions.length">
+                                <div t-foreach="topActions" t-as="a" t-key="a_index" t-attf-class="eco-mini-action eco-level-#{a.level}">
+                                    <i t-attf-class="fa #{levelIcon(a.level)}"/>
+                                    <span class="eco-mini-title" t-out="a.title"/>
+                                    <button type="button" class="eco-link" t-on-click="() => this.openRecords(a)">Ouvrir</button>
+                                </div>
+                            </t>
+                            <div t-else="" class="eco-empty"><i class="fa fa-check-circle"/> Rien d'urgent.</div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- ============================================================ ACTIONS -->
+                <t t-if="state.tab === 'actions'">
                     <div class="eco-card">
-                        <h2>Matières les plus valorisées</h2>
-                        <p class="eco-hint">Masse détournée par matière (échanges réalisés).</p>
-                        <t t-if="d.by_material.length">
-                            <div t-foreach="d.by_material" t-as="row" t-key="row.label" class="eco-bar-row">
-                                <span class="eco-bar-label" t-out="row.label"/>
-                                <span class="eco-bar"><span class="eco-bar-fill" t-attf-style="width: #{barWidth(row.kg, materialMax)}%"/></span>
-                                <span class="eco-bar-value" t-out="mass(row.kg)"/>
+                        <div class="eco-card-head"><h2>Actions recommandées</h2>
+                            <span class="eco-hint">Règles explicites, triées par priorité puis par impact en jeu. Cliquez pour le détail.</span></div>
+                        <t t-if="d.actions.length">
+                            <div t-foreach="d.actions" t-as="a" t-key="a_index" t-attf-class="eco-action eco-level-#{a.level}">
+                                <div class="eco-action-row" t-on-click="() => this.toggleAction(a_index)">
+                                    <i t-attf-class="fa #{levelIcon(a.level)} eco-action-icon"/>
+                                    <div class="eco-action-main">
+                                        <div class="eco-action-title" t-out="a.title"/>
+                                        <div class="eco-action-meta"><span class="eco-pill" t-out="levelLabel(a.level)"/>
+                                            <span t-if="a.kg"><t t-out="mass(a.kg)"/></span>
+                                            <span t-if="a.co2"><t t-out="co2(a.co2)"/></span></div>
+                                    </div>
+                                    <i t-attf-class="fa #{state.openAction === a_index ? 'fa-chevron-up' : 'fa-chevron-down'} eco-muted"/>
+                                </div>
+                                <div t-if="state.openAction === a_index" class="eco-action-detail">
+                                    <p t-out="a.detail"/>
+                                    <button type="button" class="btn btn-sm btn-primary" t-on-click="() => this.openRecords(a)" t-out="a.button"/>
+                                </div>
                             </div>
                         </t>
-                        <div t-else="" class="eco-empty">Aucun échange réalisé sur la période.</div>
+                        <div t-else="" class="eco-empty"><i class="fa fa-check-circle"/> Aucune règle ne se déclenche sur les données actuelles.</div>
+                    </div>
+                </t>
+
+                <!-- ============================================================ RESILIENCE -->
+                <t t-if="state.tab === 'resilience'">
+                    <t t-set="res" t-value="d.resilience"/>
+                    <div class="eco-grid eco-grid-1-1-1">
+                        <div class="eco-card eco-ring-card">
+                            <svg viewBox="0 0 84 84" class="eco-ring">
+                                <circle cx="42" cy="42" r="34" class="eco-ring-bg"/>
+                                <circle cx="42" cy="42" r="34" class="eco-ring-fg" t-att-stroke-dasharray="ringDash(res.supply.coverage)"/>
+                                <text x="42" y="47" text-anchor="middle" t-out="pct(res.supply.coverage)"/>
+                            </svg>
+                            <div><h3>Approvisionnements couverts</h3>
+                                <p class="eco-hint"><t t-out="res.supply.n"/> flux, dont <b t-out="res.supply.fragile"/> fragiles</p></div>
+                        </div>
+                        <div class="eco-card eco-ring-card">
+                            <svg viewBox="0 0 84 84" class="eco-ring">
+                                <circle cx="42" cy="42" r="34" class="eco-ring-bg"/>
+                                <circle cx="42" cy="42" r="34" class="eco-ring-fg eco-ring-amber" t-att-stroke-dasharray="ringDash(res.outlet.coverage)"/>
+                                <text x="42" y="47" text-anchor="middle" t-out="pct(res.outlet.coverage)"/>
+                            </svg>
+                            <div><h3>Débouchés couverts</h3>
+                                <p class="eco-hint"><t t-out="res.outlet.n"/> débouchés, dont <b t-out="res.outlet.fragile"/> fragiles</p></div>
+                        </div>
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>État des flux</h2><span class="eco-hint">masse reçue sur 12 mois</span></div>
+                            <div class="eco-chart eco-chart-sm"><canvas t-ref="status"/></div>
+                        </div>
                     </div>
 
+                    <div class="eco-grid eco-grid-1-1">
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>Points de défaillance unique</h2>
+                                <span class="eco-hint">membre seul à assurer un flux sans secours · CO₂e en jeu</span></div>
+                            <div t-if="res.critical.length" class="eco-chart"><canvas t-ref="critical"/></div>
+                            <div t-else="" class="eco-empty"><i class="fa fa-check-circle"/> Aucun point de défaillance unique.</div>
+                        </div>
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>Flux à surveiller</h2>
+                                <button t-if="res.at_risk.length > 4" type="button" class="eco-link" t-on-click="toggleRisks">
+                                    <t t-if="state.showAllRisks">Réduire</t><t t-else="">Tout voir (<t t-out="res.at_risk.length"/>)</t></button></div>
+                            <div t-if="res.at_risk.length" class="eco-risk-list">
+                                <div t-foreach="risks" t-as="r" t-key="r_index" class="eco-risk">
+                                    <span t-attf-class="eco-dot #{statusClass(r.status)}"/>
+                                    <div class="eco-risk-main">
+                                        <div class="eco-risk-title" t-out="r.material_label"/>
+                                        <div class="eco-hint" t-out="r.company_label"/>
+                                    </div>
+                                    <div class="eco-risk-fig"><b t-out="mass(r.kg)"/>
+                                        <div class="eco-hint" t-out="r.n_backup ? r.n_backup + ' secours' : 'aucun secours'"/></div>
+                                </div>
+                            </div>
+                            <div t-else="" class="eco-empty"><i class="fa fa-check-circle"/> Tous les flux sont diversifiés.</div>
+                        </div>
+                    </div>
+
+                    <div class="eco-card eco-sim">
+                        <div class="eco-card-head"><h2><i class="fa fa-flask"/> Et si un membre quittait le réseau ?</h2>
+                            <span class="eco-hint">Simulation du premier ordre : les secours publiés reprennent ce qu'ils peuvent, dans la limite de leurs quantités.</span></div>
+                        <select class="form-select eco-sim-select" t-on-change="simulate" t-att-value="state.simId">
+                            <option value="">Choisir un site…</option>
+                            <option t-foreach="res.sites" t-as="site" t-key="site.id" t-att-value="site.id" t-out="site.label"/>
+                        </select>
+                        <div t-if="state.simLoading" class="eco-hint mt-2">Calcul…</div>
+                        <t t-if="state.sim">
+                            <t t-set="sim" t-value="state.sim"/>
+                            <div t-if="sim.rows.length" class="eco-sim-body">
+                                <div class="eco-sim-kpis">
+                                    <div><span>CO₂e évité menacé</span><b t-out="co2(sim.co2_at_risk)"/></div>
+                                    <div><span>Membres touchés</span><b t-out="sim.affected"/></div>
+                                    <div><span>Taux de reprise</span><b t-out="pct(sim.recovery_share)"/></div>
+                                </div>
+                                <div class="eco-chart eco-chart-sm"><canvas t-ref="sim"/></div>
+                            </div>
+                            <div t-else="" class="eco-empty"><i class="fa fa-check-circle"/> Ce membre n'a aucun échange sur 12 mois : son départ ne rompt aucun flux.</div>
+                        </t>
+                    </div>
+                    <p class="eco-footnote">Un flux est <b>diversifié</b> s'il a au moins deux partenaires, <b>secouru</b> si un autre membre publie une offre compatible au sens du moteur, <b>fragile</b> sinon (d'après Xu et al., 2026). Pas d'effet en cascade ni de stocks : c'est une borne de premier ordre.</p>
+                </t>
+
+                <!-- ============================================================ FLUX ET TERRITOIRES -->
+                <t t-if="state.tab === 'flows'">
                     <div class="eco-card">
-                        <h2>Flux entre secteurs</h2>
-                        <p class="eco-hint">Échanges réalisés et prévus ; secteurs seulement, aucune identité.</p>
-                        <table t-if="d.flows.length" class="eco-table">
-                            <thead><tr><th>Fournisseur</th><th>Preneur</th><th class="text-end">Masse</th><th class="text-end">CO₂e typique</th></tr></thead>
-                            <tbody>
-                                <tr t-foreach="d.flows" t-as="f" t-key="f_index">
-                                    <td t-out="f.from"/><td t-out="f.to"/>
-                                    <td class="text-end" t-out="mass(f.kg)"/><td class="text-end"><t t-if="f.co2" t-out="co2(f.co2)"/><t t-else="">non estimé</t></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <div t-else="" class="eco-empty">Aucun échange réalisé ou prévu.</div>
-                    </div>
-
-                    <div class="eco-card eco-wide">
-                        <h2>Carte du réseau</h2>
-                        <p class="eco-hint">Sites des membres (taille : annonces actives), échanges réalisés (trait plein) et prévus (pointillés). Teinte du gouvernorat : masse échangée. Aucun nom d'entreprise.</p>
+                        <div class="eco-card-head"><h2>Carte du réseau</h2><span class="eco-hint">Échanges réalisés (trait plein) et prévus (pointillés) · aucun nom d'entreprise</span></div>
                         <div t-if="state.geo" class="eco-map-wrap">
                             <svg class="eco-map" viewBox="0 0 380 560" role="img" aria-label="Carte de la Tunisie : sites et flux du réseau">
                                 <g>
@@ -140,8 +232,7 @@
                                 </g>
                             </svg>
                             <div class="eco-map-side">
-                                <h3>Par gouvernorat</h3>
-                                <p class="eco-hint">Masse échangée (réalisés et prévus), gouvernorat du fournisseur.</p>
+                                <h3>Par gouvernorat du fournisseur</h3>
                                 <t t-if="d.territories.length">
                                     <div t-foreach="d.territories" t-as="row" t-key="row.label" class="eco-bar-row">
                                         <span class="eco-bar-label" t-out="row.label"/>
@@ -150,57 +241,89 @@
                                     </div>
                                 </t>
                                 <div t-else="" class="eco-empty">Aucun échange réalisé ou prévu.</div>
-                            </div>
-                            <div class="eco-map-legend">
-                                <div><span class="eco-key eco-key-line"/> Échange réalisé</div>
-                                <div><span class="eco-key eco-key-dash"/> Échange prévu</div>
-                                <div><span class="eco-key eco-key-dot"/> Site d'un membre</div>
+                                <div class="eco-map-legend">
+                                    <div><span class="eco-key eco-key-line"/> Réalisé</div>
+                                    <div><span class="eco-key eco-key-dash"/> Prévu</div>
+                                    <div><span class="eco-key eco-key-dot"/> Site d'un membre</div>
+                                </div>
                                 <div class="eco-key-note">Fond de carte : geoBoundaries, © contributeurs OpenStreetMap (ODbL).</div>
+                                <h3 class="mt-4">Flux entre secteurs</h3>
+                                <table t-if="d.flows.length" class="eco-table">
+                            <thead><tr><th>Fournisseur</th><th/><th>Preneur</th><th class="text-end">Masse</th><th class="text-end">CO₂e typique</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="d.flows" t-as="f" t-key="f_index">
+                                    <td t-out="f.from"/><td class="eco-muted"><i class="fa fa-long-arrow-right"/></td><td t-out="f.to"/>
+                                    <td class="text-end" t-out="mass(f.kg)"/>
+                                    <td class="text-end"><t t-if="f.co2" t-out="co2(f.co2)"/><span t-else="" class="eco-muted">non estimé</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
                             </div>
                         </div>
                         <div t-else="" class="eco-empty">Fond de carte indisponible.</div>
                     </div>
-
-                    <div class="eco-card">
-                        <h2>Échanges prévus</h2>
-                        <p class="eco-hint">Acceptés par les deux parties, pas encore réalisés : un potentiel, pas un impact.</p>
-                        <div class="eco-big" t-out="d.planned.count"/>
-                        <div>
-                            <t t-out="mass(d.planned.kg)"/> · environ <t t-out="co2(d.planned.co2_typical)"/>
+                    <div class="eco-grid eco-grid-1-1">
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>Matières valorisées</h2><span class="eco-hint">masse détournée</span></div>
+                            <div t-if="d.by_material.length" class="eco-chart"><canvas t-ref="materials"/></div>
+                            <div t-else="" class="eco-empty">Aucun échange réalisé sur la période.</div>
                         </div>
-                        <button type="button" class="btn btn-link px-0" t-on-click="() => this.openAction('ecosymbio_ai.action_transaction')">
-                            Voir les échanges</button>
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>Offre et demande publiées</h2><span class="eco-hint">un écart indique qui recruter</span></div>
+                            <div t-if="d.balance.length" class="eco-chart"><canvas t-ref="balance"/></div>
+                            <div t-else="" class="eco-empty">Aucune annonce publiée.</div>
+                        </div>
                     </div>
+                </t>
 
-                    <div class="eco-card">
-                        <h2>Transparence du moteur</h2>
-                        <t t-if="d.engine">
-                            <p class="eco-hint">Dernier calcul : <t t-out="d.engine.date"/>. Les éliminations sont des règles dures, toujours motivées.</p>
-                            <div class="eco-sublines">
-                                <span>Paires évaluées : <b t-out="d.engine.pairs"/></span>
-                                <span>Éliminées : <b t-out="d.engine.eliminated"/></span>
-                                <span>Sous le seuil : <b t-out="d.engine.below_threshold"/></span>
-                                <span>Opportunités créées : <b t-out="d.engine.created"/></span>
-                                <span t-if="d.engine.avg_robustness !== null" title="Part des variations de poids de ±30 % qui laissent chaque décision inchangée, en moyenne sur les opportunités ouvertes.">Robustesse aux poids : <b t-out="pct(d.engine.avg_robustness)"/></span>
+                <!-- ============================================================ MOTEUR -->
+                <t t-if="state.tab === 'engine'">
+                    <div class="eco-grid eco-grid-1-1">
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>De l'opportunité à l'échange</h2><span class="eco-hint">opportunités créées sur la période</span></div>
+                            <div t-if="funnelSteps[0].value" class="eco-chart eco-chart-sm"><canvas t-ref="funnel"/></div>
+                            <div t-else="" class="eco-empty">Aucune opportunité sur la période.</div>
+                            <div class="eco-stats">
+                                <div><span>Taux d'accord</span><b t-out="pct(d.funnel.agreement_rate)"/></div>
+                                <div><span>Refusées</span><b t-out="d.funnel.refused"/></div>
+                                <div><span>Score moyen des accords</span><b t-out="d.funnel.avg_score_agreed === null ? 'n/d' : num(d.funnel.avg_score_agreed, 2)"/></div>
+                                <div><span>Distance moyenne</span><b t-out="d.realised.avg_distance_km === null ? 'n/d' : num(d.realised.avg_distance_km) + ' km'"/></div>
                             </div>
-                            <div t-foreach="d.engine.reasons" t-as="r" t-key="r.label" class="eco-bar-row">
-                                <span class="eco-bar-label" t-out="r.label"/>
-                                <span class="eco-bar"><span class="eco-bar-fill eco-bar-grey" t-attf-style="width: #{barWidth(r.count, reasonMax)}%"/></span>
-                                <span class="eco-bar-value" t-out="r.count"/>
-                            </div>
-                        </t>
-                        <div t-else="" class="eco-empty">Le moteur n'a pas encore évalué de paires.</div>
+                        </div>
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>Pourquoi des paires sont écartées</h2><span class="eco-hint">règles dures, toujours motivées</span></div>
+                            <t t-if="d.engine">
+                                <div t-if="d.engine.reasons.length" class="eco-chart eco-chart-sm"><canvas t-ref="reasons"/></div>
+                                <div class="eco-stats">
+                                    <div><span>Paires évaluées</span><b t-out="d.engine.pairs"/></div>
+                                    <div><span>Nouvelles au dernier calcul</span><b t-out="d.engine.created"/></div>
+                                    <div title="Part des variations de poids de ±30 % qui laissent chaque décision inchangée."><span>Robustesse aux poids</span><b t-out="pct(d.engine.avg_robustness)"/></div>
+                                </div>
+                            </t>
+                            <div t-else="" class="eco-empty">Le moteur n'a pas encore évalué de paires.</div>
+                        </div>
                     </div>
-                </div>
+                    <div class="eco-grid eco-grid-1-1">
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>Échanges prévus</h2><span class="eco-hint">acceptés, pas encore réalisés : un potentiel, pas un impact</span></div>
+                            <div class="eco-big" t-out="d.planned.count"/>
+                            <div><t t-out="mass(d.planned.kg)"/> · environ <t t-out="co2(d.planned.co2_typical)"/></div>
+                            <button type="button" class="eco-link mt-2" t-on-click="() => this.openAction('ecosymbio_ai.action_transaction')">Voir les échanges <i class="fa fa-angle-right"/></button>
+                        </div>
+                        <div class="eco-card">
+                            <div class="eco-card-head"><h2>Qualité des estimations</h2></div>
+                            <div class="eco-stats">
+                                <div><span>Impact calculé avec des facteurs validés</span><b t-out="pct(d.quality.validated_share)"/></div>
+                                <div><span>Échanges sans facteur d'émission</span><b t-out="d.realised.co2_missing"/></div>
+                            </div>
+                            <p class="eco-hint mt-2">Facteurs DESNZ 2026 (Royaume-Uni) appliqués à la Tunisie. Un échange sans facteur n'est jamais compté comme zéro.</p>
+                        </div>
+                    </div>
+                </t>
 
-                <p class="eco-footnote">
-                    Les émissions évitées sont des <b>estimations</b>, pas une analyse de cycle de vie certifiée :
-                    facteurs DESNZ 2026 (Royaume-Uni) appliqués à la Tunisie, avec une fourchette basse / typique / haute.
-                    Part de l'impact réalisé calculée avec des facteurs validés : <b t-out="pct(d.quality.validated_share)"/>.
-                    Seuls les échanges confirmés par les deux parties comptent comme réalisés.
-                </p>
+                <p class="eco-footnote" t-if="state.tab !== 'resilience'">Les émissions évitées sont des <b>estimations</b> avec fourchette, pas une analyse de cycle de vie certifiée. Seuls les échanges confirmés par les deux parties comptent comme réalisés.</p>
             </t>
-            <div t-else="" class="eco-empty">Chargement…</div>
+            <div t-else="" class="eco-empty"><i class="fa fa-circle-o-notch fa-spin"/> Chargement…</div>
         </div>
     </t>
 </templates>

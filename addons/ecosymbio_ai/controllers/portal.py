@@ -193,6 +193,8 @@ class EcoSymbioPortal(CustomerPortal):
             "co2_planned": sum(planned.mapped("co2_typical")),
             "todo_matches": [self._match_row(m) for m in todo_matches],
             "todo_trx": [self._trx_row(t) for t in todo_trx],
+            "at_stake": sum(open_matches.mapped("co2_typical")),
+            **request.env["ecosymbio.dashboard"].sudo()._company_summary(company),
         })
 
     # ----------------------------------------------------------------- listings
@@ -414,9 +416,12 @@ class EcoSymbioPortal(CustomerPortal):
     def ecosymbio_opportunity(self, match_id, **kw):
         self._company()
         match = self._match(match_id)
+        diversifies = None
+        if match.my_side == "receiver" and match.state in ("proposed", "interested"):
+            diversifies = request.env["ecosymbio.resilience"].sudo()._diversification(match)
         return self._render(
             "ecosymbio_ai.portal_opportunity", page_name="ecosymbio_opportunities", match=self._match_row(match),
-            error=kw.get("error"),
+            error=kw.get("error"), diversifies=diversifies,
         )
 
     @http.route("/my/ecosymbio/opportunity/<int:match_id>/respond", type="http", auth="user",

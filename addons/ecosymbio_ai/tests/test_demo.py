@@ -13,7 +13,7 @@ class TestDemo(TransactionCase):
         self.assertEqual(Match.search_count([]), n_matches)
         self.assertEqual(self.env["res.partner"].search_count([("ecosymbio_member", "=", True)]), n_partners)
         # Le scenario de reference : TextilePro -> GreenBuild
-        ref = Match.search([("supplier_id.name", "=", "TextilePro"), ("receiver_id.name", "=", "GreenBuild")])
+        ref = Match.search([("surplus_id.note", "=", "demo-1"), ("receiver_id.name", "=", "GreenBuild")])
         self.assertEqual(len(ref), 1)
         self.assertAlmostEqual(ref.quantity_kg, 400.0)
         # L'acier et le PET ne se rencontrent pas
@@ -43,3 +43,25 @@ class TestDemo(TransactionCase):
         demo._load_demo()
         self.assertEqual(need.partner_id, owner)
         self.assertEqual(owner.name, "ElevageCap")
+
+    def test_demo_feeds_every_dashboard_block(self):
+        """Les tableaux de bord de demonstration ne sont jamais vides (v0.8)."""
+        self.env["ecosymbio.demo"].with_context(tracking_disable=True)._load_demo(with_users=True)
+        data = self.env["ecosymbio.dashboard"].get_data("365")
+        self.assertGreaterEqual(data["network"]["members"], 20)
+        self.assertGreaterEqual(data["realised"]["count"], 100)
+        self.assertGreaterEqual(sum(1 for m in data["monthly"] if m["typical"] > 0), 11)
+        self.assertGreaterEqual(len(data["actions"]), 5)
+        self.assertTrue(data["resilience"]["critical"])
+        self.assertTrue(data["resilience"]["at_risk"])
+        self.assertGreater(data["pipeline"]["count"], 0)
+        # aucune entreprise de demonstration n'est nommee dans les donnees du tableau de bord
+        import json
+        blob = json.dumps(data, default=str)
+        for name in ("TextilePro", "PlastiTun", "AluCap", "HotelsHam"):
+            self.assertNotIn(name, blob)
+        # chaque entreprise a un tableau de bord portail avec ses flux
+        greenbuild = self.env["res.partner"].search([("name", "=", "GreenBuild")], limit=1)
+        summary = self.env["ecosymbio.dashboard"]._company_summary(greenbuild)
+        self.assertTrue(summary["supply"])
+        self.assertIsNotNone(summary["benchmark"])

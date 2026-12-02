@@ -93,6 +93,13 @@ def build_server(client=None):
         return api().request("POST", "/opportunities/%d/respond" % match_id, body={"decision": decision})
 
     @mcp.tool(annotations=READ)
+    def get_my_summary() -> dict:
+        """Tableau de bord de mon entreprise : CO2e evite sur 12 mois (estimation), opportunites en attente,
+        securite de mes approvisionnements et debouches (nombre de partenaires et de secours, jamais leur identite),
+        surplus qui expirent sans preneur, position anonyme dans le reseau. Lecture seule."""
+        return api().request("GET", "/me/summary")
+
+    @mcp.tool(annotations=READ)
     def list_exchanges() -> list:
         """Échanges planifiés ou réalisés de l'entreprise, avec les confirmations des deux parties."""
         return api().request("GET", "/exchanges")

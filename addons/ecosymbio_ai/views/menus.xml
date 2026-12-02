@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="menu_ecosymbio_root" name="EcoSymbio AI" sequence="40"
-              groups="ecosymbio_ai.group_ecosymbio_user" web_icon="base,static/description/icon.png"/>
+              groups="ecosymbio_ai.group_ecosymbio_user" web_icon="ecosymbio_ai,static/description/icon.png"/>
 
     <menuitem id="menu_ecosymbio_opportunities" name="Opportunities" parent="menu_ecosymbio_root"
               action="action_match" sequence="10"/>

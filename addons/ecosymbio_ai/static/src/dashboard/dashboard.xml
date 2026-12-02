@@ -4,7 +4,7 @@
         <div class="o_ecosymbio_dashboard">
             <div class="eco-head">
                 <div class="eco-title">
-                    <span class="eco-logo"><i class="fa fa-leaf"/></span>
+                    <img class="eco-logo" src="/ecosymbio_ai/static/src/img/mark.svg" alt="EcoSymbio AI"/>
                     <div>
                         <h1>Pilotage EcoSymbio</h1>
                         <p class="eco-sub">Ce que le réseau a accompli, où il est fragile, et quoi faire ensuite.</p>

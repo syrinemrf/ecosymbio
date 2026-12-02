@@ -28,6 +28,7 @@
 
 % Mise en page des tableaux, listes et schémas
 \usepackage{xcolor}
+\usepackage{xparse}
 \usepackage{booktabs,array,tabularx,longtable}
 \usepackage[htt]{hyphenat}
 \usepackage{enumitem}
@@ -102,6 +103,11 @@
     \coordinate (#1) at (0,0);
   \end{scope}}
 
+% Capture d'écran : affichée si le fichier existe, sinon cadre réservé à compléter
+\NewDocumentCommand{\capture}{O{0.9\textwidth} m O{0.36\textheight}}{%
+  \IfFileExists{figures/ecrans/#2}{\includegraphics[width=#1,height=#3,keepaspectratio]{#2}}%
+  {\fcolorbox{grisbord}{grisfond}{\parbox[c][5cm][c]{0.9\textwidth}{\centering\small\itshape Capture à insérer : \texttt{figures/ecrans/#2}}}}}
+
 \providecommand{\keywords}[1]{\textbf{\textit{Mots clés --- }} #1}
 \providecommand{\keywordss}[1]{\textbf{\textit{Keywords --- }} #1}
 
@@ -130,10 +136,10 @@
     Ministère de l'Enseignement Supérieur et de la Recherche Scientifique \ITBS{}\\
   \end{tabular}}
 
-\vspace{1cm}
+\vspace{0.6cm}
 \includegraphics[scale=0.1]{logonoir.png}
 
-\vspace{1.2cm}
+\vspace{0.8cm}
 {\textit{Rapport de mini-projet ERP}}\\[10pt]
 {\textbf{\large Cycle ingénieur en informatique\\ Spécialité Business Intelligence et Intelligence Artificielle}}\\[18pt]
 \textbf{\textit{Réalisé par}}\\[8pt]
@@ -144,8 +150,11 @@
 {\large \reportSubtitle}\\[8pt]
 \rule{0.55\textwidth}{.4pt}
 
-\vspace{1.4cm}
-\textbf{Encadrant académique :} \rule{6cm}{.3pt}
+\vspace{0.9cm}
+\includegraphics[width=0.42\textwidth]{logo_ecosymbio.png}
+
+\vspace{0.9cm}
+\textbf{Encadrante :} Dr Dalel \textsc{Ben Lakhal}
 
 \end{center}
 \vfill
@@ -169,25 +178,17 @@
 \label{chap:cadre}
 \input{chapitre1.tex}
 
-\chapter{État de l'art}
+\chapter{État de l'art, apports et spécification des besoins}
 \label{chap:etatart}
 \input{chapitre2.tex}
 
-\chapter{Analyse des besoins et conception globale}
-\label{chap:analyse}
+\chapter{Conception}
+\label{chap:conception}
 \input{chapitre3.tex}
 
-\chapter{Lot 1 : moteur d'appariement explicable et estimation de l'impact}
-\label{chap:lot1}
+\chapter{Réalisation, tests et validation}
+\label{chap:realisation}
 \input{chapitre4.tex}
-
-\chapter{Lot 2 : portail entreprise, confidentialité et intégration}
-\label{chap:lot2}
-\input{chapitre5.tex}
-
-\chapter{Lot 3 : pilotage, résilience et aide à la décision}
-\label{chap:lot3}
-\input{chapitre6.tex}
 
 \chapter*{Conclusion générale et perspectives}
 \label{chap:conclusion}

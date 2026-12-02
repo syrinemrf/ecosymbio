@@ -1,0 +1,30 @@
+// Charte EcoSymbio sur le portail et la page de connexion : vert au lieu du violet par défaut d'Odoo.
+// Odoo 17 embarque Bootstrap 5.1 : les boutons n'utilisent pas encore de variables CSS, d'où des règles explicites.
+$eco-green: #2E7D4F;
+$eco-dark: #1B5E3B;
+$eco-light: #EAF4EE;
+
+.o_portal_wrap, .o_portal, .oe_login_form, .o_database_list {
+    a:not(.btn):not(.nav-link):not(.dropdown-item) { color: $eco-green; }
+    a:not(.btn):not(.nav-link):not(.dropdown-item):hover { color: $eco-dark; }
+    .btn-primary, .btn-primary:disabled {
+        background-color: $eco-green; border-color: $eco-green; color: #fff;
+    }
+    .btn-primary:hover, .btn-primary:focus, .btn-primary:active, .btn-primary.active {
+        background-color: $eco-dark; border-color: $eco-dark; color: #fff;
+    }
+    .btn-outline-primary { color: $eco-green; border-color: $eco-green; }
+    .btn-outline-primary:hover, .btn-outline-primary:active, .btn-outline-primary.active {
+        background-color: $eco-green; border-color: $eco-green; color: #fff;
+    }
+    .nav-pills .nav-link { color: $eco-green; }
+    .nav-pills .nav-link.active, .nav-pills .show > .nav-link { background-color: $eco-green; color: #fff; }
+    .progress-bar { background-color: $eco-green; }
+    .text-primary { color: $eco-green !important; }
+    .bg-primary { background-color: $eco-green !important; }
+    .badge.text-bg-primary { background-color: $eco-green !important; }
+    .page-item.active .page-link { background-color: $eco-green; border-color: $eco-green; }
+    .form-control:focus, .form-select:focus { border-color: lighten($eco-green, 25%); box-shadow: 0 0 0 .2rem rgba(46, 125, 79, .2); }
+    .form-check-input:checked { background-color: $eco-green; border-color: $eco-green; }
+}
+.o_portal_wrap .breadcrumb a, .o_portal .breadcrumb a { color: $eco-green; }

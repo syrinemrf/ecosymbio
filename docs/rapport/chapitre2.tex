@@ -1,13 +1,17 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% CHAPITRE 2 : ÉTAT DE L'ART
+% CHAPITRE 2 : ÉTAT DE L'ART, APPORTS ET SPÉCIFICATION DES BESOINS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section*{Introduction}
 
-Ce chapitre situe EcoSymbio AI par rapport aux travaux de recherche. Nous partons des revues consacrées aux plateformes de symbiose industrielle, puis nous examinons les familles de méthodes qui permettent de recommander des partenaires : connaissances explicites, raisonnement à partir de cas, apprentissage automatique, aide multicritère et, plus récemment, modèles de langage. Nous abordons ensuite deux questions plus récentes, la résilience des réseaux de symbiose et la coopération entre partenaires, avant de présenter les données de référence et de positionner notre contribution.
+Ce chapitre situe EcoSymbio AI par rapport aux travaux de recherche, puis précise ce que la plateforme doit faire. Nous analysons d'abord les revues consacrées aux plateformes de symbiose industrielle et les familles de méthodes qui permettent de recommander des partenaires, ainsi que des travaux récents sur les modèles de langage, la résilience des réseaux et la coopération. Nous comparons ensuite les approches possibles pour le moteur, justifions celle qui a été retenue par une évaluation chiffrée et positionnons les apports du projet. La seconde partie du chapitre identifie les acteurs, spécifie les besoins fonctionnels et non fonctionnels et présente le backlog du produit.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Plateformes numériques de symbiose industrielle}
+\section{État de l'art}
+
+L'état de l'art porte sur cinq questions : comment les plateformes facilitent la symbiose, comment recommander un partenaire, comment combiner plusieurs critères, ce qu'apportent les modèles de langage et comment mesurer la fragilité d'un réseau. Chaque sous-section se termine par ce que le projet en retient.
+
+\subsection{Plateformes numériques de symbiose industrielle}
 
 Une revue systématique des plateformes de symbiose industrielle distingue deux grands types de données : celles qui servent à identifier des synergies (flux, quantités, localisation) et celles qui sont propres au fonctionnement de la plateforme \cite{akrivou2021}. Une autre revue, consacrée aux outils de promotion de la symbiose, recense des systèmes d'information dont la fonction est d'identifier des opportunités, par exemple en ouvrant des marchés de déchets en ligne \cite{yeo2019}.
 
@@ -18,51 +22,51 @@ Le partage d'informations est utile, mais tout n'a pas à être partagé d'embl�
 \end{apport}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Systèmes de recommandation pour la symbiose}
+\subsection{Systèmes de recommandation pour la symbiose}
 
 Un système de recommandation propose à un utilisateur les éléments les plus pertinents parmi un grand ensemble. Pour la symbiose industrielle, l'élément recommandé est un partenaire ou une ressource. Plusieurs familles de méthodes ont été proposées ; nous les présentons de la plus explicite à la plus statistique.
 
-\subsection{Recommandation fondée sur les connaissances}
+\subsubsection{Recommandation fondée sur les connaissances}
 
 Van Capelleveen et al.\ comparent un recommandeur fondé sur des connaissances explicites d'entrées et de sorties de procédés à un recommandeur fondé sur des règles d'association. Les deux sont évalués avec des données réelles collectées par enquêtes en atelier. L'étude montre que de nombreux problèmes de données apparaissent lorsqu'on construit des recommandations à partir de connaissances explicites \cite{vancapelleveen2018}.
 
 EcoSymbio AI en tire une règle de conception : les connaissances expertes (compatibilités entre matières, règles d'élimination, paramètres) doivent rester modifiables sans toucher au code, et le moteur doit savoir \emph{ignorer} un critère lorsque la donnée manque, au lieu de pénaliser la paire.
 
-\subsection{Raisonnement à partir de cas}
+\subsubsection{Raisonnement à partir de cas}
 
 Le raisonnement à partir de cas (\emph{case-based reasoning}) résout un problème en réutilisant des situations déjà rencontrées, plutôt qu'en s'appuyant uniquement sur des connaissances générales \cite{aamodt1994}. Gatzioura et al.\ l'appliquent à la symbiose : leur système de recommandation hybride s'appuie sur un modèle de similarité à base de graphe pour identifier des ressources semblables, puis recommande à partir de cas \cite{gatzioura2019}. Plus récemment, Grimmel et al.\ présentent une plateforme de recommandation pour la symbiose urbaine et industrielle, fondée sur une base de connaissances d'échanges déclarés et sur une méthode d'appariement hiérarchique, éprouvée sur une zone industrielle réelle \cite{grimmel2025}.
 
-Le critère des « précédents réels » d'EcoSymbio AI relève de cette famille : il compare un surplus à des échanges documentés de la base MAESTRI à l'aide d'une similarité hiérarchique sur les codes de déchets et d'activités (section~\ref{sec:precedents}).
+Le critère des « précédents réels » d'EcoSymbio AI relève de cette famille : il compare un surplus à des échanges documentés de la base MAESTRI à l'aide d'une similarité hiérarchique sur les codes de déchets et d'activités (section~\ref{sec:conc-precedents}).
 
-\subsection{Apprentissage automatique}
+\subsubsection{Apprentissage automatique}
 
-Zhao et al.\ développent une méthode fondée sur l'apprentissage automatique pour identifier des opportunités de symbiose, en soulignant que la collecte des données nécessaires, typiquement par ateliers industriels, est longue et coûteuse \cite{zhao2025}. Ce constat rejoint celui de notre projet : un apprentissage supervisé suppose des exemples de paires acceptées \emph{et} refusées, dont nous ne disposons pas. La section~\ref{sec:pourquoi-pas-ml} détaille pourquoi nous n'avons pas retenu cette approche.
+Zhao et al.\ développent une méthode fondée sur l'apprentissage automatique pour identifier des opportunités de symbiose, en soulignant que la collecte des données nécessaires, typiquement par ateliers industriels, est longue et coûteuse \cite{zhao2025}. Ce constat rejoint celui de notre projet : un apprentissage supervisé suppose des exemples de paires acceptées \emph{et} refusées, dont nous ne disposons pas. La section~\ref{sec:choix-approche} compare cette approche aux autres.
 
-\subsection{Explicabilité des recommandations}
+\subsubsection{Explicabilité des recommandations}
 
 La recommandation explicable cherche à produire non seulement de bonnes recommandations, mais aussi des explications intuitives, soit générées après coup, soit issues directement d'un modèle transparent \cite{zhang2020xrec}. Dans un contexte inter-entreprises, l'explication n'est pas un confort : une entreprise ne s'engage pas dans un échange de matière sans comprendre pourquoi il lui est proposé. EcoSymbio AI adopte donc un modèle \emph{transparent par construction} : chaque score est la somme pondérée de critères lisibles, et chaque paire écartée l'est pour une raison enregistrée.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Aide multicritère à la décision}
+\subsection{Aide multicritère à la décision}
 
 Le choix d'un partenaire dépend de plusieurs critères souvent contradictoires : compatibilité de la matière, quantité, distance, coût, impact. Yazıcı, Alakaş et Eren appliquent une AHP floue de Pythagore pour pondérer les critères et une méthode TOPSIS floue pour classer des entreprises candidates à la réception de déchets de fonderie dans un parc industriel d'Ankara ; ils vérifient la stabilité du classement par des scénarios de permutation des poids \cite{yazici2024}.
 
 Deux enseignements en sont tirés. D'une part, dans cette étude, les poids proviennent d'une élicitation auprès d'experts, ce dont nous ne disposons pas : nos poids sont donc des choix \emph{a priori}, assumés comme tels (section~\ref{sec:poids}). D'autre part, l'influence des poids sur le classement doit être mesurée : EcoSymbio AI reprend ce principe par une analyse de sensibilité et affiche, pour chaque opportunité, sa robustesse aux variations de poids (section~\ref{sec:sensibilite}).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Modèles de langage et agents d'IA}
+\subsection{Modèles de langage et agents d'IA}
 
 Les travaux les plus récents mobilisent les grands modèles de langage. Zhao et al.\ les utilisent pour construire des bases de filières déchet-ressource à partir de textes \cite{zhao2025llm}. Une autre équipe adosse un modèle de langage à un graphe de connaissances interrogé par des requêtes vérifiables (\emph{GraphRAG}), précisément parce qu'un modèle de langage seul invente des codes industriels et des facteurs d'émission \cite{zhao2025graphrag}. Camilleri propose enfin un cadre d'« orchestration agentique » de la symbiose, dans lequel des capacités d'IA (découverte de connaissances, appariement, orchestration de l'écosystème) soutiennent les intermédiaires \cite{camilleri2026}.
 
 Ces travaux justifient trois choix d'EcoSymbio AI :
 \begin{itemize}
   \item les facteurs d'émission proviennent toujours d'une cellule identifiée d'une source officielle, jamais d'un modèle ;
-  \item l'assistant de qualification des matières ne laisse un modèle de langage que \emph{choisir} parmi des matières du catalogue, jamais en inventer (section~\ref{sec:optionnels}) ;
-  \item le serveur MCP permet à un assistant d'agir pour une seule entreprise, avec ses droits, et toute action qui engage l'entreprise exige l'accord d'un humain (section~\ref{sec:integration}).
+  \item l'assistant de qualification des matières ne laisse un modèle de langage que \emph{choisir} parmi des matières du catalogue, jamais en inventer (section~\ref{sec:real-optionnels}) ;
+  \item le serveur MCP permet à un assistant d'agir pour une seule entreprise, avec ses droits, et toute action qui engage l'entreprise exige l'accord d'un humain (section~\ref{sec:conc-integration}).
 \end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Résilience des réseaux de symbiose}
+\subsection{Résilience des réseaux de symbiose}
 \label{sec:etat-art-resilience}
 
 Un réseau de symbiose crée des dépendances : l'arrêt d'un partenaire peut priver un autre de sa matière première ou de son débouché. Xu et al.\ comparent 35 réseaux réels de symbiose par analyse de réseaux complexes et simulation à événements discrets. Ils montrent que la dépendance et son hétérogénéité réduisent la résilience, tandis que la \emph{diversité des fournisseurs par flux}, les stocks tampons et l'\emph{accès rapide à des fournisseurs de secours} l'augmentent \cite{xu2026}.
@@ -70,23 +74,23 @@ Un réseau de symbiose crée des dépendances : l'arrêt d'un partenaire peut pr
 Mollica, Nastasi et Fraccascia étudient le rôle des stocks de déchets par simulation multi-agents : la rupture d'un lien bilatéral, souvent due à un déséquilibre entre offre et demande, menace le réseau, et des stocks de déchets renforcent ce lien \cite{mollica2026}.
 
 \begin{apport}[Écart identifié]
-Ces études portent sur des réseaux \emph{modélisés}, en dehors de toute plateforme. À l'inverse, les plateformes d'appariement recensées cherchent de \emph{nouveaux} liens, sans exploiter leurs propres données pour signaler la fragilité des liens existants. C'est l'écart que comble le lot~3 d'EcoSymbio AI (chapitre~\ref{chap:lot3}).
+Ces études portent sur des réseaux \emph{modélisés}, en dehors de toute plateforme. À l'inverse, les plateformes d'appariement recensées cherchent de \emph{nouveaux} liens, sans exploiter leurs propres données pour signaler la fragilité des liens existants. C'est l'écart que comble le modèle de résilience d'EcoSymbio AI (section~\ref{sec:resilience}).
 \end{apport}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Coopération et partage des gains}
+\subsection{Coopération et partage des gains}
 
 La négociation entre partenaires est un autre frein à la symbiose. Yazan, Yazdanpanah et Fraccascia modélisent le partage des coûts supplémentaires d'un échange comme un jeu, intégré à une simulation multi-agents, et montrent qu'une stratégie de coopération équitable est payante à long terme \cite{yazan2020}.
 
 Une plateforme pourrait proposer un prix « équitable » à partir du prix demandé par le fournisseur et du prix maximal accepté par le receveur. Nous ne l'avons pas fait : un tel prix révélerait à chaque partie le prix de réserve de l'autre, ce qui contredirait le principe de divulgation progressive.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Données de référence}
+\subsection{Données de référence}
 
 Deux sources de données ouvertes alimentent la plateforme. La base MAESTRI (\emph{Library of Industrial Symbiosis case studies and linked exchanges}) rassemble des études de cas et des échanges documentés \cite{evans2017} ; c'est la seule source de données réelles d'échanges retenue, sous licence CC~BY-SA~4.0. Pour l'impact, les facteurs de conversion des gaz à effet de serre du gouvernement britannique (DESNZ, édition 2026) sont publiés sous licence ouverte et vérifiables cellule par cellule \cite{desnz2026} ; ils ont été préférés à d'autres bases parce que le fichier peut être relu automatiquement.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Synthèse comparative des travaux}
+\subsection{Synthèse comparative des travaux}
 
 Les travaux présentés éclairent la conception d'EcoSymbio AI sous des angles différents. Le tableau~\ref{tab:articles} compare leur méthode, leurs données et ce que le projet en retient.
 
@@ -138,7 +142,277 @@ Yazan et al.\ (2020) \cite{yazan2020} & Théorie des jeux et simulation & Résea
 \endgroup
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Positionnement et apports du projet}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Choix de l'approche et apports du projet}
+
+L'état de l'art présente plusieurs façons de recommander un partenaire. Cette section les compare au regard des données réellement disponibles et de l'exigence d'explicabilité, puis positionne les apports du projet.
+
+\subsection{Comparatif des approches pour le moteur}
+\label{sec:choix-approche}
+
+Quatre approches ont été envisagées pour le moteur d'appariement : des règles expertes pondérées, un raisonnement à partir de cas sur des échanges documentés, un apprentissage automatique supervisé et un grand modèle de langage. Le tableau~\ref{tab:choix-approche} les compare selon cinq critères.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Comparatif des approches pour le moteur d'appariement.}
+\label{tab:choix-approche}
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}YYYY@{}}
+\toprule
+\textbf{Critère} & \textbf{Règles pondérées} & \textbf{Raisonnement à partir de cas} & \textbf{Apprentissage supervisé} & \textbf{Modèle de langage}\\
+\midrule
+Données nécessaires & Connaissances expertes (compatibilités) & Échanges documentés & Paires acceptées \emph{et} refusées & Textes ; pas de données propres\\
+Données disponibles ici & Oui (catalogue éditable) & Oui (MAESTRI, 199 échanges) & Non & --\\
+Explicabilité & Totale (score décomposé) & Bonne (cas les plus proches) & Faible sans outil dédié & Faible ; risque d'inventions\\
+Résultat mesuré & -- & Mieux que le hasard, parité avec les fréquences & Non mesurable faute de données & Non adapté aux facteurs et codes\\
+Coût et dépendances & Faible & Faible & Moyen & Élevé (service externe)\\
+\midrule
+\textbf{Décision} & \textbf{Retenu (cœur)} & \textbf{Retenu (critère de poids 0,10)} & Perspective & Assistant optionnel encadré\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le moteur combine donc des règles pondérées, transparentes par construction, et un critère de raisonnement à partir de cas, dont le poids reste faible parce qu'il n'a pas démontré de gain sur une simple référence de fréquence, comme le montre l'évaluation présentée ci-dessous. L'apprentissage supervisé n'est pas écarté par principe : il suppose des décisions réelles d'entreprises, que la plateforme pourra collecter. Enfin, un modèle de langage n'est utilisé que dans l'assistant optionnel de qualification des matières, où il ne peut que choisir parmi des matières existantes.
+
+\subsection{Le critère des précédents réels}
+\label{sec:conc-precedents}
+
+\subsubsection{Idée et données}
+
+Un rapprochement est plausible si un échange \emph{déjà documenté} a relié des déchets et des secteurs proches. Le critère $\Sp$ applique donc un raisonnement à partir de cas \cite{aamodt1994} à la base MAESTRI \cite{evans2017} : 425 lignes d'échanges chargées, dont 199 exploitables (code de déchet et secteurs connus), regroupées en 43 cas dont 37 exploitables. Le fichier \code{precedents.csv} est dérivé du classeur d'origine par un script, sans modification des lignes, et reste sous licence CC~BY-SA~4.0.
+
+\subsubsection{Méthode}
+
+\paragraph{Similarité de codes.} Le code européen de déchet (EWC, trois niveaux de 2, 4 et 6 chiffres) et le code d'activité NACE (2, 3 et 4 chiffres) sont comparés par leur préfixe commun, niveau par niveau. Deux codes identiques valent 1 ; deux codes d'un même chapitre ne valent qu'un tiers.
+
+\paragraph{Poids d'un échange documenté.} Pour une requête (code EWC du surplus, secteur du fournisseur, secteur candidat receveur), chaque échange documenté $k$ reçoit le poids
+\[
+w_k=\mathrm{sim}_{\mathrm{EWC}}\times\mathrm{sim}_{\mathrm{rec}}\times\bigl(\lambda+(1-\lambda)\,\mathrm{sim}_{\mathrm{don}}\bigr),\qquad \lambda=0{,}5 .
+\]
+Le secteur du donneur compte donc, sans être éliminatoire. Les échanges d'un même cas n'étant pas indépendants, seul le meilleur échange par cas est retenu.
+
+\paragraph{Score.} La valeur d'un secteur receveur est la somme de ses poids par cas, à laquelle s'ajoute $\alpha$ fois sa part parmi les receveurs observés (un \emph{a priori} de popularité, $\alpha=1$). Le score $\Sp$ est cette valeur divisée par la meilleure valeur connue. S'il n'existe aucun cas pertinent, la fonction renvoie « pas de valeur » et le moteur ignore le critère : l'absence de précédent ne prouve pas l'incompatibilité, car la bibliothèque est petite et européenne.
+
+
+Son évaluation est présentée ci-dessous.
+
+\subsection{Évaluation du critère des précédents réels}
+
+Le moteur ne peut pas être évalué dans son ensemble faute de décisions réelles d'entreprises. Deux évaluations ciblées ont donc été menées pour étayer le choix de l'approche : celle du critère des précédents, le seul fondé sur des données réelles, et celle de la sensibilité des décisions aux poids.
+
+\label{sec:eval-precedents}
+
+\subsubsection{Protocole}
+
+L'évaluation est une validation croisée \emph{leave-one-case-out} : pour chaque échange de test, on retire du corpus tous les échanges du même cas, on masque son receveur et on demande au critère de classer les secteurs candidats ; on mesure le rang du receveur réel. Le jeu de test compte 190 échanges répartis en 36 cas. Les métriques sont le Hit@$k$ et le rang réciproque moyen (MRR) \cite{voorhees1999}, calculés à trois niveaux de finesse du code NACE. Les intervalles de confiance à 95~\% sont obtenus par \emph{bootstrap} par cas \cite{efron1993}. Quatre références servent de comparaison : le hasard, la popularité du secteur receveur, la correspondance exacte du code EWC et la correspondance au chapitre EWC.
+
+\subsubsection{Résultats}
+
+Le tableau~\ref{tab:resultats} présente les résultats au niveau le plus fin (classe NACE à 4 chiffres, 63 secteurs candidats). La version retenue y est comparée aux références et à la première conception, abandonnée.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Résultats au niveau « classe » NACE (190 échanges, 36 cas). Entre crochets : intervalle de confiance à 95~\%.}
+\label{tab:resultats}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Méthode} & \textbf{Hit@1} & \textbf{Hit@3} & \textbf{Hit@10} & \textbf{MRR}\\
+\midrule
+Hasard (analytique) & 0,016 & 0,048 & 0,159 & 0,075\\
+\textbf{$\Sp$ (version retenue)} & 0,174 & 0,258 & 0,374 & \textbf{0,249} [0,191 ; 0,304]\\
+Popularité & 0,155 & 0,302 & 0,451 & 0,244 [0,182 ; 0,319]\\
+EWC exact & 0,171 & 0,307 & 0,478 & 0,265 [0,207 ; 0,338]\\
+EWC au chapitre & 0,147 & 0,242 & 0,522 & 0,249 [0,197 ; 0,308]\\
+Première conception (« OU bruité ») & 0,087 & 0,220 & 0,412 & 0,190 [0,155 ; 0,227]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La figure~\ref{fig:mrr} représente ces mêmes MRR avec leurs intervalles de confiance, ce qui rend visible le recouvrement entre la version retenue et les références de fréquence.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,width=0.86\textwidth,height=6.2cm,
+  xlabel={MRR (classe NACE) ; barres d'erreur : IC à 95~\%},
+  xmin=0,xmax=0.40,
+  symbolic y coords={r1,r2,r3,r4,r5,r6},
+  ytick=data,yticklabels={Hasard,Première conception,Popularité,EWC au chapitre,$S_p$ retenu,EWC exact},y dir=reverse,
+  xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  scaled x ticks=false,
+  bar width=9pt,
+  xmajorgrids,grid style={dotted,grisbord},
+  enlarge y limits=0.12]
+\addplot+[draw=none,fill=eco,error bars/.cd,x dir=both,x explicit]
+  coordinates {
+    (0.075,r1) += (0,0) -= (0,0)
+    (0.190,r2) += (0.037,0) -= (0.035,0)
+    (0.244,r3) += (0.075,0) -= (0.062,0)
+    (0.249,r4) += (0.059,0) -= (0.052,0)
+    (0.249,r5) += (0.055,0) -= (0.058,0)
+    (0.265,r6) += (0.073,0) -= (0.058,0)
+  };
+\end{axis}
+\end{tikzpicture}
+\caption{MRR au niveau classe : le critère bat nettement le hasard mais recouvre les références de fréquence.}
+\label{fig:mrr}
+\end{figure}
+
+Le constat se maintient aux niveaux plus grossiers de la nomenclature, comme le montre le tableau~\ref{tab:niveaux}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{MRR selon le niveau de finesse du code NACE.}
+\label{tab:niveaux}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Niveau} & \textbf{Candidats} & \textbf{Couverture} & \textbf{Hasard} & \textbf{$\Sp$ [IC 95~\%]} & \textbf{Écart à la meilleure réf.\ [IC]}\\
+\midrule
+Classe (4) & 63 & 71~\% & 0,075 & 0,249 [0,191 ; 0,304] & $-0{,}016$ [$-0{,}060$ ; $+0{,}015$]\\
+Groupe (3) & 47 & 82~\% & 0,094 & 0,306 [0,248 ; 0,356] & $-0{,}006$ [$-0{,}047$ ; $+0{,}029$]\\
+Division (2) & 26 & 91~\% & 0,148 & 0,485 [0,421 ; 0,545] & $+0{,}024$ [$-0{,}014$ ; $+0{,}059$]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{apport}[Lecture des résultats]
+Le critère $\Sp$ fait nettement mieux que le hasard, à tous les niveaux. En revanche, il fait \emph{jeu égal} avec les références de fréquence : les trois écarts ont un intervalle de confiance qui contient zéro, donc aucun gain n'est démontré. Deux faits sont rapportés tels quels : la première conception était moins bonne (MRR 0,190), et la version retenue a été choisie après avoir vu ce résultat ; son MRR n'est donc pas une estimation parfaitement indépendante. Les constantes $\lambda$ et $\alpha$, elles, ont été fixées avant toute mesure.
+\end{apport}
+
+\subsubsection{Ablations}
+
+Pour savoir quelles composantes du critère comptent, chacune a été retirée à tour de rôle, et les constantes ont été modifiées. Le tableau~\ref{tab:ablation} donne le MRR obtenu au niveau classe pour chaque variante.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Ablations et variations des constantes (MRR au niveau classe).}
+\label{tab:ablation}
+\begin{tabular}{@{}lc@{\qquad}lc@{}}
+\toprule
+\textbf{Variante} & \textbf{MRR} & \textbf{Variante} & \textbf{MRR}\\
+\midrule
+Version retenue ($\lambda=0{,}5$, $\alpha=1$) & 0,249 & Sans a priori ($\alpha=0$) & 0,235\\
+Sans lissage hiérarchique & 0,263 & $\alpha=0{,}5$ & 0,243\\
+Sans lissage EWC & 0,239 & $\alpha=2$ & 0,254\\
+Sans lissage NACE & 0,266 & $\alpha=4$ & 0,263\\
+Sans secteur donneur & 0,260 & $\lambda=0{,}25$ & 0,248\\
+Sans code EWC (secteurs seuls) & 0,227 & $\lambda=0{,}75$ & 0,251\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Aucune variante ne se détache : les écarts, de 0,01 à 0,04, sont inférieurs à la largeur des intervalles de confiance. Le plus net est la baisse observée sans code EWC (0,227) : l'information sur le déchet compte plus que celle sur le secteur.
+
+\begin{limite}
+Le corpus est petit (199 échanges exploitables), européen et ne contient aucun échange textile ; il ne contient que des échanges \emph{réussis}, jamais de refus. Les codes EWC ont été vérifiés sur une transcription, la source officielle n'étant pas accessible depuis l'environnement de travail. Le critère est donc un \emph{a priori} raisonné et traçable, pas une preuve de supériorité ; c'est pourquoi son poids reste faible (0,10).
+\end{limite}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Conséquence pour le choix de l'approche}
+\label{sec:pourquoi-pas-ml}
+
+Ces résultats confirment empiriquement le comparatif du tableau~\ref{tab:choix-approche}. Le moteur reste un moteur de règles pondérées complété par un raisonnement à partir de cas, et non un modèle appris, pour quatre raisons :
+
+\begin{enumerate}
+  \item \textbf{Pas de données étiquetées.} Un apprentissage supervisé suppose des exemples de paires acceptées \emph{et} refusées. Le seul corpus d'échanges réels disponible ne contient que des échanges réussis et aucune entreprise tunisienne ; la littérature souligne la difficulté de collecter de telles données \cite{zhao2025}.
+  \item \textbf{Aucun gain démontré.} Le critère fondé sur des cas fait mieux que le hasard mais pas mieux que de simples fréquences : rien ne justifie empiriquement un modèle plus complexe.
+  \item \textbf{Explicabilité.} Une entreprise doit pouvoir lire, critère par critère, pourquoi une paire lui est proposée ; une somme pondérée avec éliminations motivées l'offre par construction \cite{zhang2020xrec}.
+  \item \textbf{L'impact n'en serait pas meilleur.} Les estimations de \COdeuxe{} dépendent de facteurs publiés, pas d'un modèle.
+\end{enumerate}
+
+Le chemin d'évolution est clair : lorsque la plateforme aura collecté de vraies réponses d'entreprises, les poids pourront être \emph{appris} à partir de ces décisions, sous le contrôle des outils de sensibilité déjà présents.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Analyse de sensibilité des poids}
+\label{sec:sensibilite}
+
+Les poids étant des choix \emph{a priori}, il faut mesurer à quel point les décisions en dépendent. Chaque poids est multiplié par un facteur tiré uniformément entre 0,70 et 1,30, puis les poids sont renormalisés. L'étude porte sur 4~000 paires de scores tirées uniformément, 20 tirages de poids et une graine fixe ; le seuil de décision est 0,30. Le tableau~\ref{tab:sens-globale} donne le résultat global.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Sensibilité globale (perturbation de $\pm 30~\%$ de tous les poids).}
+\label{tab:sens-globale}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Indicateur} & \textbf{Valeur}\\
+\midrule
+Décisions (score $\geq$ seuil) qui changent & 1,3~\% des paires\\
+Variation absolue moyenne du score & 0,014\\
+Ordre de deux paires inversé & 4,4~\% des comparaisons\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le tableau~\ref{tab:sens-un} fait varier un seul poids à la fois. Le poids de la matière, le plus élevé, est logiquement celui dont la variation change le plus de décisions.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Sensibilité en faisant varier un seul poids ($-30~\%$ ou $+30~\%$).}
+\label{tab:sens-un}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Critère} & \textbf{Poids} & \textbf{Décisions changées ($-$)} & \textbf{($+$)} & \textbf{$\Delta$ moyen ($-$)} & \textbf{($+$)}\\
+\midrule
+Matière & 0,315 & 1,6~\% & 1,5~\% & 0,019 & 0,016\\
+Quantité & 0,225 & 1,4~\% & 1,1~\% & 0,015 & 0,014\\
+Distance & 0,135 & 1,0~\% & 0,7~\% & 0,010 & 0,009\\
+Dates & 0,090 & 0,7~\% & 0,5~\% & 0,007 & 0,006\\
+Impact & 0,135 & 1,0~\% & 0,9~\% & 0,010 & 0,009\\
+Précédents & 0,100 & 0,8~\% & 0,7~\% & 0,007 & 0,007\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cette étude donne une borne théorique de la dépendance aux poids, sur des scores uniformes ; elle ne dit pas quels poids sont « les bons ». Dans l'application, chaque opportunité affiche sa propre robustesse : la part des variations de poids de $\pm 30~\%$ qui laissent sa décision inchangée.
+
+\FloatBarrier
+\FloatBarrier
+\subsection{Modèle de résilience proposé}
+\label{sec:resilience}
+
+Le modèle de résilience est la contribution la plus originale du projet (N9). Il transpose dans la plateforme deux résultats récents : la diversité des fournisseurs par flux et l'accès à des fournisseurs de secours renforcent la résilience d'un réseau de symbiose \cite{xu2026}, et la rupture d'un lien bilatéral le menace \cite{mollica2026}. Il est calculé par des fonctions pures (\code{tools/resilience.py}) à partir des échanges réalisés sur douze mois et des échanges prévus.
+
+\paragraph{Flux et secours.} Un \emph{flux d'approvisionnement} est un couple (preneur, matière reçue) et un \emph{débouché} un couple (fournisseur, matière offerte). Un \emph{secours} est une annonce active d'un autre membre, compatible \emph{au sens du moteur} : même règle de compatibilité des matières, même distance maximale, jamais une matière dangereuse ; sa capacité est la quantité encore disponible.
+
+\paragraph{Statut d'un flux.} Pour un flux $f$ ayant $n_f$ partenaires actuels et $b_f$ secours :
+\[
+\mathrm{statut}(f)=
+\begin{cases}
+\text{diversifié} & \text{si } n_f \geq 2,\\
+\text{secouru} & \text{si } n_f = 1 \text{ et } b_f \geq 1,\\
+\text{fragile} & \text{si } n_f = 1 \text{ et } b_f = 0.
+\end{cases}
+\]
+
+\paragraph{Couverture et concentration.} Si $m_f$ est la masse du flux, la couverture du réseau est la part de la masse qui n'est pas fragile, et la concentration d'un flux est mesurée par l'indice de Herfindahl-Hirschman des parts de ses partenaires :
+\[
+\mathrm{Couverture}=\frac{\sum_{f\,\text{non fragile}} m_f}{\sum_f m_f},
+\qquad
+\mathrm{HHI}_f=\sum_{p}\Bigl(\frac{m_{f,p}}{m_f}\Bigr)^2 .
+\]
+L'indice vaut 1 lorsqu'un seul partenaire assure le flux et $1/n$ lorsqu'il est réparti également entre $n$ partenaires.
+
+\paragraph{Points de défaillance unique.} Un membre est un point de défaillance unique s'il est seul à assurer au moins un flux fragile, comme fournisseur ou comme preneur. Les membres sont classés par \COdeuxe{} évité en jeu, puis par masse : un flux lourd mais sans gain climatique estimé (des gravats, par exemple) passe après un flux plus léger à fort impact.
+
+\paragraph{Simulation du départ d'un membre.} La simulation est du premier ordre et déterministe ; elle suit les étapes ci-dessous.
+
+\begin{apport}[Algorithme de simulation]
+\begin{enumerate}[leftmargin=*]
+  \item Retirer le membre $e$ et lister les flux perdus : ses preneurs perdent un fournisseur, ses fournisseurs perdent un débouché. Pour chaque flux, la masse perdue est la part assurée par $e$, et le \COdeuxe{} perdu est proportionnel.
+  \item Trier les flux perdus par masse décroissante.
+  \item Pour chaque flux, affecter les secours compatibles, du plus grand au plus petit, chacun dans la limite de sa capacité restante ; une capacité n'est utilisée qu'une fois pour une même matière.
+  \item Renvoyer la masse perdue et la masse reprise (approvisionnements et débouchés), le taux de reprise, le nombre de membres touchés et le \COdeuxe{} menacé $\sum_f \mathrm{CO}_{2,f}\,(1-\rho_f)$, où $\rho_f$ est la part reprise du flux $f$.
+\end{enumerate}
+\end{apport}
+
+\FloatBarrier
+\subsection{Positionnement et apports du projet}
 \label{sec:positionnement}
 
 EcoSymbio AI ne prétend inventer ni la symbiose industrielle ni l'appariement de déchets. Son apport est de réunir, dans un ERP largement déployé, des éléments que la littérature traite séparément, et de les rendre vérifiables. Le tableau~\ref{tab:innovations} liste les contributions, le travail dont chacune s'inspire et son statut de réalisation.
@@ -169,6 +443,156 @@ N10 & Actions recommandées au facilitateur et sécurité des flux côté entrep
 La contribution N9 est, à notre connaissance, la plus originale : les leviers de résilience identifiés par la recherche récente (diversité des fournisseurs, accès à des secours) deviennent des indicateurs calculés, expliqués et actionnables à l'intérieur même de la plateforme d'appariement. Sa portée reste modeste, et le rapport le dit : il s'agit d'une analyse du premier ordre, non validée sur un réseau réel.
 
 \FloatBarrier
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Spécification des besoins}
+
+Après avoir positionné le projet, il reste à préciser ce que la plateforme doit faire. Cette section identifie les acteurs, spécifie les besoins fonctionnels et non fonctionnels, puis présente le backlog du produit.
+
+\subsection{Identification des acteurs}
+
+Un acteur est une entité externe qui interagit avec la plateforme. EcoSymbio AI distingue des acteurs humains, qui accèdent soit au portail soit au back-office, et des acteurs systèmes. Le tableau~\ref{tab:acteurs} précise leur mode d'accès et leur rôle.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Acteurs de la plateforme.}
+\label{tab:acteurs}
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}p{4.4cm}Y@{}}
+\toprule
+\textbf{Acteur} & \textbf{Accès} & \textbf{Rôle}\\
+\midrule
+Entreprise membre & Utilisateur portail lié à son partenaire (\code{res.partner}) & Déclare ses surplus et besoins, répond aux opportunités, confirme ses échanges et suit son impact\\
+Gestionnaire (facilitateur) & Back-office, groupe \emph{EcoSymbio / Manager} & Vérifie les entreprises, gère les référentiels et le moteur, supervise les opportunités, pilote le réseau\\
+Administrateur & Back-office, groupe \emph{EcoSymbio / Administrator} & Accès global, sécurité, paramètres avancés\\
+Système externe & API JSON ou serveur MCP, avec la clé d'API d'une entreprise & ERP d'une entreprise ou assistant d'IA agissant pour elle, avec ses droits et pas davantage\\
+Moteur d'appariement & Traitement serveur (déclencheurs et action planifiée) & Calcule, classe et explique les opportunités ; n'expose jamais de donnée privée\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\subsection{Besoins fonctionnels}
+
+Les besoins fonctionnels décrivent ce que la plateforme doit permettre de faire. Ils sont classés par priorité selon la méthode MoSCoW (M : indispensable, S : souhaitable, C : si le temps le permet) Le tableau~\ref{tab:fonctionnel} les présente.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Besoins fonctionnels et priorité.}
+\label{tab:fonctionnel}
+\begin{tabularx}{\textwidth}{@{}lYc@{}}
+\toprule
+\textbf{Réf.} & \textbf{Besoin} & \textbf{Priorité}\\
+\midrule
+F1 & Profil entreprise : secteur, activité (code NACE), localisation, statut vérifié, membre EcoSymbio & M\\
+F2 & Catalogue de matières en taxonomie hiérarchique, avec compatibilités pondérées & M\\
+F3 & Déclarer un surplus (quantité, disponibilité, récurrence, lot minimal, prix, niveau de divulgation) & M\\
+F4 & Déclarer un besoin (quantité, échéance, distance maximale, prix maximal, acceptation des matières dangereuses) & M\\
+F5 & Calculer les opportunités à la publication et par traitement planifié, avec scores décomposés et explication & M\\
+F6 & Workflow bilatéral (intérêt, accord, refus) et divulgation progressive de l'identité & M\\
+F7 & Échange : quantité, prix, date prévue, confirmation par les deux parties & M\\
+F8 & Impact par échange : déchets évités, \COdeuxe{} évité net en fourchette & M\\
+F9 & Portail limité aux données de l'entreprise et aux opportunités qui la concernent & M\\
+F10 & Tableau de bord de pilotage (facilitateur) et tableau de bord entreprise & M\\
+F11 & Jeu de démonstration et évaluation du moteur & M\\
+F12 & Notifications par e-mail & S\\
+F13 & Paramétrage des poids, seuils et facteurs sans modifier le code & S\\
+F14 & Allocation d'un surplus entre plusieurs besoins & S\\
+F15 & Import CSV, API JSON et serveur MCP & S\\
+F16 & Résilience du réseau, simulation de départ et actions recommandées & S\\
+F17 & Surplus détectés depuis le stock, devis et achat depuis un échange & C\\
+F18 & Assistant de qualification des matières à partir d'un texte libre & C\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Besoins non fonctionnels}
+
+Les besoins non fonctionnels fixent les qualités attendues de la plateforme. La confidentialité inter-entreprises est celle qui décide de la crédibilité du projet ; les autres servent à la rendre vérifiable. Le tableau~\ref{tab:nonfonctionnel} indique pour chacun le moyen de vérification retenu.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Besoins non fonctionnels et moyens de vérification.}
+\label{tab:nonfonctionnel}
+\begin{tabularx}{\textwidth}{@{}lp{2.6cm}YY@{}}
+\toprule
+\textbf{Réf.} & \textbf{Catégorie} & \textbf{Exigence} & \textbf{Vérification}\\
+\midrule
+NF1 & Confidentialité & Un utilisateur portail ne lit aucune donnée privée d'une autre entreprise, ni par l'interface, ni par l'ORM, ni par RPC & Tests de sécurité croisant trois entreprises\\
+NF2 & Divulgation & L'identité d'un partenaire n'apparaît qu'après accord des deux parties & Test de bout en bout du workflow\\
+NF3 & Explicabilité & Chaque score se décompose par critère, avec poids appliqué et explication & Test de la somme pondérée ; revue de l'écran\\
+NF4 & Traçabilité & Chaque chiffre d'impact renvoie à un facteur identifié (source, version, cellule) & Script de vérification des facteurs ; test\\
+NF5 & Performance & Pré-filtrage des paires avant le calcul complet & Cible ; test de charge non réalisé\\
+NF6 & Qualité & Tests automatisés sur les modèles clés, analyse statique & Définition de « fini »\\
+NF7 & Portabilité & Odoo~17 Community, aucun chemin ni adresse codés en dur & Installation sur base vierge\\
+NF8 & Modularité & Noyau autonome ; dépendances lourdes dans des modules optionnels & Installation du noyau seul\\
+NF9 & Langues & Interface en français et en anglais & Fichiers de traduction chargés\\
+NF10 & Auditabilité & Changements d'état historisés & Champs suivis dans le \emph{chatter}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Backlog du produit}
+\label{sec:backlog}
+
+Le backlog du produit regroupe les besoins sous forme de \emph{user stories}, chacune associée à un critère d'acceptation vérifiable. Conformément à la méthode Kanban, les stories ne sont pas réparties en sprints : chacune devient une ou plusieurs cartes, tirées dans le flux selon leur priorité. Elles couvrent trois domaines : le moteur et l'impact (US-01 à US-08), le portail et l'intégration (US-09 à US-18), le pilotage et l'aide à la décision (US-19 à US-26).
+
+Le tableau~\ref{tab:backlog} présente le backlog complet. Les priorités « Haute » concernent le parcours principal d'un échange et ses garanties ; les priorités « Moyenne » et « Basse » concernent l'exploitation et les extensions.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|p{0.075\linewidth}|p{0.46\linewidth}|p{0.09\linewidth}|p{0.29\linewidth}|}
+\caption{Backlog du produit d'EcoSymbio AI.}
+\label{tab:backlog}\\
+\hline
+\textbf{ID} & \textbf{User story} & \textbf{Priorité} & \textbf{Critère d'acceptation}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{User story} & \textbf{Priorité} & \textbf{Critère d'acceptation}\\
+\hline
+\endhead
+\multicolumn{4}{r}{\textit{Suite à la page suivante}}\\
+\endfoot
+\endlastfoot
+US-01 & En tant que gestionnaire, je veux gérer la taxonomie des matières et leurs compatibilités afin que le moteur compare des matières proches. & Haute & Une compatibilité experte prime sur la similarité taxonomique\\ \hline
+US-02 & En tant que gestionnaire, je veux régler les poids et les seuils du moteur sans modifier le code. & Moyenne & Les paramètres sont figés dans chaque exécution\\ \hline
+US-03 & En tant qu'entreprise, je veux que les opportunités soient calculées dès que je publie une annonce. & Haute & Une publication déclenche le calcul ; une exécution planifiée complète\\ \hline
+US-04 & En tant qu'entreprise, je veux comprendre pourquoi une opportunité m'est proposée. & Haute & Score décomposé par critère, poids effectifs et explication en clair\\ \hline
+US-05 & En tant que gestionnaire, je veux savoir pourquoi des paires ont été écartées. & Moyenne & Chaque élimination est enregistrée avec sa raison\\ \hline
+US-06 & En tant qu'entreprise, je veux connaître l'impact estimé d'un échange. & Haute & \COdeuxe{} évité en fourchette basse, typique et haute, avec sources\\ \hline
+US-07 & En tant que gestionnaire, je veux gérer des facteurs d'émission sourcés. & Haute & Chaque facteur porte sa source, sa version et sa cellule d'origine\\ \hline
+US-08 & En tant que gestionnaire, je veux que le moteur tienne compte des échanges déjà documentés. & Moyenne & Critère ignoré si aucun cas pertinent ; évaluation chiffrée\\ \hline
+US-09 & En tant qu'entreprise, je veux accéder au portail et ne voir que mes données. & Haute & Aucune donnée d'une autre entreprise n'est lisible\\ \hline
+US-10 & En tant qu'entreprise, je veux déclarer un surplus. & Haute & L'annonce est créée en brouillon puis publiée\\ \hline
+US-11 & En tant qu'entreprise, je veux déclarer un besoin. & Haute & Le besoin porte distance et prix maximaux\\ \hline
+US-12 & En tant qu'entreprise, je veux importer mes annonces depuis un fichier CSV. & Moyenne & Aperçu avant confirmation ; réimport sans doublon\\ \hline
+US-13 & En tant qu'entreprise, je veux répondre à une opportunité. & Haute & Intérêt, accord ou refus ; l'accord des deux crée l'échange\\ \hline
+US-14 & En tant qu'entreprise, je veux que mon identité ne soit révélée qu'après accord. & Haute & Niveaux anonyme, profil, identité, plafonnés par l'annonce\\ \hline
+US-15 & En tant qu'entreprise, je veux confirmer qu'un échange a eu lieu. & Haute & L'échange est réalisé quand les deux parties ont confirmé\\ \hline
+US-16 & En tant que système externe, je veux publier et répondre par une API. & Moyenne & Authentification par clé ; mêmes règles que le portail\\ \hline
+US-17 & En tant qu'entreprise, je veux qu'un assistant d'IA agisse pour moi sous mon contrôle. & Basse & Les actions qui engagent l'entreprise exigent son accord\\ \hline
+US-18 & En tant qu'entreprise, je veux être prévenue par e-mail des événements importants. & Moyenne & L'e-mail n'en dit jamais plus que le portail\\ \hline
+US-19 & En tant que gestionnaire, je veux suivre l'activité du réseau dans un tableau de bord. & Haute & Impact réalisé séparé du prévu ; filtre de période ; impression\\ \hline
+US-20 & En tant que gestionnaire, je veux savoir quelles actions mener en priorité. & Haute & Actions triées, motivées par des chiffres, reliées aux fiches\\ \hline
+US-21 & En tant que gestionnaire, je veux repérer les flux fragiles et les points de défaillance. & Haute & Statut de chaque flux : diversifié, secouru ou fragile\\ \hline
+US-22 & En tant que gestionnaire, je veux simuler le départ d'un membre. & Moyenne & Masse perdue, reprise par des secours et \COdeuxe{} menacé\\ \hline
+US-23 & En tant qu'entreprise, je veux voir la sécurité de mes approvisionnements. & Moyenne & Nombre de partenaires et de secours, jamais leur identité\\ \hline
+US-24 & En tant qu'entreprise, je veux proposer mes excédents de stock comme surplus. & Basse & Brouillon créé, jamais publié automatiquement\\ \hline
+US-25 & En tant qu'entreprise, je veux créer un devis ou une commande depuis un échange. & Basse & Un échange donne au plus un devis et une commande\\ \hline
+US-26 & En tant qu'entreprise, je veux qu'on me suggère la matière correspondant à ma description. & Basse & Au plus trois suggestions expliquées, rien n'est créé\\ \hline
+\end{longtable}
+\endgroup
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\FloatBarrier
 \section*{Conclusion}
 
-L'état de l'art montre un domaine actif, avec des approches fondées sur des connaissances, sur des cas, sur l'apprentissage ou sur des modèles de langage, et des travaux récents sur la résilience des réseaux. Aucune des sources consultées ne décrit toutefois une plateforme intégrée à un ERP qui soit à la fois explicable, confidentielle et capable de signaler la fragilité de ses propres liens. Le chapitre suivant traduit ce positionnement en besoins, en backlog et en conception.
+L'état de l'art montre un domaine actif, avec des approches fondées sur des connaissances, sur des cas, sur l'apprentissage ou sur des modèles de langage, et des travaux récents sur la résilience des réseaux. Le comparatif des approches, confirmé par l'évaluation du critère des précédents et par l'analyse de sensibilité, a justifié un moteur hybride, transparent par construction, et les apports du projet ont été positionnés par rapport à la littérature. La spécification des besoins a enfin traduit ce positionnement en 26 user stories. Le chapitre suivant présente la conception qui y répond.

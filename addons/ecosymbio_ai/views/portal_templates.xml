@@ -4,7 +4,7 @@
     <template id="frontend_layout_branding" name="EcoSymbio branding" inherit_id="portal.frontend_layout">
         <xpath expr="//a[hasclass('navbar-brand')]" position="replace">
             <a href="/" class="navbar-brand logo">
-                <t t-if="res_company.uses_default_logo"><span class="fw-bold fs-4" style="color:#2e7d4f;"><i class="fa fa-leaf me-1"/>EcoSymbio</span></t>
+                <t t-if="res_company.uses_default_logo"><img src="/ecosymbio_ai/static/src/img/logo.svg" alt="EcoSymbio AI" title="EcoSymbio AI" style="height:38px;width:auto;"/></t>
                 <t t-else=""><img t-att-src="'/logo.png?company=%s' % res_company.id" t-att-alt="'Logo of %s' % res_company.name" t-att-title="res_company.name"/></t>
             </a>
         </xpath>
@@ -16,11 +16,22 @@
         </xpath>
     </template>
 
+    <!-- Page de connexion : logo EcoSymbio tant que la société n'a pas son propre logo -->
+    <template id="login_layout_branding" name="EcoSymbio login logo" inherit_id="web.login_layout">
+        <xpath expr="//img[contains(@t-attf-src, 'company_logo')]" position="attributes">
+            <attribute name="t-if">not request.env['res.company'].sudo().search([], limit=1).uses_default_logo</attribute>
+        </xpath>
+        <xpath expr="//img[contains(@t-attf-src, 'company_logo')]" position="after">
+            <img t-if="request.env['res.company'].sudo().search([], limit=1).uses_default_logo"
+                 src="/ecosymbio_ai/static/src/img/logo_full.svg" alt="EcoSymbio AI" style="max-height:110px; max-width:100%; width:auto"/>
+        </xpath>
+    </template>
+
     <!-- Entree dans l'accueil du portail -->
     <template id="portal_my_home_ecosymbio" name="EcoSymbio entry" inherit_id="portal.portal_my_home" priority="40">
         <xpath expr="//div[@id='portal_common_category']" position="inside">
             <t t-call="portal.portal_docs_entry" t-if="request.env.user.partner_id.commercial_partner_id.sudo().ecosymbio_member">
-                <t t-set="icon" t-value="'/portal/static/src/img/portal-connection.svg'"/>
+                <t t-set="icon" t-value="'/ecosymbio_ai/static/src/img/portal_icon.svg'"/>
                 <t t-set="title">EcoSymbio</t>
                 <t t-set="text">Surplus, besoins et opportunités de symbiose industrielle</t>
                 <t t-set="url" t-value="'/my/ecosymbio'"/>

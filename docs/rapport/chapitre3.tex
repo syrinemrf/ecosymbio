@@ -1,164 +1,15 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% CHAPITRE 3 : ANALYSE DES BESOINS ET CONCEPTION GLOBALE
+% CHAPITRE 3 : CONCEPTION
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section*{Introduction}
 
-Ce chapitre traduit la problématique et l'état de l'art en éléments concrets de conception. Nous identifions d'abord les acteurs de la plateforme, puis nous spécifions les besoins fonctionnels et non fonctionnels. Nous présentons ensuite le backlog du produit, organisé en trois lots fonctionnels conformément à la méthode Kanban, ainsi que la modélisation UML globale et l'architecture du module. Le chapitre se termine par la planification du flux de travail.
+Ce chapitre présente la conception d'EcoSymbio AI. Nous commençons par les cas d'utilisation, qui décrivent les interactions des acteurs avec la plateforme, puis par le modèle de données et la dynamique d'un échange. Nous présentons ensuite l'architecture et les interfaces d'intégration, avant de détailler la conception des quatre composants qui font l'originalité du projet : le moteur d'appariement, l'estimation de l'impact, la confidentialité et le pilotage du réseau. Chaque choix de conception important est justifié par un comparatif avec ses alternatives.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Identification des acteurs}
+\section{Cas d'utilisation}
 
-Un acteur est une entité externe qui interagit avec la plateforme. EcoSymbio AI distingue des acteurs humains, qui accèdent soit au portail soit au back-office, et des acteurs systèmes. Le tableau~\ref{tab:acteurs} précise leur mode d'accès et leur rôle.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Acteurs de la plateforme.}
-\label{tab:acteurs}
-\begin{tabularx}{\textwidth}{@{}p{3.3cm}p{4.4cm}Y@{}}
-\toprule
-\textbf{Acteur} & \textbf{Accès} & \textbf{Rôle}\\
-\midrule
-Entreprise membre & Utilisateur portail lié à son partenaire (\code{res.partner}) & Déclare ses surplus et besoins, répond aux opportunités, confirme ses échanges et suit son impact\\
-Gestionnaire (facilitateur) & Back-office, groupe \emph{EcoSymbio / Manager} & Vérifie les entreprises, gère les référentiels et le moteur, supervise les opportunités, pilote le réseau\\
-Administrateur & Back-office, groupe \emph{EcoSymbio / Administrator} & Accès global, sécurité, paramètres avancés\\
-Système externe & API JSON ou serveur MCP, avec la clé d'API d'une entreprise & ERP d'une entreprise ou assistant d'IA agissant pour elle, avec ses droits et pas davantage\\
-Moteur d'appariement & Traitement serveur (déclencheurs et action planifiée) & Calcule, classe et explique les opportunités ; n'expose jamais de donnée privée\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Spécification des besoins}
-
-\subsection{Besoins fonctionnels}
-
-Les besoins fonctionnels décrivent ce que la plateforme doit permettre de faire. Ils sont classés par priorité selon la méthode MoSCoW (M : indispensable, S : souhaitable, C : si le temps le permet) et rattachés au lot fonctionnel qui les réalise. Le tableau~\ref{tab:fonctionnel} les présente.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Besoins fonctionnels, priorité et lot de réalisation.}
-\label{tab:fonctionnel}
-\begin{tabularx}{\textwidth}{@{}lYcc@{}}
-\toprule
-\textbf{Réf.} & \textbf{Besoin} & \textbf{Prio.} & \textbf{Lot}\\
-\midrule
-F1 & Profil entreprise : secteur, activité (code NACE), localisation, statut vérifié, membre EcoSymbio & M & 2\\
-F2 & Catalogue de matières en taxonomie hiérarchique, avec compatibilités pondérées & M & 1\\
-F3 & Déclarer un surplus (quantité, disponibilité, récurrence, lot minimal, prix, niveau de divulgation) & M & 2\\
-F4 & Déclarer un besoin (quantité, échéance, distance maximale, prix maximal, acceptation des matières dangereuses) & M & 2\\
-F5 & Calculer les opportunités à la publication et par traitement planifié, avec scores décomposés et explication & M & 1\\
-F6 & Workflow bilatéral (intérêt, accord, refus) et divulgation progressive de l'identité & M & 2\\
-F7 & Échange : quantité, prix, date prévue, confirmation par les deux parties & M & 2\\
-F8 & Impact par échange : déchets évités, \COdeuxe{} évité net en fourchette & M & 1\\
-F9 & Portail limité aux données de l'entreprise et aux opportunités qui la concernent & M & 2\\
-F10 & Tableau de bord de pilotage (facilitateur) et tableau de bord entreprise & M & 3\\
-F11 & Jeu de démonstration et évaluation du moteur & M & 1, 3\\
-F12 & Notifications par e-mail & S & 2\\
-F13 & Paramétrage des poids, seuils et facteurs sans modifier le code & S & 1\\
-F14 & Allocation d'un surplus entre plusieurs besoins & S & 1\\
-F15 & Import CSV, API JSON et serveur MCP & S & 2\\
-F16 & Résilience du réseau, simulation de départ et actions recommandées & S & 3\\
-F17 & Surplus détectés depuis le stock, devis et achat depuis un échange & C & 3\\
-F18 & Assistant de qualification des matières à partir d'un texte libre & C & 3\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Besoins non fonctionnels}
-
-Les besoins non fonctionnels fixent les qualités attendues de la plateforme. La confidentialité inter-entreprises est celle qui décide de la crédibilité du projet ; les autres servent à la rendre vérifiable. Le tableau~\ref{tab:nonfonctionnel} indique pour chacun le moyen de vérification retenu.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Besoins non fonctionnels et moyens de vérification.}
-\label{tab:nonfonctionnel}
-\begin{tabularx}{\textwidth}{@{}lp{2.6cm}YY@{}}
-\toprule
-\textbf{Réf.} & \textbf{Catégorie} & \textbf{Exigence} & \textbf{Vérification}\\
-\midrule
-NF1 & Confidentialité & Un utilisateur portail ne lit aucune donnée privée d'une autre entreprise, ni par l'interface, ni par l'ORM, ni par RPC & Tests de sécurité croisant trois entreprises\\
-NF2 & Divulgation & L'identité d'un partenaire n'apparaît qu'après accord des deux parties & Test de bout en bout du workflow\\
-NF3 & Explicabilité & Chaque score se décompose par critère, avec poids appliqué et explication & Test de la somme pondérée ; revue de l'écran\\
-NF4 & Traçabilité & Chaque chiffre d'impact renvoie à un facteur identifié (source, version, cellule) & Script de vérification des facteurs ; test\\
-NF5 & Performance & Pré-filtrage des paires avant le calcul complet & Cible ; test de charge non réalisé\\
-NF6 & Qualité & Tests automatisés sur les modèles clés, analyse statique & Définition de « fini »\\
-NF7 & Portabilité & Odoo~17 Community, aucun chemin ni adresse codés en dur & Installation sur base vierge\\
-NF8 & Modularité & Noyau autonome ; dépendances lourdes dans des modules optionnels & Installation du noyau seul\\
-NF9 & Langues & Interface en français et en anglais & Fichiers de traduction chargés\\
-NF10 & Auditabilité & Changements d'état historisés & Champs suivis dans le \emph{chatter}\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Backlog du produit}
-\label{sec:backlog}
-
-Le backlog du produit regroupe les besoins sous forme de \emph{user stories}, chacune associée à un critère d'acceptation vérifiable. Conformément à la méthode Kanban, les stories ne sont pas réparties en sprints de durée fixe : elles sont regroupées en trois \textbf{lots fonctionnels}, qui correspondent aux grandes capacités de la plateforme, et tirées dans le flux selon leur priorité.
-
-\begin{itemize}
-  \item \textbf{Lot 1 -- Moteur et impact} : référentiels, moteur d'appariement explicable, critère des précédents, estimation de l'impact (chapitre~\ref{chap:lot1}) ;
-  \item \textbf{Lot 2 -- Portail et intégration} : portail entreprise, workflow bilatéral, confidentialité, import CSV, API, MCP, notifications (chapitre~\ref{chap:lot2}) ;
-  \item \textbf{Lot 3 -- Pilotage et aide à la décision} : tableaux de bord, résilience, actions recommandées, modules optionnels (chapitre~\ref{chap:lot3}).
-\end{itemize}
-
-Le tableau~\ref{tab:backlog} présente le backlog complet. Les priorités « Haute » concernent le parcours principal d'un échange et ses garanties ; les priorités « Moyenne » et « Basse » concernent l'exploitation et les extensions.
-
-\begingroup
-\small
-\renewcommand{\arraystretch}{1.22}
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{|p{0.075\linewidth}|p{0.40\linewidth}|p{0.06\linewidth}|p{0.09\linewidth}|p{0.29\linewidth}|}
-\caption{Backlog du produit d'EcoSymbio AI.}
-\label{tab:backlog}\\
-\hline
-\textbf{ID} & \textbf{User story} & \textbf{Lot} & \textbf{Priorité} & \textbf{Critère d'acceptation}\\
-\hline
-\endfirsthead
-\hline
-\textbf{ID} & \textbf{User story} & \textbf{Lot} & \textbf{Priorité} & \textbf{Critère d'acceptation}\\
-\hline
-\endhead
-\multicolumn{5}{r}{\textit{Suite à la page suivante}}\\
-\endfoot
-\endlastfoot
-US-01 & En tant que gestionnaire, je veux gérer la taxonomie des matières et leurs compatibilités afin que le moteur compare des matières proches. & 1 & Haute & Une compatibilité experte prime sur la similarité taxonomique\\ \hline
-US-02 & En tant que gestionnaire, je veux régler les poids et les seuils du moteur sans modifier le code. & 1 & Moyenne & Les paramètres sont figés dans chaque exécution\\ \hline
-US-03 & En tant qu'entreprise, je veux que les opportunités soient calculées dès que je publie une annonce. & 1 & Haute & Une publication déclenche le calcul ; une exécution planifiée complète\\ \hline
-US-04 & En tant qu'entreprise, je veux comprendre pourquoi une opportunité m'est proposée. & 1 & Haute & Score décomposé par critère, poids effectifs et explication en clair\\ \hline
-US-05 & En tant que gestionnaire, je veux savoir pourquoi des paires ont été écartées. & 1 & Moyenne & Chaque élimination est enregistrée avec sa raison\\ \hline
-US-06 & En tant qu'entreprise, je veux connaître l'impact estimé d'un échange. & 1 & Haute & \COdeuxe{} évité en fourchette basse, typique et haute, avec sources\\ \hline
-US-07 & En tant que gestionnaire, je veux gérer des facteurs d'émission sourcés. & 1 & Haute & Chaque facteur porte sa source, sa version et sa cellule d'origine\\ \hline
-US-08 & En tant que gestionnaire, je veux que le moteur tienne compte des échanges déjà documentés. & 1 & Moyenne & Critère ignoré si aucun cas pertinent ; évaluation chiffrée\\ \hline
-US-09 & En tant qu'entreprise, je veux accéder au portail et ne voir que mes données. & 2 & Haute & Aucune donnée d'une autre entreprise n'est lisible\\ \hline
-US-10 & En tant qu'entreprise, je veux déclarer un surplus. & 2 & Haute & L'annonce est créée en brouillon puis publiée\\ \hline
-US-11 & En tant qu'entreprise, je veux déclarer un besoin. & 2 & Haute & Le besoin porte distance et prix maximaux\\ \hline
-US-12 & En tant qu'entreprise, je veux importer mes annonces depuis un fichier CSV. & 2 & Moyenne & Aperçu avant confirmation ; réimport sans doublon\\ \hline
-US-13 & En tant qu'entreprise, je veux répondre à une opportunité. & 2 & Haute & Intérêt, accord ou refus ; l'accord des deux crée l'échange\\ \hline
-US-14 & En tant qu'entreprise, je veux que mon identité ne soit révélée qu'après accord. & 2 & Haute & Niveaux anonyme, profil, identité, plafonnés par l'annonce\\ \hline
-US-15 & En tant qu'entreprise, je veux confirmer qu'un échange a eu lieu. & 2 & Haute & L'échange est réalisé quand les deux parties ont confirmé\\ \hline
-US-16 & En tant que système externe, je veux publier et répondre par une API. & 2 & Moyenne & Authentification par clé ; mêmes règles que le portail\\ \hline
-US-17 & En tant qu'entreprise, je veux qu'un assistant d'IA agisse pour moi sous mon contrôle. & 2 & Basse & Les actions qui engagent l'entreprise exigent son accord\\ \hline
-US-18 & En tant qu'entreprise, je veux être prévenue par e-mail des événements importants. & 2 & Moyenne & L'e-mail n'en dit jamais plus que le portail\\ \hline
-US-19 & En tant que gestionnaire, je veux suivre l'activité du réseau dans un tableau de bord. & 3 & Haute & Impact réalisé séparé du prévu ; filtre de période ; impression\\ \hline
-US-20 & En tant que gestionnaire, je veux savoir quelles actions mener en priorité. & 3 & Haute & Actions triées, motivées par des chiffres, reliées aux fiches\\ \hline
-US-21 & En tant que gestionnaire, je veux repérer les flux fragiles et les points de défaillance. & 3 & Haute & Statut de chaque flux : diversifié, secouru ou fragile\\ \hline
-US-22 & En tant que gestionnaire, je veux simuler le départ d'un membre. & 3 & Moyenne & Masse perdue, reprise par des secours et \COdeuxe{} menacé\\ \hline
-US-23 & En tant qu'entreprise, je veux voir la sécurité de mes approvisionnements. & 3 & Moyenne & Nombre de partenaires et de secours, jamais leur identité\\ \hline
-US-24 & En tant qu'entreprise, je veux proposer mes excédents de stock comme surplus. & 3 & Basse & Brouillon créé, jamais publié automatiquement\\ \hline
-US-25 & En tant qu'entreprise, je veux créer un devis ou une commande depuis un échange. & 3 & Basse & Un échange donne au plus un devis et une commande\\ \hline
-US-26 & En tant qu'entreprise, je veux qu'on me suggère la matière correspondant à ma description. & 3 & Basse & Au plus trois suggestions expliquées, rien n'est créé\\ \hline
-\end{longtable}
-\endgroup
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Modélisation du système}
-
-La modélisation UML donne une vue d'ensemble de la plateforme avant le détail de chaque lot. Nous présentons le diagramme de cas d'utilisation global, le modèle de données, puis la dynamique d'un échange.
+Les cas d'utilisation sont présentés en trois diagrammes : une vue globale, puis une vue détaillée pour chacun des deux acteurs principaux, l'entreprise membre et le gestionnaire. Les cas les plus importants sont ensuite décrits de manière textuelle.
 
 \subsection{Diagramme de cas d'utilisation global}
 
@@ -194,13 +45,248 @@ La figure~\ref{fig:uc-global} regroupe les principaux cas d'utilisation. L'entre
 \label{fig:uc-global}
 \end{figure}
 
+\subsection{Cas d'utilisation de l'entreprise membre}
+
+La figure~\ref{fig:uc-lot2} détaille les cas d'utilisation liés à l'entreprise. L'entreprise membre réalise tout son parcours depuis le portail ; un système externe peut publier des annonces, répondre aux opportunités et confirmer des échanges à sa place, à travers l'API ou le serveur MCP. Le gestionnaire vérifie les entreprises et contrôle l'envoi des e-mails.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}
+  \node[uc] (c0) at (0.00,7.47) {S'authentifier};
+  \node[uc] (c1) at (0.00,5.98) {Déclarer un surplus};
+  \node[uc] (c2) at (0.00,4.48) {Déclarer un besoin};
+  \node[uc] (c3) at (0.00,2.99) {Importer des annonces (CSV)};
+  \node[uc] (c4) at (0.00,1.49) {Répondre à une opportunité};
+  \node[uc] (c5) at (0.00,0.00) {Confirmer un échange};
+  \node[uc] (d1) at (7.34,5.23) {Recevoir les notifications\\par e-mail};
+  \node[uc] (d2) at (7.34,2.99) {Vérifier une entreprise};
+  \node[uc] (d3) at (7.34,0.75) {Envoyer un e-mail de test};
+  \node[sysbox,fit=(c0)(c5)(d1)(d3),label={[font=\bfseries\color{ecodark}]above:Entreprise membre et systèmes externes}] {};
+  \acteur{ent}{(-5.72,4.14)}{Entreprise\\membre}
+  \acteur{ext}{(-5.72,0.23)}{Système externe\\(API, MCP)}
+  \acteur{ges}{(12.74,2.18)}{Gestionnaire}
+  \foreach \u in {c1,c2,c3,c4,c5} \draw[lien] (ent) -- (\u.west);
+  \draw[lien] (ent) -- (d1.north west);
+  \foreach \u in {c1,c4,c5} \draw[lien,dashed] (ext) -- (\u.west);
+  \draw[lien] (ges) -- (d2.east); \draw[lien] (ges) -- (d3.east);
+  \draw[inclut] (c1.north east) to[bend right=25] node[right]{«include»} (c0.east);
+  \draw[inclut] (c3.east) to[bend right=30] node[right,pos=0.4]{«extend»} (c1.east);
+\end{tikzpicture}}
+\caption{Diagramme de cas d'utilisation détaillé : entreprise membre.}
+\label{fig:uc-lot2}
+\end{figure}
+
+\subsection{Cas d'utilisation du gestionnaire}
+
+Le gestionnaire intervient sur deux plans : le moteur et ses référentiels, puis le pilotage du réseau. La figure~\ref{fig:uc-lot1} présente le premier : le gestionnaire paramètre le moteur et ses référentiels ; le moteur, acteur système, calcule les opportunités à chaque publication et lors d'une exécution planifiée ; l'entreprise consulte l'explication et l'impact des opportunités qui la concernent.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}
+  \node[uc] (a1) at (0,4.8) {Gérer les matières\\et les compatibilités};
+  \node[uc] (a2) at (0,3.3) {Gérer les facteurs d'émission};
+  \node[uc] (a3) at (0,1.8) {Paramétrer poids et seuils};
+  \node[uc] (a4) at (0,0.3) {Lancer un calcul et consulter\\les éliminations};
+  \node[uc] (b1) at (7.4,4.1) {Calculer les opportunités};
+  \node[uc] (b2) at (7.4,2.4) {Estimer l'impact (\COdeuxe{})};
+  \node[uc] (b3) at (7.4,0.6) {Consulter l'explication\\d'une opportunité};
+  \node[sysbox,fit=(a1)(a4)(b1)(b3),label={[font=\bfseries\color{ecodark}]above:Moteur et référentiels}] {};
+  \acteur{ges}{(-5.4,2.5)}{Gestionnaire}
+  \acteur{mot}{(12.6,4.0)}{Moteur\\(système)}
+  \acteur{ent}{(12.6,0.4)}{Entreprise\\membre}
+  \foreach \u in {a1,a2,a3,a4} \draw[lien] (ges) -- (\u.west);
+
+  \draw[lien] (mot) -- (b1.east);
+  \draw[lien] (ent) -- (b3.east);
+  \draw[inclut] (b1) -- node[right]{«include»} (b2);
+\end{tikzpicture}}
+\caption{Diagramme de cas d'utilisation détaillé : moteur et référentiels.}
+\label{fig:uc-lot1}
+\end{figure}
+
+
+La figure~\ref{fig:uc-lot3} présente le second plan, le pilotage : le gestionnaire consulte le tableau de bord de pilotage, qui inclut l'analyse de résilience et les actions recommandées, et peut simuler le départ d'un membre ; l'entreprise consulte son propre tableau de bord et utilise, si les modules sont installés, les fonctions de stock, de négoce et de suggestion.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}
+  \node[uc] (p1) at (0.00,5.98) {Consulter le tableau\\de bord de pilotage};
+  \node[uc] (p2) at (0.00,4.48) {Analyser la résilience\\du réseau};
+  \node[uc] (p3) at (0.00,2.99) {Traiter les actions\\recommandées};
+  \node[uc] (p4) at (0.00,1.49) {Simuler le départ\\d'un membre};
+  \node[uc] (p5) at (0.00,0.00) {Imprimer le tableau de bord};
+  \node[uc] (q1) at (7.34,5.98) {Consulter son tableau\\de bord entreprise};
+  \node[uc] (q2) at (7.34,4.48) {Voir la sécurité\\de ses flux};
+  \node[uc,draw=ambre] (q3) at (7.34,2.99) {Détecter les surplus\\depuis le stock};
+  \node[uc,draw=ambre] (q4) at (7.34,1.49) {Créer un devis\\ou une commande};
+  \node[uc,draw=ambre] (q5) at (7.34,0.00) {Obtenir une suggestion\\de matière};
+  \node[sysbox,fit=(p1)(p5)(q1)(q5),label={[font=\bfseries\color{ecodark}]above:Pilotage et aide à la décision}] {};
+  \acteur{ges}{(-5.72,2.99)}{Gestionnaire}
+  \acteur{ent}{(12.74,2.99)}{Entreprise\\membre}
+  \foreach \u in {p1,p4,p5} \draw[lien] (ges) -- (\u.west);
+  \foreach \u in {q1,q3,q4,q5} \draw[lien] (ent) -- (\u.east);
+  \draw[inclut] (p1.south) -- node[left]{«include»} (p2.north);
+  \draw[inclut] (p1.south east) to[bend left=40] node[right,pos=0.6]{«include»} (p3.north east);
+  \draw[inclut] (q1.south) -- node[right]{«include»} (q2.north);
+  \node[font=\scriptsize\itshape,text=ambre] at (7.34,-1.3) {en orange : modules optionnels};
+\end{tikzpicture}}
+\caption{Diagramme de cas d'utilisation détaillé : pilotage et aide à la décision.}
+\label{fig:uc-lot3}
+\end{figure}
+
+\subsection{Descriptions textuelles}
+
+Cinq cas d'utilisation sont décrits en détail : la déclaration d'un surplus et la réponse à une opportunité, côté entreprise ; le calcul des opportunités par le moteur ; le traitement des actions recommandées et la simulation du départ d'un membre, côté pilotage.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Description du cas « Déclarer un surplus ».}
+\label{tab:uc-surplus}
+\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
+\hline
+\textbf{Élément} & \textbf{Description}\\ \hline
+Acteurs & Entreprise membre ; système externe (API, MCP)\\ \hline
+Pré-conditions & L'utilisateur est connecté et rattaché à une entreprise membre.\\ \hline
+Post-conditions & Le surplus est enregistré en brouillon ou publié ; s'il est publié, le moteur calcule les opportunités.\\ \hline
+Scénario principal &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item L'entreprise ouvre « Mes annonces » puis « Nouveau surplus ».
+  \item Elle choisit la matière, la quantité et l'unité, la période de disponibilité et la récurrence.
+  \item Elle précise le lot minimal, le prix demandé par kg et le niveau maximal de divulgation qu'elle accepte.
+  \item Elle clique sur « Enregistrer et publier ».
+  \item Le système enregistre l'annonce, la publie et déclenche le calcul des opportunités.
+\end{enumerate}\end{minipage}\\ \hline
+Scénarios alternatifs &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{itemize}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item L'entreprise choisit « Enregistrer le brouillon » : l'annonce n'est pas visible du moteur.
+  \item Une valeur est invalide (quantité négative, dates incohérentes) : le formulaire signale l'erreur.
+  \item Le compte n'est rattaché à aucune entreprise membre : un message explique la démarche à suivre.
+\end{itemize}\end{minipage}\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Description du cas « Répondre à une opportunité ».}
+\label{tab:uc-repondre}
+\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
+\hline
+\textbf{Élément} & \textbf{Description}\\ \hline
+Acteurs & Entreprise membre ; système externe (API, MCP)\\ \hline
+Pré-conditions & L'opportunité concerne l'entreprise et n'est ni refusée ni expirée.\\ \hline
+Post-conditions & La réponse est enregistrée ; le niveau de divulgation et l'état de l'opportunité sont recalculés ; l'autre partie est notifiée.\\ \hline
+Scénario principal &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item L'entreprise ouvre l'opportunité et lit l'explication.
+  \item Elle clique sur « Je suis intéressé » : le profil sectoriel des deux parties devient visible (niveau 1).
+  \item L'autre partie répond à son tour.
+  \item Les deux parties cliquent sur « J'accepte l'échange » : l'opportunité passe à « Accord conclu ».
+  \item Le système crée l'échange prévu et révèle l'identité, si les deux annonces l'autorisent (niveau 2).
+\end{enumerate}\end{minipage}\\ \hline
+Scénarios alternatifs &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{itemize}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item Une partie refuse : l'opportunité est refusée et un échange prévu éventuel est annulé.
+  \item Une réponse n'est pas permise depuis l'état courant (revenir d'un accord à un simple intérêt) : elle est rejetée.
+  \item Un échange a déjà été réalisé : le refus n'est plus possible.
+\end{itemize}\end{minipage}\\ \hline
+\end{tabular}
+\end{table}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Description du cas « Calculer les opportunités ».}
+\label{tab:uc-calcul}
+\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
+\hline
+\textbf{Élément} & \textbf{Description}\\ \hline
+Acteurs & Moteur (système) ; gestionnaire pour un calcul manuel\\ \hline
+Pré-conditions & Au moins un surplus et un besoin publiés par deux entreprises membres différentes.\\ \hline
+Post-conditions & Les opportunités retenues sont créées ou mises à jour ; l'exécution conserve ses paramètres et ses éliminations motivées.\\ \hline
+Scénario principal &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item Une annonce est publiée, ou l'exécution planifiée démarre.
+  \item Le moteur pré-filtre les paires (surplus, besoin) compatibles par catégorie et par état.
+  \item Pour chaque paire, il applique les règles d'élimination et enregistre la raison du premier échec.
+  \item Pour chaque paire restante, il calcule les six scores, puis le score final pondéré.
+  \item Il trie les paires dont le score dépasse le seuil et alloue les quantités.
+  \item Il crée ou met à jour les opportunités et rédige leur explication.
+\end{enumerate}\end{minipage}\\ \hline
+Scénarios alternatifs &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{itemize}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item Une donnée manque pour un critère : le critère est ignoré et les poids restants sont renormalisés.
+  \item La paire existe déjà : l'opportunité est mise à jour, jamais dupliquée.
+  \item Aucune paire ne dépasse le seuil : l'exécution est enregistrée sans opportunité.
+\end{itemize}\end{minipage}\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Description du cas « Traiter les actions recommandées ».}
+\label{tab:uc-actions}
+\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
+\hline
+\textbf{Élément} & \textbf{Description}\\ \hline
+Acteurs & Gestionnaire\\ \hline
+Pré-conditions & L'utilisateur appartient au groupe \emph{EcoSymbio / Manager}.\\ \hline
+Post-conditions & Aucune donnée n'est modifiée par la consultation ; les fiches ouvertes permettent d'agir.\\ \hline
+Scénario principal &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item Le gestionnaire ouvre le tableau de bord ; l'onglet « Vue d'ensemble » affiche les trois actions prioritaires.
+  \item Il ouvre l'onglet « Actions », qui liste toutes les actions, triées par priorité puis par impact en jeu.
+  \item Il déplie une action pour lire sa justification chiffrée et la source qui la fonde.
+  \item Il clique sur le bouton de l'action : Odoo ouvre exactement les fiches concernées (opportunités, échanges, annonces ou entreprises).
+\end{enumerate}\end{minipage}\\ \hline
+Scénario alternatif & Aucune règle ne se déclenche : le tableau de bord indique qu'il n'y a rien d'urgent.\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Description du cas « Simuler le départ d'un membre ».}
+\label{tab:uc-simulation}
+\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
+\hline
+\textbf{Élément} & \textbf{Description}\\ \hline
+Acteurs & Gestionnaire\\ \hline
+Pré-conditions & Des échanges réalisés ou prévus existent ; l'utilisateur est gestionnaire (sinon l'accès est refusé).\\ \hline
+Post-conditions & Aucune donnée n'est modifiée : la simulation est un calcul.\\ \hline
+Scénario principal &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item Le gestionnaire ouvre l'onglet « Résilience » et choisit un site dans la liste (secteur, gouvernorat, numéro).
+  \item Le système retire ce membre et liste les flux perdus des deux côtés.
+  \item Il affecte les secours disponibles aux flux les plus lourds d'abord, dans la limite de leurs quantités.
+  \item Il affiche le \COdeuxe{} évité menacé, le nombre de membres touchés, le taux de reprise et un graphique perdu / repris.
+\end{enumerate}\end{minipage}\\ \hline
+Scénario alternatif & Le membre choisi n'a aucun flux : la simulation indique qu'aucun partenaire n'est touché.\\ \hline
+\end{tabular}
+\end{table}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Modèle de données et dynamique}
+
+Le modèle de données et la dynamique d'un échange complètent les cas d'utilisation : ils décrivent ce que la plateforme conserve et comment ses objets évoluent.
+
 \subsection{Diagramme de classes}
 
 Le modèle de données est présenté en trois vues complémentaires. La première (figure~\ref{fig:classes-coeur}) décrit le cœur métier : l'entreprise, ses annonces de surplus et de besoin, l'opportunité qui les relie et l'échange qui en résulte. Les surplus et les besoins partagent leurs champs communs grâce à une classe abstraite.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\textwidth,height=0.62\textheight,keepaspectratio]{01a_classes_coeur.pdf}
+\includegraphics[width=0.85\textwidth,height=0.5\textheight,keepaspectratio]{01a_classes_coeur.pdf}
 \caption{Diagramme de classes : cœur métier.}
 \label{fig:classes-coeur}
 \end{figure}
@@ -209,14 +295,14 @@ La deuxième vue (figure~\ref{fig:classes-ref}) décrit les référentiels : la 
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{01b_classes_referentiels.pdf}
+\includegraphics[width=\textwidth,height=0.3\textheight,keepaspectratio]{01b_classes_referentiels.pdf}
 \caption{Diagramme de classes : référentiels.}
 \label{fig:classes-ref}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{01c_classes_moteur_impact.pdf}
+\includegraphics[width=\textwidth,height=0.3\textheight,keepaspectratio]{01c_classes_moteur_impact.pdf}
 \caption{Diagramme de classes : moteur et impact.}
 \label{fig:classes-moteur}
 \end{figure}
@@ -229,7 +315,7 @@ Le diagramme de séquence de la figure~\ref{fig:sequence} montre le parcours com
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth,height=0.5\textheight,keepaspectratio]{04_sequence_symbiose.pdf}
+\includegraphics[width=0.9\textwidth,height=0.42\textheight,keepaspectratio]{04_sequence_symbiose.pdf}
 \caption{Diagramme de séquence : de la publication d'une annonce à l'échange réalisé.}
 \label{fig:sequence}
 \end{figure}
@@ -326,131 +412,469 @@ Les formules de calcul (similarité, scores, impact, précédents, résilience, 
 
 \subsection{Couche de données}
 
-PostgreSQL conserve les données des entreprises, des annonces, des opportunités et des échanges. Les référentiels (matières, compatibilités, facteurs d'émission, échanges MAESTRI) sont chargés par des fichiers de données du module. Le tableau~\ref{tab:code} montre comment ces couches se traduisent dans l'organisation du code.
+PostgreSQL conserve les données des entreprises, des annonces, des opportunités et des échanges. Les référentiels (matières, compatibilités, facteurs d'émission, échanges MAESTRI) sont chargés par des fichiers de données du module.
 
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Organisation du code du module \code{ecosymbio\_ai}.}
-\label{tab:code}
-\begin{tabularx}{\textwidth}{@{}p{2.7cm}p{5.4cm}Y@{}}
-\toprule
-\textbf{Couche} & \textbf{Fichiers} & \textbf{Rôle}\\
-\midrule
-Données & \code{models/res\_partner.py}, \code{material*.py}, \code{listing.py}, \code{emission\_factor.py}, \code{precedent.py} & Entreprise, taxonomie, annonces, facteurs sourcés, échanges MAESTRI\\
-Formules pures & \code{tools/scoring.py}, \code{precedent.py}, \code{sensitivity.py}, \code{resilience.py} & Haversine, Wu-Palmer, scores, \COdeux{} net, précédents, sensibilité, résilience\\
-Moteur & \code{models/match\_run.py}, \code{engine\_config.py}, \code{impact.py} & Paires, éliminations, score, allocation, explication\\
-Workflow & \code{models/match.py}, \code{transaction.py} & Réponses des parties, divulgation, échange, confirmation\\
-Pilotage & \code{models/dashboard.py}, \code{resilience.py}, \code{static/src/dashboard/} & Agrégats, résilience, actions, simulation, interface OWL\\
-Interfaces & \code{controllers/portal.py}, \code{api.py}, \code{views/*.xml} & Portail, API JSON, vues du back-office\\
-Intégration & \code{models/listing\_import.py}, \code{notification.py} & Import CSV, notifications par e-mail\\
-Sécurité & \code{security/security.xml}, \code{ir.model.access.csv} & Groupes, règles par enregistrement, droits par modèle\\
-Tests & \code{tests/} & 174 tests du noyau (et 39 dans les modules optionnels)\\
-\bottomrule
-\end{tabularx}
-\end{table}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Planification du flux de travail}
-\label{sec:planification}
+\subsection{Interfaces d'intégration}
+\label{sec:conc-integration}
 
-Kanban n'impose pas de planning prévisionnel en itérations. Le travail a été suivi comme un flux de cartes, et chaque carte terminée a été enregistrée dans l'historique Git. Cette section présente les cartes livrées, le flux cumulé et le diagramme de Gantt réalisé, reconstitués à partir de cet historique.
+L'objectif de l'intégration est que même une entreprise \emph{sans} Odoo puisse utiliser la plateforme. Quatre portes d'entrée coexistent, de la plus simple à la plus automatisée ; toutes appliquent exactement les mêmes règles d'accès et de divulgation que le portail.
 
-\subsection{Cartes livrées}
+\subsubsection{Import CSV}
 
-Le tableau~\ref{tab:cartes} liste les cartes livrées, avec leur date, leur classe de service et leur lot. Les dates proviennent de l'historique Git du dépôt (24 commits entre le 3 novembre et le 2 décembre 2026).
+L'import se fait depuis « Mes annonces », avec un aperçu avant confirmation. Les en-têtes français ou anglais sont acceptés, et une référence externe (\code{external\_ref}) rend l'import \emph{idempotent}. Chaque ligne est validée en entier avant écriture, et les erreurs sont rendues ligne par ligne, dans la limite de 1~Mo et de 1~000 lignes.
+
+\subsubsection{API JSON}
+
+Odoo propose déjà une API externe générique (XML-RPC et JSON-RPC) qui donne accès à tous les modèles avec l'identifiant et le mot de passe d'un utilisateur \cite{odooextapi}. Le tableau~\ref{tab:choix-api} la compare à une API dédiée.
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Cartes livrées, reconstituées à partir de l'historique Git.}
-\label{tab:cartes}
-\begin{tabularx}{\textwidth}{@{}p{1.4cm}p{2.8cm}p{0.9cm}Y@{}}
+\caption{Comparatif : API externe générique d'Odoo et API JSON dédiée.}
+\label{tab:choix-api}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}YY@{}}
 \toprule
-\textbf{Date} & \textbf{Classe} & \textbf{Lot} & \textbf{Carte terminée}\\
+\textbf{Critère} & \textbf{API externe d'Odoo (XML-RPC, JSON-RPC)} & \textbf{API JSON dédiée (retenue)}\\
 \midrule
-03/11 & Fonctionnalité & 1 & Environnement Odoo~17 ; cœur du module (modèle de données, moteur explicable, workflow, impact, sécurité)\\
-03/11 & Fonctionnalité & 1 & Facteurs d'émission traçables (DESNZ 2026) et contrôle automatique\\
-03--04/11 & Correction & 1 & Menu de démonstration invisible ; facteurs des bases existantes restés obsolètes\\
-04/11 & Fonctionnalité & 2 & Portail entreprise (annonces, opportunités, échanges) et message pour un compte sans entreprise\\
-04/11 & Documentation & -- & Diagrammes de conception (classes, cas d'utilisation, architecture, séquence, états, moteur)\\
-07/11 & Fonctionnalité & 2 & Import CSV avec aperçu et API JSON pour les ERP externes\\
-07/11 & Fonctionnalité & 1 & Critère des précédents réels (MAESTRI) et évaluation hors ligne\\
-07/11 & Documentation & -- & README, documentation de l'API, source MAESTRI et tableau des sources\\
-08/11 & Fonctionnalité & 3 & Tableau de bord d'impact réalisé et de pipeline ; tableau « À faire »\\
-08/11 & Fonctionnalité & 2 & Serveur MCP et routes d'échanges de l'API\\
-11/11 & Correction & 2 & Libellé du champ des cas ; base de données unique pour l'API\\
-23/11 & Fonctionnalité & 2 & Habillage du portail (logo, pied de page, dates lisibles, états vides)\\
-23/11 & Fonctionnalité & 3 & Tableau de bord de pilotage pour les décideurs\\
-23/11 & Fonctionnalité & 1, 2, 3 & Sensibilité des poids, notifications e-mail, traduction française, carte du réseau\\
-25/11 & Fonctionnalité & 2, 3 & Modules optionnels ; envoi immédiat des e-mails et e-mail de test\\
-02/12 & Fonctionnalité & 3 & Résilience, actions recommandées, simulateur, tableau de bord entreprise, démonstration sur 12 mois\\
+Surface exposée & Tous les modèles accessibles à l'utilisateur & Sept routes métier\\
+Connaissance requise & Modèle de données interne d'Odoo & Vocabulaire métier (annonce, opportunité, échange)\\
+Règles métier (divulgation, réponses permises) & À reproduire par le client & Appliquées par le serveur\\
+Réponse pour un objet invisible & Erreur d'accès & 404, comme un objet inexistant\\
+Stabilité du contrat & Liée aux évolutions du modèle & Versionnée (\code{/v1})\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Flux cumulé}
+L'API dédiée a été retenue : elle expose le vocabulaire du métier, applique côté serveur les mêmes règles que le portail et ne révèle rien de plus. Elle est exposée sous le préfixe \code{/ecosymbio/api/v1}. L'authentification utilise la clé d'API Odoo de l'utilisateur portail, transmise dans l'en-tête \code{Authorization: Bearer}. L'entreprise est déduite de la clé, jamais d'un paramètre, et un objet invisible renvoie la même erreur 404 qu'un objet inexistant, pour ne rien révéler. Le tableau~\ref{tab:api} liste les routes.
 
-Le diagramme de flux cumulé montre le nombre de livraisons terminées au fil du temps. La figure~\ref{fig:flux-cumule} fait apparaître un travail par paliers : un démarrage dense début novembre, une période sans livraison du 12 au 22 novembre, puis une reprise consacrée au pilotage et à l'aide à la décision.
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Routes de l'API JSON v1.}
+\label{tab:api}
+\begin{tabularx}{\textwidth}{@{}p{1.8cm}p{6.4cm}Y@{}}
+\toprule
+\textbf{Méthode} & \textbf{Route} & \textbf{Rôle}\\
+\midrule
+GET & \code{/materials} & Catalogue des matières\\
+GET, POST & \code{/surplus}, \code{/need} & Lire ou créer et mettre à jour ses annonces\\
+GET & \code{/opportunities}, \code{/opportunities/<id>} & Opportunités de l'entreprise et leur détail\\
+POST & \code{/opportunities/<id>/respond} & Répondre (intérêt, accord, refus)\\
+GET & \code{/exchanges} & Échanges prévus et réalisés\\
+POST & \code{/exchanges/<id>/confirm} & Confirmer la réalisation d'un échange\\
+GET & \code{/me/summary} & Tableau de bord de l'entreprise\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Serveur MCP}
+
+Plusieurs serveurs MCP génériques pour Odoo existent déjà. Ils donnent à un assistant des outils de recherche, de lecture, de création ou de modification sur n'importe quel modèle, à partir des identifiants d'un utilisateur ; certains proposent même un mode qui contourne leurs propres contrôles, réservé aux démonstrations \cite{mcpserverodoo}. Le tableau~\ref{tab:choix-mcp} compare cette approche à un serveur dédié.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Comparatif : serveur MCP générique pour Odoo et serveur MCP dédié.}
+\label{tab:choix-mcp}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}YY@{}}
+\toprule
+\textbf{Critère} & \textbf{Serveur MCP générique pour Odoo} & \textbf{Serveur \code{ecosymbio-mcp} dédié (retenu)}\\
+\midrule
+Outils exposés & Recherche, lecture, création, modification sur tout modèle & Neuf outils métier\\
+Chemin vers les données & API externe d'Odoo, modèle interne & API JSON dédiée, mêmes règles que le portail\\
+Identité de l'assistant & Un utilisateur Odoo, souvent interne & L'utilisateur portail d'une seule entreprise\\
+Actions qui engagent l'entreprise & Non distinguées & Trois outils signalés, accord explicite exigé\\
+Divulgation progressive & Non garantie & Garantie par le serveur Odoo\\
+Effort & Aucun développement & Paquet Python dédié et ses tests\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le serveur dédié a été retenu malgré son coût : un serveur générique donnerait à l'assistant un accès plus large que celui de l'entreprise pour laquelle il agit, ce qui contredirait la confidentialité de la plateforme. Le \emph{Model Context Protocol} est un protocole ouvert qui standardise la manière dont des applications fournissent du contexte et des outils à des modèles de langage \cite{mcp2025}. Le serveur \code{ecosymbio-mcp}, un paquet Python séparé, permet à un assistant d'IA d'agir \emph{pour une seule entreprise}, en passant par l'API. Il expose neuf outils, présentés dans le tableau~\ref{tab:mcp}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Les neuf outils du serveur MCP.}
+\label{tab:mcp}
+\begin{tabularx}{\textwidth}{@{}p{5cm}cY@{}}
+\toprule
+\textbf{Outil} & \textbf{Engage l'entreprise} & \textbf{Rôle}\\
+\midrule
+\code{list\_materials} & non & Catalogue des matières\\
+\code{list\_my\_listings} & non & Annonces de l'entreprise\\
+\code{publish\_listing} & \textbf{oui} & Publier une annonce (idempotent)\\
+\code{list\_opportunities} & non & Opportunités de l'entreprise\\
+\code{get\_opportunity} & non & Détail et explication d'une opportunité\\
+\code{respond\_to\_opportunity} & \textbf{oui} & Accepter ou refuser\\
+\code{list\_exchanges} & non & Échanges prévus et réalisés\\
+\code{confirm\_exchange} & \textbf{oui} & Confirmer la réalisation\\
+\code{get\_my\_summary} & non & Impact sur 12 mois, sécurité de ses flux, alertes\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les trois outils qui engagent l'entreprise ne sont pas déclarés en lecture seule et leur description exige l'accord explicite de l'utilisateur ; le client MCP doit en plus imposer sa propre confirmation. La clé d'API est lue dans l'environnement, jamais dans un paramètre d'outil, et n'apparaît dans aucun message d'erreur.
+
+\subsubsection{Notifications par e-mail}
+\label{sec:mails}
+
+Quatre événements déclenchent un e-mail : nouvelle opportunité, réponse de la contrepartie, accord des deux parties et échange réalisé. La règle est qu'un e-mail n'en dit jamais plus que le portail au même moment : avant l'accord, il ne contient ni nom ni coordonnées. Une entreprise peut désactiver les notifications sur sa fiche.
+
+Les messages sont mis en file d'attente par Odoo puis remis au serveur sortant. Trois façons de déclencher cette remise ont été comparées, comme le montre le tableau~\ref{tab:choix-mail}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Comparatif des modes d'envoi des notifications.}
+\label{tab:choix-mail}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}YYY@{}}
+\toprule
+\textbf{Critère} & \textbf{Tâche planifiée par défaut} & \textbf{Envoi direct dans la requête} & \textbf{File d'attente réveillée aussitôt (retenu)}\\
+\midrule
+Délai avant envoi & Jusqu'à une heure & Immédiat & Moins d'une minute\\
+Effet d'une panne du serveur sortant & Nouvel essai automatique & Erreur visible par l'utilisateur, action ralentie & Nouvel essai automatique\\
+Modification de la configuration d'Odoo & Aucune & Aucune & Aucune\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le module demande donc à la tâche planifiée de passer aussitôt après chaque mise en file : l'envoi part dans la minute, sans ralentir l'utilisateur et sans perdre les nouveaux essais automatiques d'Odoo. Un bouton « M'envoyer un e-mail de test », réservé aux gestionnaires, affiche le résultat réel du serveur sortant.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conception du moteur d'appariement}
+\label{sec:moteur}
+
+Le moteur traite chaque paire (surplus, besoin) en deux étapes, puis alloue les quantités et enregistre le résultat. La figure~\ref{fig:moteur} résume ce traitement ; chacune des étapes est détaillée ensuite.
 
 \begin{figure}[!htbp]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-  width=0.88\textwidth,height=6cm,
-  xlabel={Date (2026)},ylabel={Livraisons cumulées},
-  xmin=0,xmax=30,ymin=0,ymax=26,
-  xtick={0,1,4,5,8,20,22,29},
-  xticklabels={03/11,04/11,07/11,08/11,11/11,23/11,25/11,02/12},
-  x tick label style={font=\scriptsize,rotate=35,anchor=east},ytick={0,5,10,15,20,25},
-  grid=major,grid style={dotted,grisbord},
-  ]
-\addplot[const plot,mark=*,mark size=2pt,color=eco,thick] coordinates {(0,4)(1,8)(4,13)(5,17)(8,19)(20,22)(22,23)(29,24)(30,24)};
-\end{axis}
+\begin{tikzpicture}[
+  etape/.style={draw=eco,fill=ecolight,rounded corners=3pt,text width=4.2cm,minimum height=1cm,align=center,font=\small},
+  sortie/.style={draw=rouge!70,fill=rouge!6,rounded corners=3pt,text width=4cm,minimum height=0.9cm,align=center,font=\small},
+  fl/.style={-{Stealth[length=2.2mm]},thick,draw=ecodark}]
+  \node[etape] (e0) at (0,0) {Annonces publiées\\(surplus et besoins)};
+  \node[etape] (e1) at (0,-1.6) {Pré-filtrage\\(catégorie, état, entreprise)};
+  \node[etape] (e2) at (0,-3.2) {Étape 1 : éliminations dures};
+  \node[etape] (e3) at (0,-4.8) {Étape 2 : six scores\\et score pondéré};
+  \node[etape] (e4) at (0,-6.4) {Allocation gloutonne\\par score décroissant};
+  \node[etape] (e5) at (0,-8.0) {Création idempotente\\et explication};
+  \node[sortie] (s2) at (6.2,-3.2) {Paire écartée,\\raison enregistrée};
+  \node[sortie] (s3) at (6.2,-4.8) {Sous le seuil\\(\code{min\_score} = 0,30)};
+  \node[draw=grisbord,fill=grisfond,rounded corners=3pt,text width=4cm,align=center,font=\small] (s5) at (6.2,-8.0) {Instantané des paramètres\\(\code{config\_snapshot})};
+  \draw[fl] (e0) -- (e1); \draw[fl] (e1) -- (e2); \draw[fl] (e2) -- node[right,font=\scriptsize]{passe} (e3);
+  \draw[fl] (e3) -- node[right,font=\scriptsize]{$S \geq 0{,}30$} (e4); \draw[fl] (e4) -- (e5);
+  \draw[fl,draw=rouge] (e2) -- node[above,font=\scriptsize]{échec} (s2);
+  \draw[fl,draw=rouge] (e3) -- (s3);
+  \draw[fl,dashed,draw=black!50] (e5) -- (s5);
 \end{tikzpicture}
-\caption{Flux cumulé des livraisons (une marche par jour de livraison).}
-\label{fig:flux-cumule}
+\caption{Traitement du moteur d'appariement.}
+\label{fig:moteur}
 \end{figure}
 
-\subsection{Diagramme de Gantt réalisé}
+\subsection{Étape 1 : éliminations dures}
 
-Le diagramme de Gantt de la figure~\ref{fig:gantt} présente, semaine par semaine, l'avancement réel des trois lots et des activités transverses. Les lots se chevauchent, ce qui est normal dans un flux Kanban : une carte d'un lot peut être tirée dès qu'une place se libère, sans attendre la fin d'un autre lot.
+Une paire est écartée dès le premier test échoué, et la raison est mémorisée dans le détail de l'exécution : rien n'est écarté silencieusement. Le tableau~\ref{tab:elimination} donne les règles dans leur ordre d'évaluation, avec le résultat obtenu sur la paire de référence de la démonstration (TextilePro, qui cède des chutes de coton, et GreenBuild, qui cherche des fibres textiles recyclées).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Règles d'élimination et résultat sur la paire de référence.}
+\label{tab:elimination}
+\begin{tabularx}{\textwidth}{@{}p{3cm}Yp{3.4cm}@{}}
+\toprule
+\textbf{Raison enregistrée} & \textbf{Test} & \textbf{Paire de référence}\\
+\midrule
+\code{same\_company} & Surplus et besoin d'une même entreprise & Passé\\
+\code{material} & Similarité des matières sous le seuil \code{min\_material} & Passé (0,95)\\
+\code{hazard} & Matière dangereuse non acceptée par le besoin & Passé\\
+\code{spec} & Spécification de qualité hors des bornes & Passé (aucune)\\
+\code{date} & Fenêtres de disponibilité sans recouvrement & Passé\\
+\code{distance} & Distance supérieure au maximum du besoin (150~km ici) & Passé (17,1~km)\\
+\code{price} & Prix demandé supérieur au prix maximal du besoin & Passé (0,10 contre 0,30)\\
+\code{lot} & Lot minimal du fournisseur supérieur à la quantité échangée & Passé (100 contre 400~kg)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Un pré-filtrage par catégorie de matière et par état des annonces limite le nombre de paires évaluées. C'est la mesure de performance retenue (NF5) ; elle n'a pas fait l'objet d'un test de charge.
+
+\subsection{Étape 2 : score pondéré}
+
+Six scores compris entre 0 et 1 sont calculés pour chaque paire, chacun par une fonction pure du paquet \code{tools/}. Le score final est une somme pondérée normalisée :
+\begin{equation}
+S \;=\; \frac{\sum_{k\in K} w_k\,S_k}{\sum_{k\in K} w_k},
+\label{eq:score}
+\end{equation}
+où $K$ est l'ensemble des scores \emph{calculables} pour la paire. Un score non calculable (donnée manquante, ou absence de précédent pertinent) est ignoré et les poids restants sont renormalisés : l'absence d'une donnée ne pénalise ni ne favorise la paire. Le tableau~\ref{tab:criteres} définit les six critères et leurs poids par défaut.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Les six critères du score et leurs poids par défaut.}
+\label{tab:criteres}
+\begin{tabularx}{\textwidth}{@{}p{2.8cm}Yc@{}}
+\toprule
+\textbf{Score} & \textbf{Définition} & \textbf{Poids}\\
+\midrule
+Matière $S_m$ & Compatibilité experte si elle existe, sinon similarité de Wu-Palmer dans la taxonomie & 0,315\\
+Quantité $S_q$ & Part du besoin couverte : $\min(\text{surplus},\text{besoin})/\text{besoin}$ & 0,225\\
+Distance $S_d$ & $\max(0,\,1-d/d_{\max})$, avec $d$ calculée par la formule de Haversine & 0,135\\
+Dates $S_t$ & Part de la fenêtre du besoin couverte par la fenêtre de disponibilité & 0,090\\
+Impact $S_e$ & \COdeux{} net évité par kg, normalisé par le maximum de la catégorie & 0,135\\
+Précédents $\Sp$ & Raisonnement à partir de cas (section~\ref{sec:conc-precedents}) ; ignoré si aucun cas pertinent & 0,100\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Similarité de Wu-Palmer.} Pour deux matières $a$ et $b$ de la taxonomie, de plus petit ancêtre commun $c$, la similarité vaut \cite{wu1994}
+\[
+\mathrm{sim}(a,b)=\frac{2\,\mathrm{prof}(c)}{\mathrm{prof}(a)+\mathrm{prof}(b)} .
+\]
+Elle vaut 1 pour deux matières identiques, une valeur élevée pour deux matières proches dans l'arbre et 0 pour deux branches sans ancêtre commun. Une compatibilité experte prime toujours sur cette similarité : c'est ce qui a permis d'interdire, avec un score nul, une proposition absurde (gravats de béton pour un four verrier) que la seule proximité taxonomique aurait laissée passer.
+
+\paragraph{Distance.} La distance entre deux sites est la distance orthodromique (Haversine) entre les coordonnées des deux entreprises. Pour limiter la ré-identification, le portail n'en affiche jamais la valeur exacte, mais seulement une tranche (section~\ref{sec:divulgation}).
+
+\subsection{Exemple chiffré}
+
+Pour rendre le calcul concret, reprenons la paire de référence : 500~kg de chutes de coton offerts contre un besoin de 400~kg de fibres textiles recyclées, à 17,1~km. La base MAESTRI ne contient aucun cas textile : le critère des précédents est donc ignoré. Les cinq poids restants totalisent $0{,}9$ ; divisés par $0{,}9$, ils deviennent 0,35 ; 0,25 ; 0,15 ; 0,10 et 0,15. Le tableau~\ref{tab:exemple} détaille le calcul.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Calcul du score de la paire de référence.}
+\label{tab:exemple}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Critère} & \textbf{Valeur} & \textbf{Poids effectif} & \textbf{Contribution}\\
+\midrule
+Matière & 0,95 (règle experte coton $\to$ fibres recyclées) & 0,35 & 0,3325\\
+Quantité & $\min(500;400)/400=1$ & 0,25 & 0,2500\\
+Distance & $1-17{,}1/150=0{,}886$ & 0,15 & 0,1329\\
+Dates & 1 (besoin du jour 7 au jour 60, offre du jour 0 au jour 90) & 0,10 & 0,1000\\
+Impact & $1{,}860/1{,}862\approx 0{,}999$ & 0,15 & 0,1499\\
+\midrule
+\textbf{Score final} & & & \textbf{0,965}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le score de 0,965 dépasse le seuil minimal de 0,30 : la paire devient une opportunité. L'allocation attribue 400~kg à GreenBuild ; les 100~kg restants demeurent disponibles pour d'autres besoins.
+
+\subsection{Allocation et création des opportunités}
+
+Un même surplus peut convenir à plusieurs besoins dont la somme dépasse sa quantité. Deux méthodes d'allocation ont été comparées, comme le montre le tableau~\ref{tab:choix-allocation}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Comparatif des méthodes d'allocation d'un surplus.}
+\label{tab:choix-allocation}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}YY@{}}
+\toprule
+\textbf{Critère} & \textbf{Optimisation exacte (problème de transport)} & \textbf{Allocation gloutonne (retenue)}\\
+\midrule
+Qualité de la solution & Optimale pour l'objectif choisi & Bonne, non garantie optimale\\
+Explication à l'entreprise & Difficile (solution globale) & Simple : les meilleures paires d'abord\\
+Dépendance & Solveur à ajouter & Aucune\\
+Reproductibilité & Dépend du solveur & Totale (égalités tranchées par identifiant)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les paires retenues sont donc triées par score décroissant et les quantités sont attribuées de façon gloutonne ; l'optimisation exacte reste une perspective. La création est \emph{idempotente} : une contrainte d'unicité sur la paire interdit deux opportunités pour le même surplus et le même besoin, et une nouvelle exécution met à jour l'opportunité existante. Chaque exécution enregistre enfin un instantané de ses paramètres (\code{config\_snapshot}) afin de pouvoir être rejouée et comparée.
+
+\subsection{Explication en langage clair}
+
+Chaque opportunité porte une explication rédigée à partir du détail des scores : score global, quantité attribuée, valeur de chaque critère avec sa raison, critères non pris en compte faute de données, poids effectifs et remarques (par exemple l'absence de facteur de préparation pour une matière). Côté API, la liste \code{criteria\_used} indique quels critères sont réellement entrés dans le score.
+
+\subsection{Les poids : un choix a priori}
+\label{sec:poids}
+
+Les poids par défaut sont repris du cahier des charges initial (0,35 pour la matière, 0,25 pour la quantité, 0,15 pour la distance, 0,10 pour les dates et 0,15 pour l'impact), réduits de 10~\% pour faire place au sixième critère (0,10). Ils ne sont ni optimisés ni issus d'un jugement d'experts, faute de données pour le faire. Ils sont réglables sans toucher au code, figés dans chaque exécution, et leur influence est mesurée par une analyse de sensibilité (section~\ref{sec:sensibilite}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conception de l'estimation d'impact}
+\label{sec:impact}
+
+Le \COdeuxe{} évité est l'un des arguments d'un échange. Sa conception repose sur un modèle de calcul simple, une source de facteurs justifiée et une présentation honnête de l'incertitude.
+
+
+\subsection{Principe et modèle de calcul}
+
+Le \COdeuxe{} évité par un échange est une \emph{estimation} : il dépend de facteurs d'émission génériques et d'hypothèses de substitution. L'objectif est la traçabilité, chaque chiffre renvoyant à un facteur identifié, et l'honnêteté, avec une fourchette plutôt qu'une valeur unique. Pour une quantité $q$ (en kg) échangée sur une distance $d$ (en km), le \COdeuxe{} évité net vaut
+\begin{equation}
+\Delta\mathrm{CO}_2 \;=\; q\,\bigl(f_{\mathrm{vierge}}-f_{\mathrm{prép}}\bigr)\;-\;\frac{q}{1000}\,d\,f_{\mathrm{transport}} ,
+\label{eq:co2}
+\end{equation}
+où $f_{\mathrm{vierge}}$ est le facteur d'émission de la matière vierge remplacée (kg\,\COdeuxe{}/kg), $f_{\mathrm{prép}}$ celui de la préparation de la matière secondaire et $f_{\mathrm{transport}}$ celui du transport (kg\,\COdeuxe{} par tonne-kilomètre). Le calcul est effectué trois fois, avec les hypothèses basse, typique et haute, pour afficher une fourchette.
+
+\subsection{Sources et vérification}
+
+La source des facteurs a été choisie à l'issue d'un comparatif présenté au premier chapitre (tableau~\ref{tab:choix-facteurs}). 
+
+Chaque facteur enregistré porte sa feuille, sa cellule, sa version et sa fourchette. Un script (\code{scripts/verify\_factors.py}) relit chaque valeur dans le classeur d'origine et signale tout écart ; un test automatisé interdit qu'un échange renvoie à un facteur non référencé. La dernière version ajoute dix facteurs vérifiés de la même façon (acier, aluminium, verre, carton et film de polyéthylène, en matière vierge évitée et en recyclage), ce qui porte à neuf le nombre de matières vierges couvertes.
+
+\subsection{Exemple}
+
+Pour la paire de référence (400~kg de fibres textiles recyclées, 17,1~km), le calcul donne un \COdeuxe{} évité typique d'environ 744~kg, dans une fourchette de 371 à 1~117~kg. La fourchette est large parce que le facteur de la matière vierge est un \emph{proxy} : les fibres textiles recyclées sont assimilées à un isolant conventionnel évité, et aucun facteur de préparation n'existe pour le textile, ce que l'explication de l'opportunité signale.
+
+\begin{limite}
+Les facteurs sont britanniques et appliqués à la Tunisie ; certains sont des proxys signalés comme tels ; le modèle ne couvre ni l'usage ni la fin de vie et suppose que la matière recyclée remplace effectivement de la matière vierge. Ces chiffres sont donc toujours présentés comme des estimations avec leur fourchette, jamais comme une analyse de cycle de vie.
+\end{limite}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conception de la confidentialité}
+\label{sec:confidentialite}
+
+La confidentialité inter-entreprises est l'exigence qui décide de la crédibilité du projet (NF1 et NF2). Elle repose sur quatre mécanismes superposés, chacun couvert par des tests : les droits par modèle, les règles par enregistrement, la protection des champs et la divulgation progressive.
+
+\subsection{Choix du mode de partage de l'identité}
+
+Trois façons de gérer l'identité des entreprises ont été comparées. Le tableau~\ref{tab:choix-identite} les confronte aux deux besoins contradictoires d'une plateforme de symbiose : donner assez d'informations pour que l'échange soit crédible, et protéger les entreprises qui ne veulent pas exposer leurs flux.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Comparatif des modes de partage de l'identité.}
+\label{tab:choix-identite}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}YYY@{}}
+\toprule
+\textbf{Critère} & \textbf{Identité publique} & \textbf{Anonymat complet} & \textbf{Divulgation progressive (retenue)}\\
+\midrule
+Protection des flux d'une entreprise & Faible & Forte & Forte jusqu'à l'accord\\
+Crédibilité de l'offre & Forte & Faible & Croissante (secteur, région, puis identité)\\
+Possibilité de conclure & Directe & Nécessite un intermédiaire & Directe après accord\\
+Contrôle par l'entreprise & Aucun & Aucun & Plafond fixé par chaque annonce\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La divulgation progressive a été retenue : elle concilie la protection des données et la crédibilité de l'offre, conformément aux enseignements de l'état de l'art \cite{fraccascia2018}. Elle repose sur les mécanismes décrits ci-dessous.
+
+\subsection{Groupes et droits par modèle}
+
+Les entreprises externes sont des utilisateurs \emph{portail}. Trois groupes internes complètent le dispositif : \emph{EcoSymbio / User} (consultation), \emph{EcoSymbio / Manager} (référentiels, vérification, supervision) et \emph{EcoSymbio / Administrator} (accès global). Le tableau~\ref{tab:acl} résume les droits par modèle (C : créer, L : lire, M : modifier, S : supprimer).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Droits par modèle et par groupe.}
+\label{tab:acl}
+\begin{tabularx}{\textwidth}{@{}Ycccc@{}}
+\toprule
+\textbf{Modèle} & \textbf{Portail} & \textbf{User} & \textbf{Manager} & \textbf{Admin.}\\
+\midrule
+Surplus, besoin & CLM sur les siens & L & CLMS & CLMS\\
+Opportunité & L, réponse sur sa partie & L & CLMS & CLMS\\
+Échange & L sur les siens & L & CLMS & CLMS\\
+Matières, catégories & L & L & CLMS & CLMS\\
+Compatibilités, facteurs, configuration du moteur & aucun & L & CLMS & CLMS\\
+Exécutions du moteur & aucun & L & L & CLMS\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Règles par enregistrement et protection des champs}
+
+Des règles d'accès (\code{ir.rule}) complètent les droits : un utilisateur portail ne voit que les annonces de son entreprise et les opportunités où son entreprise est fournisseur ou receveuse. Les champs qui permettent d'identifier un partenaire (surplus, besoin, fournisseur, receveur, distance exacte, états des parties) sont réservés aux groupes internes : même un appel direct par RPC ne les renvoie pas à un utilisateur portail. Le portail n'affiche que des champs \emph{calculés} qui respectent le niveau de divulgation, et ses contrôleurs ne renvoient qu'une liste blanche de champs.
+
+\subsection{Divulgation progressive}
+\label{sec:divulgation}
+
+La divulgation progressive est le mécanisme qui permet à deux entreprises de commencer à discuter sans se connaître. La figure~\ref{fig:divulgation} en représente les étapes, et le tableau~\ref{tab:divulgation} précise ce que voit la contrepartie à chaque niveau.
 
 \begin{figure}[!htbp]
 \centering
-\resizebox{0.97\textwidth}{!}{%
-\begin{ganttchart}[
-  hgrid, vgrid={*1{draw=gray!40}},
-  x unit=1.9cm, y unit title=0.6cm, y unit chart=0.62cm,
-  title height=1, title label font=\scriptsize,
-  bar label font=\scriptsize, group label font=\scriptsize\bfseries,
-  bar/.append style={fill=eco!60},
-  group/.append style={fill=ecodark},
-  group right shift=0, group top shift=0.25, group height=0.3
-]{1}{5}
-\gantttitle{Novembre 2026}{4}\gantttitle{Déc.}{1} \\
-\gantttitle{2--8}{1}\gantttitle{9--15}{1}\gantttitle{16--22}{1}\gantttitle{23--29}{1}\gantttitle{30--6}{1} \\
-\ganttgroup{Lot 1 : moteur et impact}{1}{4} \\
-\ganttbar{Modèle de données, moteur, facteurs}{1}{1} \\
-\ganttbar{Précédents réels et évaluation}{1}{1} \\
-\ganttbar{Sensibilité des poids}{4}{4} \\
-\ganttgroup{Lot 2 : portail et intégration}{1}{4} \\
-\ganttbar{Portail entreprise}{1}{1} \ganttbar{}{4}{4} \\
-\ganttbar{Import CSV, API JSON, serveur MCP}{1}{2} \\
-\ganttbar{Notifications par e-mail}{4}{4} \\
-\ganttgroup{Lot 3 : pilotage et décision}{1}{5} \\
-\ganttbar{Tableau de bord d'impact, puis de pilotage}{1}{1} \ganttbar{}{4}{4} \\
-\ganttbar{Modules optionnels}{4}{4} \\
-\ganttbar{Résilience et aide à la décision}{5}{5} \\
-\ganttgroup{Transverse}{1}{5} \\
-\ganttbar{Corrections}{1}{2} \\
-\ganttbar{Documentation et rapport}{1}{1} \ganttbar{}{5}{5}
-\end{ganttchart}}
-\caption{Diagramme de Gantt réalisé, reconstitué à partir de l'historique Git.}
-\label{fig:gantt}
+\includegraphics[width=0.95\textwidth]{06_divulgation.pdf}
+\caption{Niveaux de divulgation, de l'annonce anonyme à l'identité complète.}
+\label{fig:divulgation}
 \end{figure}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Niveaux de divulgation de la contrepartie.}
+\label{tab:divulgation}
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}p{4.6cm}Y@{}}
+\toprule
+\textbf{Niveau} & \textbf{Déclencheur} & \textbf{Ce que voit la contrepartie}\\
+\midrule
+0 -- anonyme & Opportunité proposée & Matière, quantité, tranche de distance, grand secteur ; ni nom, ni ville\\
+1 -- profil & Intérêt exprimé par au moins une partie & Secteur précis, gouvernorat, statut vérifié\\
+2 -- identité & Accord des deux parties & Nom, contact, adresse\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le niveau effectif est le \emph{minimum} du niveau atteint par le workflow et des plafonds fixés par les deux annonces : une entreprise peut refuser de dépasser le niveau~1. Pour limiter la ré-identification, la distance n'est montrée qu'en tranches (moins de 25~km, 25 à 100~km, 100 à 300~km, plus de 300~km).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conception du pilotage}
+\label{sec:conc-resilience}
+\label{sec:dashboard}
+
+Le tableau de bord répond à trois questions d'un décideur : « qu'a accompli le réseau ? », « où est-il fragile ? » et « que faire ensuite ? ». Il est écrit comme une action cliente OWL, avec des graphiques Chart.js, et alimenté par un seul appel serveur (\code{ecosymbio.dashboard.get\_data}), avec un filtre de période (30 jours, 90 jours, 12 mois, depuis le début) et une impression PDF.
+
+\subsection{Une information révélée progressivement}
+
+La première version affichait toutes les informations sur une seule page, ce qui la rendait dense. La version livrée applique au tableau de bord le principe qui guide tout le projet : ne montrer d'abord que l'essentiel, et laisser l'utilisateur aller vers le détail. L'information est répartie en cinq onglets, décrits dans le tableau~\ref{tab:onglets}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Organisation du tableau de bord en onglets.}
+\label{tab:onglets}
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}Yp{4.2cm}@{}}
+\toprule
+\textbf{Onglet} & \textbf{Contenu} & \textbf{Question}\\
+\midrule
+Vue d'ensemble & Quatre indicateurs, \COdeuxe{} évité par mois avec fourchette, origine de l'impact, trois phrases « L'essentiel », trois actions prioritaires & Qu'a accompli le réseau ?\\
+Actions & Toutes les actions recommandées, repliables, avec justification et lien vers les fiches & Que faire ensuite ?\\
+Résilience & Couverture des approvisionnements et des débouchés, état des flux, points de défaillance unique, flux à surveiller, simulateur & Où le réseau est-il fragile ?\\
+Flux et territoires & Carte du réseau, masse par gouvernorat, flux entre secteurs, matières valorisées, offre et demande & Où et entre qui ?\\
+Moteur & Entonnoir de l'opportunité à l'échange, raisons d'élimination, qualité des estimations & Le moteur est-il fiable ?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trois règles de rigueur s'appliquent à tous les onglets : l'impact \emph{réalisé} (échanges confirmés par les deux parties) est séparé de l'impact \emph{prévu} ; chaque \COdeux{} garde sa fourchette ; un échange sans facteur d'émission n'est jamais compté comme zéro, il est exclu du total et signalé. Les agrégats ne contiennent aucun nom d'entreprise : les sites sont désignés par leur secteur, leur gouvernorat et un numéro.
+
+\subsection{Actions recommandées}
+
+Le tableau de bord ne se contente pas de décrire : il recommande, en s'appuyant notamment sur le modèle de résilience présenté à la section~\ref{sec:resilience}. Huit règles explicites, sans apprentissage, produisent une liste d'actions triée par priorité puis par impact en jeu. Chaque action est motivée par des chiffres et ouvre exactement les fiches qui la justifient. Le tableau~\ref{tab:actions} présente ces règles.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Règles des actions recommandées au facilitateur.}
+\label{tab:actions}
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}Y@{}}
+\toprule
+\textbf{Action} & \textbf{Déclencheur}\\
+\midrule
+Sécuriser un flux & Flux d'approvisionnement fragile\\
+Point de défaillance unique & Membre seul à assurer un flux fragile (une seule action par lien bilatéral)\\
+Relancer & Opportunité ouverte sans réponse depuis plus de 14 jours\\
+Faire confirmer & Échange prévu dont la date est dépassée de plus de 7 jours\\
+Encourager & Opportunité qui donnerait un second fournisseur à un flux mono-source\\
+Trouver un preneur & Surplus qui expire dans les 30 jours sans opportunité\\
+Réexaminer & Échange dont le bilan \COdeuxe{} estimé est négatif (le transport dépasse le gain)\\
+Recruter & Besoin actif sans aucune offre compatible\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Côté entreprise}
+
+Chaque entreprise dispose de son propre tableau de bord dans le portail, également accessible par la route \code{/me/summary} et l'outil MCP \code{get\_my\_summary}. Il montre l'état de \emph{ses} flux en nombres de partenaires et de secours, jamais leur identité, ainsi que ses six derniers mois, ses surplus qui expirent sans preneur et ses besoins sans offre. Une opportunité qui lui apporterait un second fournisseur porte un bandeau « Sécurise votre approvisionnement ». Une comparaison anonyme au réseau (tiers d'activité, médiane) n'apparaît que si au moins cinq membres ont réalisé un échange, pour qu'un agrégat ne puisse désigner personne.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \FloatBarrier
 \section*{Conclusion}
 
-Ce chapitre a identifié les acteurs et les besoins de la plateforme, puis les a organisés en un backlog de 26 user stories réparties en trois lots fonctionnels. La modélisation UML et l'architecture en couches donnent le cadre commun aux trois lots, dont la réalisation a suivi un flux Kanban continu. Les trois chapitres suivants détaillent chacun un lot, en commençant par le moteur d'appariement.
+Ce chapitre a présenté la conception de la plateforme : les cas d'utilisation et leurs descriptions, le modèle de données, l'architecture et les interfaces, puis la conception du moteur, de l'impact, de la confidentialité et du pilotage. Les choix les plus structurants (API et serveur MCP dédiés, allocation gloutonne, source des facteurs, divulgation progressive, mode d'envoi des e-mails) ont été justifiés par des comparatifs. Le chapitre suivant montre leur réalisation dans l'application, puis les tests et l'évaluation.

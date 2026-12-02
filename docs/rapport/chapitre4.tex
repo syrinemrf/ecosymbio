@@ -1,552 +1,493 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% CHAPITRE 4 : LOT 1 - MOTEUR ET IMPACT
+% CHAPITRE 4 : RÉALISATION, TESTS ET ÉVALUATION
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section*{Introduction}
 
-Le premier lot porte le cœur de la plateforme : les référentiels de matières, le moteur d'appariement explicable, le critère des précédents réels et l'estimation de l'impact environnemental. Ce chapitre présente les cartes du lot, leur spécification fonctionnelle, la conception du moteur et de ses critères, l'évaluation du critère fondé sur des données réelles, puis la réalisation dans le back-office et les tests.
+Ce chapitre montre la plateforme en fonctionnement, puis vérifie qu'elle tient ses promesses. Après un aperçu de l'organisation du code, nous suivons le parcours du gestionnaire dans le back-office, puis celui d'une entreprise dans le portail, sur un échange complet entre deux entreprises de la démonstration. Nous présentons ensuite les intégrations et les modules optionnels, les tests automatisés et le bilan de la validation. Toutes les captures proviennent d'une instance Odoo~17 chargée avec le jeu de démonstration : les entreprises et les chiffres affichés sont fictifs.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Cartes du lot}
+\section{Organisation du code}
 
-Le lot~1 regroupe les huit user stories du backlog qui concernent le calcul des opportunités et de leur impact. Le tableau~\ref{tab:lot1} les rappelle avec la carte Kanban qui les a réalisées.
+Avant de suivre les parcours dans l'application, il est utile de voir comment les couches de l'architecture se traduisent dans le code du module. Le tableau~\ref{tab:code} présente cette organisation ; les formules de calcul sont isolées dans un paquet sans dépendance à Odoo, ce qui permet de les tester et de les rejouer hors ligne.
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Cartes du lot 1 : moteur et impact.}
-\label{tab:lot1}
-\begin{tabularx}{\textwidth}{@{}lYL{4.6cm}@{}}
+\caption{Organisation du code du module \code{ecosymbio\_ai}.}
+\label{tab:code}
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}p{5.4cm}Y@{}}
 \toprule
-\textbf{ID} & \textbf{User story (résumé)} & \textbf{Carte réalisée}\\
+\textbf{Couche} & \textbf{Fichiers} & \textbf{Rôle}\\
 \midrule
-US-01 & Gérer la taxonomie des matières et leurs compatibilités & Cœur du module (03/11)\\
-US-02 & Régler les poids et les seuils sans modifier le code & Cœur du module (03/11)\\
-US-03 & Calculer les opportunités dès la publication & Cœur du module (03/11)\\
-US-04 & Comprendre pourquoi une opportunité est proposée & Cœur du module ; critères signalés (08/11)\\
-US-05 & Savoir pourquoi des paires sont écartées & Cœur du module (03/11)\\
-US-06 & Connaître l'impact estimé d'un échange & Facteurs traçables (03/11)\\
-US-07 & Gérer des facteurs d'émission sourcés & Facteurs traçables (03/11) ; dix facteurs ajoutés (02/12)\\
-US-08 & Tenir compte des échanges déjà documentés & Précédents réels (07/11)\\
+Données & \code{models/res\_partner.py}, \code{material*.py}, \code{listing.py}, \code{emission\_factor.py}, \code{precedent.py} & Entreprise, taxonomie, annonces, facteurs sourcés, échanges MAESTRI\\
+Formules pures & \code{tools/scoring.py}, \code{precedent.py}, \code{sensitivity.py}, \code{resilience.py} & Haversine, Wu-Palmer, scores, \COdeux{} net, précédents, sensibilité, résilience\\
+Moteur & \code{models/match\_run.py}, \code{engine\_config.py}, \code{impact.py} & Paires, éliminations, score, allocation, explication\\
+Workflow & \code{models/match.py}, \code{transaction.py} & Réponses des parties, divulgation, échange, confirmation\\
+Pilotage & \code{models/dashboard.py}, \code{resilience.py}, \code{static/src/dashboard/} & Agrégats, résilience, actions, simulation, interface OWL\\
+Interfaces & \code{controllers/portal.py}, \code{api.py}, \code{views/*.xml} & Portail, API JSON, vues du back-office\\
+Intégration & \code{models/listing\_import.py}, \code{notification.py} & Import CSV, notifications par e-mail\\
+Sécurité & \code{security/security.xml}, \code{ir.model.access.csv} & Groupes, règles par enregistrement, droits par modèle\\
+Tests & \code{tests/} & 174 tests du noyau (et 39 dans les modules optionnels)\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Spécification fonctionnelle}
+\section{Parcours du gestionnaire}
 
-\subsection{Diagramme de cas d'utilisation du lot}
+Le gestionnaire (facilitateur du réseau) travaille dans le back-office d'Odoo, depuis l'application \emph{EcoSymbio AI}. Son parcours suit l'ordre naturel du travail : préparer les référentiels, vérifier les entreprises, suivre le moteur et les opportunités, puis piloter le réseau.
 
-La figure~\ref{fig:uc-lot1} présente les cas d'utilisation du lot. Le gestionnaire paramètre le moteur et ses référentiels ; le moteur, acteur système, calcule les opportunités à chaque publication et lors d'une exécution planifiée ; l'entreprise consulte l'explication et l'impact des opportunités qui la concernent.
+\subsection{Préparer les référentiels}
+
+Avant toute mise en relation, le gestionnaire administre le catalogue des matières depuis le menu \emph{Configuration}. La liste des matières (figure~\ref{fig:a-materials}) montre chaque matière avec sa catégorie dans la taxonomie hiérarchique et son caractère dangereux.
 
 \begin{figure}[!htbp]
 \centering
-\resizebox{0.95\textwidth}{!}{%
-\begin{tikzpicture}
-  \node[uc] (a1) at (0,4.8) {Gérer les matières\\et les compatibilités};
-  \node[uc] (a2) at (0,3.3) {Gérer les facteurs d'émission};
-  \node[uc] (a3) at (0,1.8) {Paramétrer poids et seuils};
-  \node[uc] (a4) at (0,0.3) {Lancer un calcul et consulter\\les éliminations};
-  \node[uc] (b1) at (7.4,4.1) {Calculer les opportunités};
-  \node[uc] (b2) at (7.4,2.4) {Estimer l'impact (\COdeuxe{})};
-  \node[uc] (b3) at (7.4,0.6) {Consulter l'explication\\d'une opportunité};
-  \node[sysbox,fit=(a1)(a4)(b1)(b3),label={[font=\bfseries\color{ecodark}]above:Lot 1 -- moteur et impact}] {};
-  \acteur{ges}{(-5.4,2.5)}{Gestionnaire}
-  \acteur{mot}{(12.6,4.0)}{Moteur\\(système)}
-  \acteur{ent}{(12.6,0.4)}{Entreprise\\membre}
-  \foreach \u in {a1,a2,a3,a4} \draw[lien] (ges) -- (\u.west);
-  \draw[lien] (ges) -- (b3.north west);
-  \draw[lien] (mot) -- (b1.east);
-  \draw[lien] (ent) -- (b3.east);
-  \draw[inclut] (b1) -- node[right]{«include»} (b2);
-\end{tikzpicture}}
-\caption{Diagramme de cas d'utilisation du lot 1.}
-\label{fig:uc-lot1}
+\capture{a_materials.png}
+\caption{Back-office : catalogue des matières et leur place dans la taxonomie.}
+\label{fig:a-materials}
 \end{figure}
 
-\subsection{Descriptions textuelles}
-
-Les deux cas d'utilisation centraux du lot sont décrits ci-dessous : le calcul des opportunités, qui est le traitement principal, et la consultation de l'explication, qui est le point de contact avec l'entreprise.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Description du cas « Calculer les opportunités ».}
-\label{tab:uc-calcul}
-\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
-\hline
-\textbf{Élément} & \textbf{Description}\\ \hline
-Acteurs & Moteur (système) ; gestionnaire pour un calcul manuel\\ \hline
-Pré-conditions & Au moins un surplus et un besoin publiés par deux entreprises membres différentes.\\ \hline
-Post-conditions & Les opportunités retenues sont créées ou mises à jour ; l'exécution conserve ses paramètres et ses éliminations motivées.\\ \hline
-Scénario principal &
-\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
-  \item Une annonce est publiée, ou l'exécution planifiée démarre.
-  \item Le moteur pré-filtre les paires (surplus, besoin) compatibles par catégorie et par état.
-  \item Pour chaque paire, il applique les règles d'élimination et enregistre la raison du premier échec.
-  \item Pour chaque paire restante, il calcule les six scores, puis le score final pondéré.
-  \item Il trie les paires dont le score dépasse le seuil et alloue les quantités.
-  \item Il crée ou met à jour les opportunités et rédige leur explication.
-\end{enumerate}\end{minipage}\\ \hline
-Scénarios alternatifs &
-\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{itemize}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
-  \item Une donnée manque pour un critère : le critère est ignoré et les poids restants sont renormalisés.
-  \item La paire existe déjà : l'opportunité est mise à jour, jamais dupliquée.
-  \item Aucune paire ne dépasse le seuil : l'exécution est enregistrée sans opportunité.
-\end{itemize}\end{minipage}\\ \hline
-\end{tabular}
-\end{table}
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Description du cas « Consulter l'explication d'une opportunité ».}
-\label{tab:uc-explication}
-\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
-\hline
-\textbf{Élément} & \textbf{Description}\\ \hline
-Acteurs & Entreprise membre (portail), gestionnaire (back-office)\\ \hline
-Pré-conditions & L'opportunité concerne l'entreprise connectée, comme fournisseur ou comme receveur.\\ \hline
-Post-conditions & Aucune donnée n'est modifiée.\\ \hline
-Scénario principal &
-\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
-  \item L'utilisateur ouvre l'opportunité depuis la liste.
-  \item Le système affiche le score global et sa décomposition par critère, avec les poids effectifs.
-  \item Il affiche l'explication rédigée, la robustesse aux variations de poids et l'impact estimé en fourchette.
-  \item Il présente la contrepartie au niveau de divulgation courant.
-\end{enumerate}\end{minipage}\\ \hline
-Scénario alternatif & Un critère n'a pas été calculé : il est affiché comme « non pris en compte : données insuffisantes ».\\ \hline
-\end{tabular}
-\end{table}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Conception du moteur d'appariement}
-\label{sec:moteur}
-
-Le moteur traite chaque paire (surplus, besoin) en deux étapes, puis alloue les quantités et enregistre le résultat. La figure~\ref{fig:moteur} résume ce traitement ; chacune des étapes est détaillée ensuite.
+Les compatibilités expertes complètent la taxonomie. La figure~\ref{fig:a-compat} montre qu'une compatibilité porte un score et une source, et qu'un score nul peut \emph{interdire} un rapprochement que la seule proximité taxonomique aurait laissé passer (gravats de béton pour un four verrier, par exemple).
 
 \begin{figure}[!htbp]
 \centering
-\begin{tikzpicture}[
-  etape/.style={draw=eco,fill=ecolight,rounded corners=3pt,text width=4.2cm,minimum height=1cm,align=center,font=\small},
-  sortie/.style={draw=rouge!70,fill=rouge!6,rounded corners=3pt,text width=4cm,minimum height=0.9cm,align=center,font=\small},
-  fl/.style={-{Stealth[length=2.2mm]},thick,draw=ecodark}]
-  \node[etape] (e0) at (0,0) {Annonces publiées\\(surplus et besoins)};
-  \node[etape] (e1) at (0,-1.6) {Pré-filtrage\\(catégorie, état, entreprise)};
-  \node[etape] (e2) at (0,-3.2) {Étape 1 : éliminations dures};
-  \node[etape] (e3) at (0,-4.8) {Étape 2 : six scores\\et score pondéré};
-  \node[etape] (e4) at (0,-6.4) {Allocation gloutonne\\par score décroissant};
-  \node[etape] (e5) at (0,-8.0) {Création idempotente\\et explication};
-  \node[sortie] (s2) at (6.2,-3.2) {Paire écartée,\\raison enregistrée};
-  \node[sortie] (s3) at (6.2,-4.8) {Sous le seuil\\(\code{min\_score} = 0,30)};
-  \node[draw=grisbord,fill=grisfond,rounded corners=3pt,text width=4cm,align=center,font=\small] (s5) at (6.2,-8.0) {Instantané des paramètres\\(\code{config\_snapshot})};
-  \draw[fl] (e0) -- (e1); \draw[fl] (e1) -- (e2); \draw[fl] (e2) -- node[right,font=\scriptsize]{passe} (e3);
-  \draw[fl] (e3) -- node[right,font=\scriptsize]{$S \geq 0{,}30$} (e4); \draw[fl] (e4) -- (e5);
-  \draw[fl,draw=rouge] (e2) -- node[above,font=\scriptsize]{échec} (s2);
-  \draw[fl,draw=rouge] (e3) -- (s3);
-  \draw[fl,dashed,draw=black!50] (e5) -- (s5);
-\end{tikzpicture}
-\caption{Traitement du moteur d'appariement.}
-\label{fig:moteur}
+\capture{a_compat.png}
+\caption{Back-office : compatibilités expertes entre matières, avec leur score et leur justification.}
+\label{fig:a-compat}
 \end{figure}
 
-\subsection{Étape 1 : éliminations dures}
-
-Une paire est écartée dès le premier test échoué, et la raison est mémorisée dans le détail de l'exécution : rien n'est écarté silencieusement. Le tableau~\ref{tab:elimination} donne les règles dans leur ordre d'évaluation, avec le résultat obtenu sur la paire de référence de la démonstration (TextilePro, qui cède des chutes de coton, et GreenBuild, qui cherche des fibres textiles recyclées).
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Règles d'élimination et résultat sur la paire de référence.}
-\label{tab:elimination}
-\begin{tabularx}{\textwidth}{@{}p{3cm}Yp{3.4cm}@{}}
-\toprule
-\textbf{Raison enregistrée} & \textbf{Test} & \textbf{Paire de référence}\\
-\midrule
-\code{same\_company} & Surplus et besoin d'une même entreprise & Passé\\
-\code{material} & Similarité des matières sous le seuil \code{min\_material} & Passé (0,95)\\
-\code{hazard} & Matière dangereuse non acceptée par le besoin & Passé\\
-\code{spec} & Spécification de qualité hors des bornes & Passé (aucune)\\
-\code{date} & Fenêtres de disponibilité sans recouvrement & Passé\\
-\code{distance} & Distance supérieure au maximum du besoin (150~km ici) & Passé (17,1~km)\\
-\code{price} & Prix demandé supérieur au prix maximal du besoin & Passé (0,10 contre 0,30)\\
-\code{lot} & Lot minimal du fournisseur supérieur à la quantité échangée & Passé (100 contre 400~kg)\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Un pré-filtrage par catégorie de matière et par état des annonces limite le nombre de paires évaluées. C'est la mesure de performance retenue (NF5) ; elle n'a pas fait l'objet d'un test de charge.
-
-\subsection{Étape 2 : score pondéré}
-
-Six scores compris entre 0 et 1 sont calculés pour chaque paire, chacun par une fonction pure du paquet \code{tools/}. Le score final est une somme pondérée normalisée :
-\begin{equation}
-S \;=\; \frac{\sum_{k\in K} w_k\,S_k}{\sum_{k\in K} w_k},
-\label{eq:score}
-\end{equation}
-où $K$ est l'ensemble des scores \emph{calculables} pour la paire. Un score non calculable (donnée manquante, ou absence de précédent pertinent) est ignoré et les poids restants sont renormalisés : l'absence d'une donnée ne pénalise ni ne favorise la paire. Le tableau~\ref{tab:criteres} définit les six critères et leurs poids par défaut.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Les six critères du score et leurs poids par défaut.}
-\label{tab:criteres}
-\begin{tabularx}{\textwidth}{@{}p{2.8cm}Yc@{}}
-\toprule
-\textbf{Score} & \textbf{Définition} & \textbf{Poids}\\
-\midrule
-Matière $S_m$ & Compatibilité experte si elle existe, sinon similarité de Wu-Palmer dans la taxonomie & 0,315\\
-Quantité $S_q$ & Part du besoin couverte : $\min(\text{surplus},\text{besoin})/\text{besoin}$ & 0,225\\
-Distance $S_d$ & $\max(0,\,1-d/d_{\max})$, avec $d$ calculée par la formule de Haversine & 0,135\\
-Dates $S_t$ & Part de la fenêtre du besoin couverte par la fenêtre de disponibilité & 0,090\\
-Impact $S_e$ & \COdeux{} net évité par kg, normalisé par le maximum de la catégorie & 0,135\\
-Précédents $\Sp$ & Raisonnement à partir de cas (section~\ref{sec:precedents}) ; ignoré si aucun cas pertinent & 0,100\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\paragraph{Similarité de Wu-Palmer.} Pour deux matières $a$ et $b$ de la taxonomie, de plus petit ancêtre commun $c$, la similarité vaut \cite{wu1994}
-\[
-\mathrm{sim}(a,b)=\frac{2\,\mathrm{prof}(c)}{\mathrm{prof}(a)+\mathrm{prof}(b)} .
-\]
-Elle vaut 1 pour deux matières identiques, une valeur élevée pour deux matières proches dans l'arbre et 0 pour deux branches sans ancêtre commun. Une compatibilité experte prime toujours sur cette similarité : c'est ce qui a permis d'interdire, avec un score nul, une proposition absurde (gravats de béton pour un four verrier) que la seule proximité taxonomique aurait laissée passer.
-
-\paragraph{Distance.} La distance entre deux sites est la distance orthodromique (Haversine) entre les coordonnées des deux entreprises. Pour limiter la ré-identification, le portail n'en affiche jamais la valeur exacte, mais seulement une tranche (section~\ref{sec:divulgation}).
-
-\subsection{Exemple chiffré}
-
-Pour rendre le calcul concret, reprenons la paire de référence : 500~kg de chutes de coton offerts contre un besoin de 400~kg de fibres textiles recyclées, à 17,1~km. La base MAESTRI ne contient aucun cas textile : le critère des précédents est donc ignoré. Les cinq poids restants totalisent $0{,}9$ ; divisés par $0{,}9$, ils deviennent 0,35 ; 0,25 ; 0,15 ; 0,10 et 0,15. Le tableau~\ref{tab:exemple} détaille le calcul.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Calcul du score de la paire de référence.}
-\label{tab:exemple}
-\begin{tabular}{@{}llcc@{}}
-\toprule
-\textbf{Critère} & \textbf{Valeur} & \textbf{Poids effectif} & \textbf{Contribution}\\
-\midrule
-Matière & 0,95 (règle experte coton $\to$ fibres recyclées) & 0,35 & 0,3325\\
-Quantité & $\min(500;400)/400=1$ & 0,25 & 0,2500\\
-Distance & $1-17{,}1/150=0{,}886$ & 0,15 & 0,1329\\
-Dates & 1 (besoin du jour 7 au jour 60, offre du jour 0 au jour 90) & 0,10 & 0,1000\\
-Impact & $1{,}860/1{,}862\approx 0{,}999$ & 0,15 & 0,1499\\
-\midrule
-\textbf{Score final} & & & \textbf{0,965}\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Le score de 0,965 dépasse le seuil minimal de 0,30 : la paire devient une opportunité. L'allocation attribue 400~kg à GreenBuild ; les 100~kg restants demeurent disponibles pour d'autres besoins.
-
-\subsection{Allocation et création des opportunités}
-
-Les paires retenues sont triées par score décroissant (les égalités sont tranchées par identifiant, de façon reproductible) et les quantités sont attribuées de façon gloutonne. C'est une heuristique : une optimisation exacte, formulée comme un problème de transport, reste une extension. La création est \emph{idempotente} : une contrainte d'unicité sur la paire interdit deux opportunités pour le même surplus et le même besoin, et une nouvelle exécution met à jour l'opportunité existante. Chaque exécution enregistre enfin un instantané de ses paramètres (\code{config\_snapshot}) afin de pouvoir être rejouée et comparée.
-
-\subsection{Explication en langage clair}
-
-Chaque opportunité porte une explication rédigée à partir du détail des scores : score global, quantité attribuée, valeur de chaque critère avec sa raison, critères non pris en compte faute de données, poids effectifs et remarques (par exemple l'absence de facteur de préparation pour une matière). Côté API, la liste \code{criteria\_used} indique quels critères sont réellement entrés dans le score.
-
-\subsection{Les poids : un choix a priori}
-\label{sec:poids}
-
-Les poids par défaut sont repris du cahier des charges initial (0,35 pour la matière, 0,25 pour la quantité, 0,15 pour la distance, 0,10 pour les dates et 0,15 pour l'impact), réduits de 10~\% pour faire place au sixième critère (0,10). Ils ne sont ni optimisés ni issus d'un jugement d'experts, faute de données pour le faire. Ils sont réglables sans toucher au code, figés dans chaque exécution, et leur influence est mesurée par une analyse de sensibilité (section~\ref{sec:sensibilite}).
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Le critère des précédents réels}
-\label{sec:precedents}
-
-\subsection{Idée et données}
-
-Un rapprochement est plausible si un échange \emph{déjà documenté} a relié des déchets et des secteurs proches. Le critère $\Sp$ applique donc un raisonnement à partir de cas \cite{aamodt1994} à la base MAESTRI \cite{evans2017} : 425 lignes d'échanges chargées, dont 199 exploitables (code de déchet et secteurs connus), regroupées en 43 cas dont 37 exploitables. Le fichier \code{precedents.csv} est dérivé du classeur d'origine par un script, sans modification des lignes, et reste sous licence CC~BY-SA~4.0.
-
-\subsection{Méthode}
-
-\paragraph{Similarité de codes.} Le code européen de déchet (EWC, trois niveaux de 2, 4 et 6 chiffres) et le code d'activité NACE (2, 3 et 4 chiffres) sont comparés par leur préfixe commun, niveau par niveau. Deux codes identiques valent 1 ; deux codes d'un même chapitre ne valent qu'un tiers.
-
-\paragraph{Poids d'un échange documenté.} Pour une requête (code EWC du surplus, secteur du fournisseur, secteur candidat receveur), chaque échange documenté $k$ reçoit le poids
-\[
-w_k=\mathrm{sim}_{\mathrm{EWC}}\times\mathrm{sim}_{\mathrm{rec}}\times\bigl(\lambda+(1-\lambda)\,\mathrm{sim}_{\mathrm{don}}\bigr),\qquad \lambda=0{,}5 .
-\]
-Le secteur du donneur compte donc, sans être éliminatoire. Les échanges d'un même cas n'étant pas indépendants, seul le meilleur échange par cas est retenu.
-
-\paragraph{Score.} La valeur d'un secteur receveur est la somme de ses poids par cas, à laquelle s'ajoute $\alpha$ fois sa part parmi les receveurs observés (un \emph{a priori} de popularité, $\alpha=1$). Le score $\Sp$ est cette valeur divisée par la meilleure valeur connue. S'il n'existe aucun cas pertinent, la fonction renvoie « pas de valeur » et le moteur ignore le critère : l'absence de précédent ne prouve pas l'incompatibilité, car la bibliothèque est petite et européenne.
-
-\subsection{Protocole d'évaluation}
-
-L'évaluation est une validation croisée \emph{leave-one-case-out} : pour chaque échange de test, on retire du corpus tous les échanges du même cas, on masque son receveur et on demande au critère de classer les secteurs candidats ; on mesure le rang du receveur réel. Le jeu de test compte 190 échanges répartis en 36 cas. Les métriques sont le Hit@$k$ et le rang réciproque moyen (MRR) \cite{voorhees1999}, calculés à trois niveaux de finesse du code NACE. Les intervalles de confiance à 95~\% sont obtenus par \emph{bootstrap} par cas \cite{efron1993}. Quatre références servent de comparaison : le hasard, la popularité du secteur receveur, la correspondance exacte du code EWC et la correspondance au chapitre EWC.
-
-\subsection{Résultats}
-
-Le tableau~\ref{tab:resultats} présente les résultats au niveau le plus fin (classe NACE à 4 chiffres, 63 secteurs candidats). La version retenue y est comparée aux références et à la première conception, abandonnée.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Résultats au niveau « classe » NACE (190 échanges, 36 cas). Entre crochets : intervalle de confiance à 95~\%.}
-\label{tab:resultats}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-\textbf{Méthode} & \textbf{Hit@1} & \textbf{Hit@3} & \textbf{Hit@10} & \textbf{MRR}\\
-\midrule
-Hasard (analytique) & 0,016 & 0,048 & 0,159 & 0,075\\
-\textbf{$\Sp$ (version retenue)} & 0,174 & 0,258 & 0,374 & \textbf{0,249} [0,191 ; 0,304]\\
-Popularité & 0,155 & 0,302 & 0,451 & 0,244 [0,182 ; 0,319]\\
-EWC exact & 0,171 & 0,307 & 0,478 & 0,265 [0,207 ; 0,338]\\
-EWC au chapitre & 0,147 & 0,242 & 0,522 & 0,249 [0,197 ; 0,308]\\
-Première conception (« OU bruité ») & 0,087 & 0,220 & 0,412 & 0,190 [0,155 ; 0,227]\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-La figure~\ref{fig:mrr} représente ces mêmes MRR avec leurs intervalles de confiance, ce qui rend visible le recouvrement entre la version retenue et les références de fréquence.
+Les facteurs d'émission (figure~\ref{fig:a-factors}) portent leur type, leur matière, leurs valeurs basse, typique et haute, leur source, leur version et un indicateur de validation.
 
 \begin{figure}[!htbp]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-  xbar,width=0.86\textwidth,height=6.2cm,
-  xlabel={MRR (classe NACE) ; barres d'erreur : IC à 95~\%},
-  xmin=0,xmax=0.40,
-  symbolic y coords={r1,r2,r3,r4,r5,r6},
-  ytick=data,yticklabels={Hasard,Première conception,Popularité,EWC au chapitre,$S_p$ retenu,EWC exact},y dir=reverse,
-  xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
-  scaled x ticks=false,
-  bar width=9pt,
-  xmajorgrids,grid style={dotted,grisbord},
-  enlarge y limits=0.12]
-\addplot+[draw=none,fill=eco,error bars/.cd,x dir=both,x explicit]
-  coordinates {
-    (0.075,r1) += (0,0) -= (0,0)
-    (0.190,r2) += (0.037,0) -= (0.035,0)
-    (0.244,r3) += (0.075,0) -= (0.062,0)
-    (0.249,r4) += (0.059,0) -= (0.052,0)
-    (0.249,r5) += (0.055,0) -= (0.058,0)
-    (0.265,r6) += (0.073,0) -= (0.058,0)
-  };
-\end{axis}
-\end{tikzpicture}
-\caption{MRR au niveau classe : le critère bat nettement le hasard mais recouvre les références de fréquence.}
-\label{fig:mrr}
+\capture{a_factors.png}
+\caption{Back-office : facteurs d'émission sourcés (DESNZ, édition 2026) et leur fourchette.}
+\label{fig:a-factors}
 \end{figure}
 
-Le constat se maintient aux niveaux plus grossiers de la nomenclature, comme le montre le tableau~\ref{tab:niveaux}.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{MRR selon le niveau de finesse du code NACE.}
-\label{tab:niveaux}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-\textbf{Niveau} & \textbf{Candidats} & \textbf{Couverture} & \textbf{Hasard} & \textbf{$\Sp$ [IC 95~\%]} & \textbf{Écart à la meilleure réf.\ [IC]}\\
-\midrule
-Classe (4) & 63 & 71~\% & 0,075 & 0,249 [0,191 ; 0,304] & $-0{,}016$ [$-0{,}060$ ; $+0{,}015$]\\
-Groupe (3) & 47 & 82~\% & 0,094 & 0,306 [0,248 ; 0,356] & $-0{,}006$ [$-0{,}047$ ; $+0{,}029$]\\
-Division (2) & 26 & 91~\% & 0,148 & 0,485 [0,421 ; 0,545] & $+0{,}024$ [$-0{,}014$ ; $+0{,}059$]\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{apport}[Lecture des résultats]
-Le critère $\Sp$ fait nettement mieux que le hasard, à tous les niveaux. En revanche, il fait \emph{jeu égal} avec les références de fréquence : les trois écarts ont un intervalle de confiance qui contient zéro, donc aucun gain n'est démontré. Deux faits sont rapportés tels quels : la première conception était moins bonne (MRR 0,190), et la version retenue a été choisie après avoir vu ce résultat ; son MRR n'est donc pas une estimation parfaitement indépendante. Les constantes $\lambda$ et $\alpha$, elles, ont été fixées avant toute mesure.
-\end{apport}
-
-\subsection{Ablations}
-
-Pour savoir quelles composantes du critère comptent, chacune a été retirée à tour de rôle, et les constantes ont été modifiées. Le tableau~\ref{tab:ablation} donne le MRR obtenu au niveau classe pour chaque variante.
-
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Ablations et variations des constantes (MRR au niveau classe).}
-\label{tab:ablation}
-\begin{tabular}{@{}lc@{\qquad}lc@{}}
-\toprule
-\textbf{Variante} & \textbf{MRR} & \textbf{Variante} & \textbf{MRR}\\
-\midrule
-Version retenue ($\lambda=0{,}5$, $\alpha=1$) & 0,249 & Sans a priori ($\alpha=0$) & 0,235\\
-Sans lissage hiérarchique & 0,263 & $\alpha=0{,}5$ & 0,243\\
-Sans lissage EWC & 0,239 & $\alpha=2$ & 0,254\\
-Sans lissage NACE & 0,266 & $\alpha=4$ & 0,263\\
-Sans secteur donneur & 0,260 & $\lambda=0{,}25$ & 0,248\\
-Sans code EWC (secteurs seuls) & 0,227 & $\lambda=0{,}75$ & 0,251\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Aucune variante ne se détache : les écarts, de 0,01 à 0,04, sont inférieurs à la largeur des intervalles de confiance. Le plus net est la baisse observée sans code EWC (0,227) : l'information sur le déchet compte plus que celle sur le secteur.
-
-\begin{limite}
-Le corpus est petit (199 échanges exploitables), européen et ne contient aucun échange textile ; il ne contient que des échanges \emph{réussis}, jamais de refus. Les codes EWC ont été vérifiés sur une transcription, la source officielle n'étant pas accessible depuis l'environnement de travail. Le critère est donc un \emph{a priori} raisonné et traçable, pas une preuve de supériorité ; c'est pourquoi son poids reste faible (0,10).
-\end{limite}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Pourquoi ce n'est pas du \emph{machine learning}}
-\label{sec:pourquoi-pas-ml}
-
-Le moteur d'EcoSymbio AI est un moteur de règles pondérées complété par un raisonnement à partir de cas. Ce n'est pas un modèle appris sur des données, et quatre raisons motivent ce choix :
-
-\begin{enumerate}
-  \item \textbf{Pas de données étiquetées.} Un apprentissage supervisé suppose des exemples de paires acceptées \emph{et} refusées. Le seul corpus d'échanges réels disponible ne contient que des échanges réussis et aucune entreprise tunisienne ; la littérature souligne la difficulté de collecter de telles données \cite{zhao2025}.
-  \item \textbf{Aucun gain démontré.} Le critère fondé sur des cas fait mieux que le hasard mais pas mieux que de simples fréquences : rien ne justifie empiriquement un modèle plus complexe.
-  \item \textbf{Explicabilité.} Une entreprise doit pouvoir lire, critère par critère, pourquoi une paire lui est proposée ; une somme pondérée avec éliminations motivées l'offre par construction \cite{zhang2020xrec}.
-  \item \textbf{L'impact n'en serait pas meilleur.} Les estimations de \COdeuxe{} dépendent de facteurs publiés, pas d'un modèle.
-\end{enumerate}
-
-Le chemin d'évolution est clair : lorsque la plateforme aura collecté de vraies réponses d'entreprises, les poids pourront être \emph{appris} à partir de ces décisions, sous le contrôle des outils de sensibilité déjà présents.
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Estimation de l'impact environnemental}
-\label{sec:impact}
-
-\subsection{Principe et modèle de calcul}
-
-Le \COdeuxe{} évité par un échange est une \emph{estimation} : il dépend de facteurs d'émission génériques et d'hypothèses de substitution. L'objectif est la traçabilité, chaque chiffre renvoyant à un facteur identifié, et l'honnêteté, avec une fourchette plutôt qu'une valeur unique. Pour une quantité $q$ (en kg) échangée sur une distance $d$ (en km), le \COdeuxe{} évité net vaut
-\begin{equation}
-\Delta\mathrm{CO}_2 \;=\; q\,\bigl(f_{\mathrm{vierge}}-f_{\mathrm{prép}}\bigr)\;-\;\frac{q}{1000}\,d\,f_{\mathrm{transport}} ,
-\label{eq:co2}
-\end{equation}
-où $f_{\mathrm{vierge}}$ est le facteur d'émission de la matière vierge remplacée (kg\,\COdeuxe{}/kg), $f_{\mathrm{prép}}$ celui de la préparation de la matière secondaire et $f_{\mathrm{transport}}$ celui du transport (kg\,\COdeuxe{} par tonne-kilomètre). Le calcul est effectué trois fois, avec les hypothèses basse, typique et haute, pour afficher une fourchette.
-
-\subsection{Sources et vérification}
-
-Les facteurs proviennent des facteurs de conversion des gaz à effet de serre du gouvernement britannique, édition 2026 \cite{desnz2026}. Chaque facteur enregistré porte sa feuille, sa cellule, sa version et sa fourchette. Un script (\code{scripts/verify\_factors.py}) relit chaque valeur dans le classeur d'origine et signale tout écart ; un test automatisé interdit qu'un échange renvoie à un facteur non référencé. La dernière version ajoute dix facteurs vérifiés de la même façon (acier, aluminium, verre, carton et film de polyéthylène, en matière vierge évitée et en recyclage), ce qui porte à neuf le nombre de matières vierges couvertes.
-
-\subsection{Exemple}
-
-Pour la paire de référence (400~kg de fibres textiles recyclées, 17,1~km), le calcul donne un \COdeuxe{} évité typique d'environ 744~kg, dans une fourchette de 371 à 1~117~kg. La fourchette est large parce que le facteur de la matière vierge est un \emph{proxy} : les fibres textiles recyclées sont assimilées à un isolant conventionnel évité, et aucun facteur de préparation n'existe pour le textile, ce que l'explication de l'opportunité signale.
-
-\begin{limite}
-Les facteurs sont britanniques et appliqués à la Tunisie ; certains sont des proxys signalés comme tels ; le modèle ne couvre ni l'usage ni la fin de vie et suppose que la matière recyclée remplace effectivement de la matière vierge. Ces chiffres sont donc toujours présentés comme des estimations avec leur fourchette, jamais comme une analyse de cycle de vie.
-\end{limite}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Réalisation}
-
-Cette section présente les écrans du back-office qui réalisent le lot~1. Toutes les captures proviennent de l'instance de développement chargée avec le jeu de démonstration : les entreprises et les chiffres affichés sont fictifs.
-
-\subsection{Référentiels et paramètres du moteur}
-
-Le gestionnaire administre le catalogue des matières depuis le menu \emph{Configuration}. La fiche d'une matière (figure~\ref{fig:bo-material}) indique son code, sa catégorie, si elle est dangereuse et, lorsque l'assistant de qualification est installé, ses synonymes en français et en anglais.
+Enfin, les paramètres du moteur sont réunis dans un enregistrement de configuration (figure~\ref{fig:a-config}) : les six poids, le score minimal de publication et le déclenchement du calcul à chaque publication.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{bo_material.png}
-\caption{Back-office : fiche d'une matière du catalogue (calcin de verre) et ses synonymes.}
-\label{fig:bo-material}
-\end{figure}
-
-Les paramètres du moteur sont réunis dans un enregistrement de configuration. La figure~\ref{fig:bo-config} montre la configuration par défaut : les six poids et le score minimal de publication.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\textwidth]{bo_config.png}
+\capture{a_config.png}[0.25\textheight]
 \caption{Back-office : paramètres du moteur (poids des six critères, score minimal de 0,30).}
-\label{fig:bo-config}
+\label{fig:a-config}
 \end{figure}
 
-\subsection{Facteurs d'émission}
+\subsection{Vérifier les entreprises membres}
 
-La liste des facteurs d'émission (figure~\ref{fig:bo-factors}) affiche, pour chaque facteur, son type (préparation, matière vierge remplacée, transport), sa matière, ses valeurs basse, typique et haute, sa source et sa version, ainsi qu'un indicateur de validation.
+Les entreprises sont des partenaires Odoo. Le menu \emph{Entreprises} les liste, et la fiche de chacune porte un onglet EcoSymbio (figure~\ref{fig:a-partner}) : statut de membre, entreprise vérifiée, notifications par e-mail, secteur, activité, code NACE, gouvernorat et coordonnées géographiques. Le bouton « M'envoyer un e-mail de test », réservé aux gestionnaires, affiche le résultat réel du serveur d'envoi.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{bo_factors.png}
-\caption{Back-office : facteurs d'émission sourcés (DESNZ, édition 2026) avec leur fourchette.}
-\label{fig:bo-factors}
+\capture{a_partner.png}
+\caption{Back-office : fiche de l'entreprise GreenBuild et son onglet EcoSymbio.}
+\label{fig:a-partner}
 \end{figure}
 
-\subsection{Opportunités calculées}
+\subsection{Suivre le moteur et les opportunités}
 
-La liste des opportunités ouvertes (figure~\ref{fig:bo-matches}) donne pour chacune le surplus, le besoin, la quantité allouée, le score final et l'impact estimé en fourchette. On y remarque une opportunité dont le bilan \COdeuxe{} typique est négatif : le tableau de bord la signalera au lieu de l'additionner discrètement (chapitre~\ref{chap:lot3}).
+Chaque publication d'annonce déclenche une exécution du moteur, complétée par une exécution planifiée. La fiche d'une exécution (figure~\ref{fig:a-run}) indique son déclencheur, le nombre de paires évaluées, éliminées et retenues, et détaille les paires éliminées par règle et l'instantané des paramètres utilisés, ce qui permet de rejouer et de comparer les calculs. L'exécution présentée a été déclenchée par la publication d'un surplus de chutes de laine par TextilePro : 50 des 54 paires évaluées ont été éliminées, chacune avec sa raison, et aucune nouvelle opportunité n'a été créée : l'écran rend ce résultat visible au lieu de le taire.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{bo_matches.png}
+\capture{a_run.png}
+\caption{Back-office : détail d'une exécution du moteur (éliminations par règle, paramètres figés).}
+\label{fig:a-run}
+\end{figure}
+
+La liste des opportunités ouvertes (figure~\ref{fig:a-matches}) donne pour chacune le surplus, le besoin, la quantité allouée, le score final et l'impact estimé en fourchette. L'une d'elles a un bilan \COdeuxe{} typique négatif : le tableau de bord la signalera au lieu de l'additionner discrètement.
+
+\begin{figure}[!htbp]
+\centering
+\capture{a_matches.png}[0.3\textheight]
 \caption{Back-office : opportunités ouvertes, score et \COdeuxe{} évité en fourchette.}
-\label{fig:bo-matches}
+\label{fig:a-matches}
 \end{figure}
 
-La fiche d'une opportunité (figure~\ref{fig:bo-match}) détaille les parties, l'échange envisagé, la tranche de distance, la fourchette d'impact et tous les scores, y compris la liste des critères réellement utilisés et la robustesse aux variations de poids.
+La fiche d'une opportunité (figure~\ref{fig:a-match}) réunit les parties, l'échange envisagé, la tranche de distance, la fourchette d'impact et tous les scores, y compris la liste des critères réellement utilisés et la robustesse aux variations de poids.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{bo_match.png}
-\caption{Back-office : fiche de l'opportunité de référence (TextilePro vers GreenBuild, score 0,97).}
-\label{fig:bo-match}
+\capture{a_match.png}
+\caption{Back-office : fiche de l'opportunité OPP/113 entre TextilePro et GreenBuild (score 0,97).}
+\label{fig:a-match}
+\end{figure}
+
+Lorsque les deux parties se sont mises d'accord, l'échange apparaît dans le menu \emph{Échanges}. Sa fiche (figure~\ref{fig:a-trx}) rappelle l'opportunité d'origine, les deux parties, la quantité, la valeur convenue, la distance, les dates et l'impact estimé.
+
+\begin{figure}[!htbp]
+\centering
+\capture{a_trx.png}
+\caption{Back-office : fiche d'un échange réalisé et son impact estimé.}
+\label{fig:a-trx}
+\end{figure}
+
+\subsection{Analyser et piloter le réseau}
+
+Pour l'analyse détaillée, le gestionnaire dispose des vues graphiques et des tableaux croisés standard d'Odoo, appliqués à l'impact réalisé et au pipeline des opportunités (figure~\ref{fig:a-analyse}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}\centering
+\capture[\textwidth]{a_impact.png}
+\caption{Matière détournée par matière offerte}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}\centering
+\capture[\textwidth]{a_pipeline.png}
+\caption{Pipeline des opportunités par état}
+\end{subfigure}
+\caption{Back-office : analyses détaillées de l'impact réalisé et du pipeline.}
+\label{fig:a-analyse}
+\end{figure}
+
+Le tableau de bord de pilotage est l'écran de décision. Son onglet « Vue d'ensemble » (figure~\ref{fig:dash-vue}) tient sur un écran : \COdeuxe{} évité avec sa fourchette, matière détournée, valeur récupérée et indice de résilience, puis la tendance mensuelle, l'origine de l'impact par matière, trois phrases de synthèse et les trois actions les plus urgentes.
+
+\begin{figure}[!htbp]
+\centering
+\capture{dash_overview.png}[0.5\textheight]
+\caption{Tableau de bord de pilotage : onglet « Vue d'ensemble ».}
+\label{fig:dash-vue}
+\end{figure}
+
+L'onglet « Actions » (figure~\ref{fig:dash-actions}) liste toutes les actions recommandées. Chacune affiche sa priorité et son impact en jeu ; la première est dépliée pour montrer sa justification, la référence qui la fonde et le bouton qui ouvre les fiches concernées.
+
+\begin{figure}[!htbp]
+\centering
+\capture{dash_actions.png}[0.5\textheight]
+\caption{Tableau de bord de pilotage : onglet « Actions ».}
+\label{fig:dash-actions}
+\end{figure}
+
+L'onglet « Résilience » (figure~\ref{fig:dash-resilience}) indique la part de la masse reçue qui dispose d'une alternative, l'état des flux et les points de défaillance unique. Son simulateur montre ici que le départ du site métallurgique de Ben Arous ferait perdre environ 10,8~t d'approvisionnement, soit 87,7~t de \COdeuxe{} évité menacé, sans qu'aucun secours publié ne puisse les reprendre (taux de reprise nul).
+
+\begin{figure}[!htbp]
+\centering
+\capture{dash_resilience.png}[0.55\textheight]
+\caption{Tableau de bord de pilotage : onglet « Résilience » et simulateur de départ d'un membre.}
+\label{fig:dash-resilience}
+\end{figure}
+
+Les deux derniers onglets situent et contrôlent : « Flux et territoires » montre la carte des sites et des échanges, la masse par gouvernorat et les flux entre secteurs ; « Moteur » rend le moteur transparent, de l'opportunité à l'échange (figure~\ref{fig:dash-autres}). Le fond de carte dérive de geoBoundaries \cite{runfola2020}, sous licence ODbL, avec attribution.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}\centering
+\capture[\textwidth]{dash_flux.png}[0.45\textheight]
+\caption{Flux et territoires}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}\centering
+\capture[\textwidth]{dash_moteur.png}[0.45\textheight]
+\caption{Moteur}
+\end{subfigure}
+\caption{Tableau de bord de pilotage : onglets « Flux et territoires » et « Moteur ».}
+\label{fig:dash-autres}
 \end{figure}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Tests et validation du lot}
+\FloatBarrier
+\section{Parcours de l'entreprise}
 
-\subsection{Tests automatisés}
+Le parcours de l'entreprise est présenté sur un échange complet de la démonstration : TextilePro, un atelier de confection, propose des chutes de coton ; GreenBuild, un fabricant d'isolants biosourcés, cherche des fibres textiles recyclées. Les deux entreprises n'utilisent que le portail.
 
-Les formules du lot sont des fonctions pures, ce qui permet de les tester sur des cas calculés à la main. Le tableau~\ref{tab:tests-lot1} présente les fichiers de tests concernés.
+\subsection{Connexion et accueil}
+
+L'entreprise se connecte avec le compte portail qui lui a été attribué. La page de connexion et l'accueil du portail portent l'identité visuelle d'EcoSymbio ; l'accueil donne accès à l'espace EcoSymbio (figure~\ref{fig:e-accueil}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[b]{0.36\textwidth}\centering
+\capture[\textwidth]{e_login_c.png}
+\caption{Connexion}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.6\textwidth}\centering
+\capture[\textwidth]{e_home.png}
+\caption{Accueil du portail}
+\end{subfigure}
+\caption{Portail : connexion et accueil de l'entreprise TextilePro.}
+\label{fig:e-accueil}
+\end{figure}
+
+\subsection{Tableau de bord de l'entreprise}
+
+Le tableau de bord de l'entreprise (figure~\ref{fig:e-dashboard}) affiche ses compteurs, la sécurité de ses approvisionnements, ses six derniers mois, sa position anonyme dans le réseau et l'impact de ses échanges réalisés. Chez GreenBuild, il signale que l'approvisionnement en copeaux de bois dépend d'un seul fournisseur, sans secours : l'entreprise le sait sans apprendre qui est ce fournisseur.
+
+\begin{figure}[!htbp]
+\centering
+\capture{e_dashboard_gb.png}[0.5\textheight]
+\caption{Portail : tableau de bord de l'entreprise GreenBuild.}
+\label{fig:e-dashboard}
+\end{figure}
+
+\subsection{Déclarer un surplus}
+
+Pour déclarer un surplus, l'entreprise ouvre « Mes annonces » puis « Nouveau surplus ». Le formulaire (figure~\ref{fig:e-surplus}) reprend les champs du cas d'utilisation ; lorsque l'assistant de qualification est installé, une description libre (ici « chutes de laine de notre atelier de tricotage ») suffit pour obtenir une suggestion de matière expliquée.
+
+\begin{figure}[!htbp]
+\centering
+\capture[0.8\textwidth]{e_new_surplus.png}[0.55\textheight]
+\caption{Portail : déclaration d'un surplus de chutes de laine, avec suggestion de matière.}
+\label{fig:e-surplus}
+\end{figure}
+
+Après « Enregistrer et publier », l'annonce apparaît en tête de la liste avec le statut « Publiée » (figure~\ref{fig:e-listings}) et le moteur calcule aussitôt les opportunités.
+
+\begin{figure}[!htbp]
+\centering
+\capture{e_surplus_published.png}[0.45\textheight]
+\caption{Portail : liste des annonces de TextilePro après publication.}
+\label{fig:e-listings}
+\end{figure}
+
+\subsection{Importer des annonces}
+
+Une entreprise équipée d'un autre ERP peut importer ses annonces depuis un fichier CSV (figure~\ref{fig:e-import}). Après « Vérifier le fichier », un aperçu ligne par ligne indique ce qui sera importé ; ici, une ligne est rejetée parce que sa matière est inconnue du catalogue, et rien n'est écrit tant que l'entreprise n'a pas confirmé.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}\centering
+\capture[\textwidth]{e_import.png}
+\caption{Choix du fichier}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}\centering
+\capture[\textwidth]{e_import_preview.png}
+\caption{Aperçu avant confirmation}
+\end{subfigure}
+\caption{Portail : import d'annonces depuis un fichier CSV.}
+\label{fig:e-import}
+\end{figure}
+
+\subsection{Répondre à une opportunité}
+
+La liste des opportunités montre, pour chacune, la matière, la quantité, la contrepartie au niveau de divulgation courant, le score et le statut. La page d'une opportunité (figure~\ref{fig:e-opp}) est le lieu de l'explicabilité : décomposition du score par critère, critère non pris en compte faute de données, robustesse aux variations de poids, explication rédigée, impact estimé en fourchette, contrepartie anonyme et boutons de réponse.
+
+\begin{figure}[!htbp]
+\centering
+\capture[0.85\textwidth]{e_opp_level0.png}[0.55\textheight]
+\caption{Portail : opportunité OPP/113 vue par TextilePro, avant toute réponse.}
+\label{fig:e-opp}
+\end{figure}
+
+La divulgation progressive se lit dans l'encadré « Contrepartie », réponse après réponse (figure~\ref{fig:e-divulgation}). Avant toute réponse, TextilePro ne voit qu'une entreprise anonyme du secteur de la construction. Dès que TextilePro se dit intéressée, GreenBuild voit son profil sectoriel. Lorsque les deux ont accepté, l'identité et le contact apparaissent, et l'échange est créé.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.325\textwidth}\centering
+\capture[\textwidth]{crop_level0.png}
+\caption{Niveau 0 : anonyme (vue de TextilePro)}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.325\textwidth}\centering
+\capture[\textwidth]{crop_level1.png}
+\caption{Niveau 1 : profil sectoriel (vue de GreenBuild)}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.325\textwidth}\centering
+\capture[\textwidth]{crop_level2.png}
+\caption{Niveau 2 : identité (vue de TextilePro)}
+\end{subfigure}
+\caption{Portail : la contrepartie révélée progressivement au fil des réponses.}
+\label{fig:e-divulgation}
+\end{figure}
+
+Chaque étape est notifiée par e-mail à l'autre partie (figure~\ref{fig:e-mails}). Conformément à la règle de conception, l'e-mail n'en dit jamais plus que le portail au même moment : la réponse de la contrepartie ne contient aucun nom, tandis que l'e-mail d'accord donne le contact.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}\centering
+\capture[\textwidth]{e_mail_reponse.png}
+\caption{Réponse de la contrepartie (sans identité)}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}\centering
+\capture[\textwidth]{e_mail_accord.png}
+\caption{Accord conclu (identité révélée)}
+\end{subfigure}
+\caption{Notifications par e-mail envoyées lors du parcours.}
+\label{fig:e-mails}
+\end{figure}
+
+\subsection{Confirmer l'échange}
+
+Une fois l'échange effectué, chaque partie le confirme depuis la page « Échanges » (figure~\ref{fig:e-echanges}). L'échange ne devient « Réalisé », et n'entre dans l'impact réalisé, que lorsque les deux parties ont confirmé.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}\centering
+\capture[\textwidth]{e_exchange_planned.png}
+\caption{Échange prévu, à confirmer (TextilePro)}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}\centering
+\capture[\textwidth]{e_exchange_done.png}
+\caption{Échange réalisé (GreenBuild)}
+\end{subfigure}
+\caption{Portail : confirmation de l'échange ECH/2026/0110 par les deux parties.}
+\label{fig:e-echanges}
+\end{figure}
+
+\subsection{Sécuriser un approvisionnement}
+
+Enfin, lorsqu'une opportunité donnerait un second fournisseur à un flux qui n'en a qu'un, sa page porte un bandeau qui l'explique (figure~\ref{fig:e-diversify}). VerrerieBiz apprend ainsi que cette offre de calcin sécuriserait son approvisionnement, sans connaître l'identité de son fournisseur actuel ni celle du nouveau.
+
+\begin{figure}[!htbp]
+\centering
+\capture[0.85\textwidth]{e_diversify.png}[0.55\textheight]
+\caption{Portail : opportunité signalée comme apportant un second fournisseur à VerrerieBiz.}
+\label{fig:e-diversify}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\FloatBarrier
+\section{Intégrations et modules optionnels}
+
+Les entreprises qui n'utilisent pas le portail accèdent aux mêmes fonctions par l'API JSON ou par un assistant d'IA relié au serveur MCP. Cette section en montre l'usage réel, puis présente les modules optionnels et le jeu de démonstration.
+
+\subsection{Utilisation de l'API JSON}
+
+Un ERP externe s'authentifie avec la clé d'API de l'utilisateur portail de l'entreprise. L'extrait ci-dessous montre la réponse réelle de la route \code{/me/summary} pour GreenBuild sur l'instance de démonstration (valeurs arrondies, champs abrégés) : l'état de chaque flux est donné en nombres de partenaires et de secours, jamais en identités.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+GET /ecosymbio/api/v1/me/summary
+Authorization: Bearer <cle d'API de l'utilisateur portail>
+
+{ "realised_12_months": { "kg": 12660.0, "co2e_kg_typical": 13568.9 },
+  "supply_streams": [
+    { "material": "Copeaux de bois", "kg": 6200.0,
+      "n_current": 1, "n_backup": 0, "status": "fragile" },
+    { "material": "Fibres textiles recyclees", "kg": 6460.0,
+      "n_current": 2, "n_backup": 0, "status": "secure" } ],
+  "benchmark": { "tier": "tiers intermediaire", "peers": 18 },
+  "note": "CO2e : estimations (facteurs DESNZ 2026), pas une analyse de cycle de vie..." }
+\end{lstlisting}
+\end{minipage}
+
+La route \code{/opportunities} renvoie de même, pour chaque opportunité, le détail des scores, la liste \code{criteria\_used} des critères réellement pris en compte, l'explication rédigée, la fourchette de \COdeuxe{} et les décisions encore permises (\code{allowed\_decisions}).
+
+\subsection{Utilisation du serveur MCP}
+
+Le serveur MCP s'installe comme un paquet Python et se déclare dans un client compatible, par exemple Claude Desktop. La clé d'API est fournie dans l'environnement et non dans la conversation :
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+{ "mcpServers": {
+    "ecosymbio": {
+      "command": "ecosymbio-mcp",
+      "env": { "ECOSYMBIO_URL": "https://ma-plateforme.example",
+               "ECOSYMBIO_API_KEY": "<cle d'API>" } } } }
+\end{lstlisting}
+\end{minipage}
+
+La chaîne complète (assistant, serveur MCP, API, Odoo) a été rejouée sur une instance réelle chargée avec la démonstration : lecture du tableau de bord de l'entreprise et des opportunités, réponse à une opportunité, publication idempotente d'une annonce et refus d'une réponse interdite, que l'API rejette avec une erreur 422.
+
+\subsection{Modules optionnels}
+\label{sec:real-optionnels}\label{sec:optionnels}
+
+Trois modules passerelles, indépendants les uns des autres, étendent le noyau sans le modifier. Ils partagent trois principes : le noyau ne les connaît pas, rien n'est publié ni engagé sans action humaine, et la règle de divulgation du noyau s'applique telle quelle. Le tableau~\ref{tab:optionnels} décrit leur comportement.
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Tests automatisés du lot 1.}
-\label{tab:tests-lot1}
-\begin{tabularx}{\textwidth}{@{}p{3.8cm}Y@{}}
+\caption{Les trois modules optionnels.}
+\label{tab:optionnels}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}p{2cm}Y@{}}
 \toprule
-\textbf{Fichier} & \textbf{Ce qui est vérifié}\\
+\textbf{Module} & \textbf{Dépend de} & \textbf{Comportement}\\
+\midrule
+\code{ecosymbio\_stock} & Inventaire & Pour les produits surveillés, calcule l'excédent (stock moins quantité à conserver), converti en kg, et crée une annonce de surplus \emph{en brouillon}. Une annonce déjà publiée n'est jamais modifiée ; aucun mouvement de stock n'est créé.\\
+\code{ecosymbio\_trade} & Ventes, Achats & À partir d'un échange, le fournisseur crée un devis et le receveur une commande d'achat, au prix convenu. Refusé si l'entreprise n'est pas partie à l'échange, si l'identité n'est pas divulguée ou si l'unité n'est pas un poids. Un échange donne au plus un devis et une commande.\\
+\code{ecosymbio\_ai\_}\allowbreak\code{assistant} & Noyau seul & À partir d'une description libre, propose jusqu'à trois matières du catalogue avec leur confiance et les mots qui les expliquent ; n'écrit rien. Disponible dans le formulaire du portail et par l'API.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+L'assistant de qualification reprend la logique explicable du reste du projet. Chaque libellé du catalogue (nom officiel et synonymes français et anglais) est comparé à la description par une similarité lexicale pondérée : un mot rare dans le catalogue compte plus qu'un mot fréquent, et le score combine la couverture de la description et la précision sur le libellé. En dessous d'un seuil, l'assistant ne propose rien. Une vérification par modèle de langage est possible mais désactivée par défaut ; elle ne peut que \emph{choisir} parmi les candidats déjà trouvés, jamais en inventer, conformément aux enseignements de l'état de l'art \cite{zhao2025graphrag}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Avec le module \code{ecosymbio\_stock}, la fiche d'un produit (figure~\ref{fig:a-product}) indique s'il est surveillé et la quantité à conserver ; l'excédent au-delà devient un surplus en brouillon, que l'entreprise publie elle-même.
+
+\begin{figure}[!htbp]
+\centering
+\capture{a_product.png}[0.3\textheight]
+\caption{Back-office : produit surveillé par le module de stock (chutes de coton, 200~kg à conserver).}
+\label{fig:a-product}
+\end{figure}
+
+\subsection{Données de démonstration}
+
+Pour que les tableaux de bord ne soient pas vides, un jeu de démonstration peut être chargé depuis le back-office. Vingt entreprises fictives, signalées comme telles, y échangent pendant douze mois : onze flux récurrents, 108 échanges réalisés et cinq propositions refusées. Ces échanges sont produits \emph{par le vrai moteur} : chaque échange est proposé, accepté par les deux parties puis réalisé ; seules les dates des échanges passés sont reculées. Des annonces actives créent volontairement des situations à traiter (flux sans secours, secours disponibles, besoin sans offre, surplus qui expire, opportunités sans réponse). Chaque entreprise dispose d'un compte portail, et le chargement est idempotent.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\FloatBarrier
+\section{Tests automatisés}
+\label{sec:tests}
+
+Les tests automatisés vérifient chaque fonction à chaque modification, conformément à la définition de « fini ». Les formules de calcul sont des fonctions pures, testées sur des cas calculés à la main ; les modèles, la sécurité, les pages et l'API sont testés dans Odoo. Le tableau~\ref{tab:tests} présente les fichiers de tests et ce qu'ils vérifient.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Principaux fichiers de tests automatisés.}
+\label{tab:tests}
+\begin{tabularx}{\textwidth}{@{}p{4.1cm}Y@{}}
+\toprule
+\textbf{Fichier ou module} & \textbf{Ce qui est vérifié}\\
 \midrule
 \code{test\_scoring.py} & Valeur de chaque score sur des cas calculés à la main (Haversine, Wu-Palmer, quantité, distance, dates), combinaison avec renormalisation\\
 \code{test\_engine.py} & Éliminations avec leur raison, idempotence, allocation, instantané de configuration\\
 \code{test\_precedent.py} & Similarité hiérarchique des codes, score $\Sp$, critère ignoré sans cas, chargement du corpus\\
 \code{test\_sensitivity.py} & Outils de sensibilité et robustesse affichée par opportunité\\
-\code{test\_workflow.py} & Impact réalisé calculé à partir de facteurs référencés\\
+\code{test\_workflow.py} & Transitions du workflow, création de l'échange à l'accord, confirmation par les deux parties, impact réalisé\\
+\code{test\_security.py} & Confidentialité entre trois entreprises, divulgation progressive, champs protégés\\
+\code{test\_portal.py} & Pages du portail, compte sans entreprise membre, liste blanche de champs\\
+\code{test\_import.py}, \code{test\_api.py} & Import (aperçu, idempotence, erreurs par ligne) ; API (authentification, codes de retour, objets invisibles)\\
+\code{test\_notification.py} & Quatre événements, aucune fuite d'identité avant l'accord, envoi immédiat, e-mail de test\\
+\code{test\_resilience.py}, \code{test\_dashboard.py} & Statuts des flux, points de défaillance, simulation, actions, vue entreprise ; agrégats sans nom d'entreprise\\
+\code{test\_demo.py} & Jeu de démonstration idempotent ; chaque bloc des tableaux de bord est alimenté\\
+Modules optionnels (39 tests) & Stock (9), négoce (8), assistant de qualification (22)\\
+\code{ecosymbio\_mcp/tests} (8 tests) & Serveur MCP contre un serveur HTTP factice, sans instance Odoo\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Analyse de sensibilité des poids}
-\label{sec:sensibilite}
+Les tests de sécurité méritent une mention particulière, car ils portent l'exigence qui décide de la crédibilité du projet. Ils utilisent trois entreprises fictives A, B et C, et leurs noms décrivent la garantie vérifiée : A ne lit aucune annonce de B (\code{test\_a\_reads\_no\_announcement\_of\_b}) ; C, tierce, ne voit rien de l'échange entre A et B (\code{test\_c\_sees\_nothing\_of\_the\_exchange}) ; l'identité n'apparaît qu'au niveau 2, pour les deux parties seulement (\code{test\_level\_2\_reveals\_identity\_to\_both\_parties\_only}). Au total, le noyau compte 174 tests et les modules optionnels 39, soit 213 tests Odoo, tous passés sur une base vierge ; l'analyse statique ne signale rien.
 
-Les poids étant des choix \emph{a priori}, il faut mesurer à quel point les décisions en dépendent. Chaque poids est multiplié par un facteur tiré uniformément entre 0,70 et 1,30, puis les poids sont renormalisés. L'étude porte sur 4~000 paires de scores tirées uniformément, 20 tirages de poids et une graine fixe ; le seuil de décision est 0,30. Le tableau~\ref{tab:sens-globale} donne le résultat global.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\FloatBarrier
+\section{Bilan de la validation}
 
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Sensibilité globale (perturbation de $\pm 30~\%$ de tous les poids).}
-\label{tab:sens-globale}
-\begin{tabular}{@{}lc@{}}
-\toprule
-\textbf{Indicateur} & \textbf{Valeur}\\
-\midrule
-Décisions (score $\geq$ seuil) qui changent & 1,3~\% des paires\\
-Variation absolue moyenne du score & 0,014\\
-Ordre de deux paires inversé & 4,4~\% des comparaisons\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Le tableau~\ref{tab:sens-un} fait varier un seul poids à la fois. Le poids de la matière, le plus élevé, est logiquement celui dont la variation change le plus de décisions.
+Le tableau~\ref{tab:validation} distingue, pour chaque composant, ce qui est démontré, ce qui est estimé et ce qui n'est pas validé.
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Sensibilité en faisant varier un seul poids ($-30~\%$ ou $+30~\%$).}
-\label{tab:sens-un}
-\begin{tabular}{@{}lccccc@{}}
+\caption{Niveau de validation par composant.}
+\label{tab:validation}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}YY@{}}
 \toprule
-\textbf{Critère} & \textbf{Poids} & \textbf{Décisions changées ($-$)} & \textbf{($+$)} & \textbf{$\Delta$ moyen ($-$)} & \textbf{($+$)}\\
+\textbf{Composant} & \textbf{Statut} & \textbf{Preuve}\\
 \midrule
-Matière & 0,315 & 1,6~\% & 1,5~\% & 0,019 & 0,016\\
-Quantité & 0,225 & 1,4~\% & 1,1~\% & 0,015 & 0,014\\
-Distance & 0,135 & 1,0~\% & 0,7~\% & 0,010 & 0,009\\
-Dates & 0,090 & 0,7~\% & 0,5~\% & 0,007 & 0,006\\
-Impact & 0,135 & 1,0~\% & 0,9~\% & 0,010 & 0,009\\
-Précédents & 0,100 & 0,8~\% & 0,7~\% & 0,007 & 0,007\\
+Formules de score & Vérifiées & Tests sur cas calculés à la main\\
+Confidentialité & Vérifiée sur le modèle de menace testé & Tests de sécurité à trois entreprises\\
+Critère des précédents & Mieux que le hasard, parité avec les fréquences & \emph{Leave-one-case-out}, IC à 95~\%\\
+Poids du score & Choix \emph{a priori}, sensibilité mesurée & Étude de sensibilité\\
+Classement d'ensemble & \textbf{Non validé} sur des données de terrain & Aucune vérité terrain disponible\\
+Impact \COdeuxe{} & Estimation sourcée avec fourchette & Facteurs vérifiés cellule par cellule\\
+Performance & \textbf{Non mesurée} & Aucun test de charge\\
+Envoi d'e-mails & Vérifié contre un serveur de capture ; \textbf{serveur réel non testé} & Tests Odoo et script SMTP\\
+Résilience et actions & Calculs vérifiés ; \textbf{utilité pour de vrais facilitateurs non évaluée} & \code{test\_resilience.py}, démonstration\\
+Modules optionnels & Comportement vérifié ; \textbf{pertinence non évaluée} & 39 tests\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-Cette étude donne une borne théorique de la dépendance aux poids, sur des scores uniformes ; elle ne dit pas quels poids sont « les bons ». Dans l'application, chaque opportunité affiche sa propre robustesse : la part des variations de poids de $\pm 30~\%$ qui laissent sa décision inchangée.
+\begin{limite}[Limites de l'analyse de résilience]
+L'analyse de résilience est du premier ordre : pas de propagation en cascade, pas de délais, pas de stocks, contrairement aux simulations des articles cités. Les partenaires restants ne sont pas supposés pouvoir augmenter leurs volumes, et un secours est une annonce publiée, pas un engagement : la reprise calculée est un plafond. Les seuils des règles (7, 14 et 30 jours) sont des choix de conception, non validés avec des facilitateurs.
+\end{limite}
+
+\FloatBarrier
 
 \FloatBarrier
 \section*{Conclusion}
 
-Le lot~1 a livré un moteur d'appariement dont chaque décision est explicable, un critère fondé sur des données réelles évalué honnêtement, et une estimation d'impact traçable jusqu'à la cellule de sa source. Le lot suivant met ce moteur entre les mains des entreprises, à travers le portail et les intégrations, en garantissant la confidentialité de leurs données.
+Ce chapitre a montré la plateforme en fonctionnement, du point de vue du gestionnaire puis d'une entreprise, sur un échange complet qui passe par les trois niveaux de divulgation et par les notifications. Les intégrations ont été illustrées par des réponses réelles de l'API et par la configuration du serveur MCP. Les 213 tests Odoo et les 8 tests du serveur MCP vérifient le comportement attendu, et le bilan, qui reprend aussi l'évaluation du moteur présentée au chapitre~\ref{chap:etatart}, distingue ce qui est démontré de ce qui reste à valider sur le terrain.

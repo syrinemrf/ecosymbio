@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/img/logo.png" alt="EcoSymbio AI" width="440"></p>
+
 # EcoSymbio AI
 
 Plateforme de **symbiose industrielle** pour Odoo 17 (module `ecosymbio_ai`) : les entreprises publient leurs

@@ -19,8 +19,7 @@ $eco-red: #b3402f;
     .eco-title { display: flex; align-items: center; gap: 14px;
         h1 { font-size: 1.55rem; margin: 0; color: $eco-dark; font-weight: 700; }
         .eco-sub { margin: 2px 0 0; color: $eco-muted; } }
-    .eco-logo { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
-        background: linear-gradient(135deg, #3f9a63, $eco-dark); color: #fff; font-size: 1.3rem; }
+    .eco-logo { width: 48px; height: 48px; display: block; }
     .eco-tools { display: flex; align-items: center; gap: 8px; }
     .eco-seg { display: inline-flex; background: #fff; border: 1px solid $eco-line; border-radius: 10px; padding: 3px;
         button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; color: $eco-muted; font-size: .85rem; }

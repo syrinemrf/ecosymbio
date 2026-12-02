@@ -45,9 +45,9 @@ class Notification(models.AbstractModel):
         body = "".join("<p>%s</p>" % line for line in lines)
         if link:
             body += '<p><a href="%s" style="background:#2e7d4f;color:#fff;padding:8px 14px;border-radius:4px;' \
-                    'text-decoration:none;">%s</a></p>' % (escape(link), escape(link_label or _("Open")))
+                    'text-decoration:none;">%s</a></p>' % (escape(link), escape(link_label or _("Ouvrir")))
         body += '<p style="color:#888;font-size:12px;">%s</p>' % escape(
-            _("EcoSymbio notification. You can turn these e-mails off on your company record."))
+            _("Notification EcoSymbio. Vous pouvez désactiver ces e-mails sur la fiche de votre entreprise."))
         mail = self.env["mail.mail"].sudo().create({
             "subject": "[EcoSymbio] %s" % subject,
             "body_html": body,

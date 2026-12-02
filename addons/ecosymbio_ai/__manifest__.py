@@ -1,7 +1,7 @@
 {
     "name": "EcoSymbio AI",
     "summary": "Industrial symbiosis network with explainable surplus and needs matching",
-    "version": "17.0.0.8.0",
+    "version": "17.0.0.8.1",
     "category": "Sustainability",
     "author": "Syrine Maaref",
     "license": "LGPL-3",
@@ -27,6 +27,9 @@
             "ecosymbio_ai/static/src/dashboard/dashboard.js",
             "ecosymbio_ai/static/src/dashboard/dashboard.xml",
             "ecosymbio_ai/static/src/dashboard/dashboard.scss",
+        ],
+        "web.assets_frontend": [
+            "ecosymbio_ai/static/src/portal/portal.scss",
         ],
     },
     "application": True,

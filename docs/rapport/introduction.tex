@@ -1,0 +1,26 @@
+\markboth{\MakeUppercase{Introduction générale}}{}%
+\addcontentsline{toc}{chapter}{Introduction générale}%
+
+Les entreprises produisent des déchets et des sous-produits qui pourraient devenir la matière première d'autres entreprises. C'est le principe de la symbiose industrielle, qui engage des industries traditionnellement séparées dans l'échange de matières, d'énergie, d'eau ou de sous-produits \cite{chertow2000}. Dans les faits, un échange n'a lieu que si deux entreprises se trouvent, se font suffisamment confiance pour partager des informations et peuvent estimer ce que l'échange leur apporte. Les plateformes numériques sont considérées comme des facilitateurs de cette mise en relation \cite{akrivou2021,fraccascia2018}.
+
+\vspace{0.3cm}
+
+Dans ce contexte, nous avons conçu et développé \textbf{EcoSymbio AI}, un module Odoo~17 de symbiose industrielle. Une entreprise y déclare ses surplus et ses besoins ; un moteur explicable propose des opportunités d'échange, en détaillant pourquoi chaque paire est proposée ou écartée ; les deux entreprises répondent sans connaître l'identité de l'autre tant qu'elles n'ont pas donné leur accord ; l'impact environnemental de l'échange est estimé avec une fourchette et des sources vérifiables. Un tableau de bord aide enfin le facilitateur du réseau à décider : il montre ce que le réseau a accompli, où il est fragile et quelles actions mener en priorité.
+
+\vspace{0.3cm}
+
+L'objectif n'est pas seulement de produire un module fonctionnel, mais de le rendre \emph{défendable} : chaque résultat chiffré est relié à sa source, chaque critère du moteur est évalué ou justifié, et les limites du travail sont explicitées. Le projet a été conduit avec la méthode Kanban : le travail a été découpé en cartes, regroupées en trois lots fonctionnels livrés en flux continu, plutôt qu'en itérations de durée fixe.
+
+\vspace{0.3cm}
+
+Ce rapport est organisé comme suit :
+\begin{itemize}
+  \item le premier chapitre, \textbf{« Cadre général du projet »}, présente le contexte, l'étude de l'existant, la problématique, la solution proposée, la méthode Kanban et l'environnement technique ;
+  \item le deuxième chapitre, \textbf{« État de l'art »}, analyse les travaux de recherche sur les plateformes de symbiose, la recommandation, l'aide multicritère à la décision, les modèles de langage et la résilience des réseaux, puis positionne notre contribution ;
+  \item le troisième chapitre, \textbf{« Analyse des besoins et conception globale »}, décrit les acteurs, les besoins, le backlog Kanban, la modélisation UML, l'architecture et la planification du flux de travail ;
+  \item les trois chapitres suivants détaillent chacun un lot fonctionnel : le moteur d'appariement explicable et l'estimation de l'impact, puis le portail entreprise, la confidentialité et l'intégration, et enfin le pilotage, la résilience et l'aide à la décision. Chacun présente ses cartes, sa spécification, sa conception, sa réalisation et ses tests.
+\end{itemize}
+
+\vspace{0.3cm}
+
+Une conclusion générale résume les apports et les limites du travail, et ouvre sur des perspectives d'évolution.

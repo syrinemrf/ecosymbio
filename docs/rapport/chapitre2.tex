@@ -1,0 +1,174 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CHAPITRE 2 : ÉTAT DE L'ART
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Introduction}
+
+Ce chapitre situe EcoSymbio AI par rapport aux travaux de recherche. Nous partons des revues consacrées aux plateformes de symbiose industrielle, puis nous examinons les familles de méthodes qui permettent de recommander des partenaires : connaissances explicites, raisonnement à partir de cas, apprentissage automatique, aide multicritère et, plus récemment, modèles de langage. Nous abordons ensuite deux questions plus récentes, la résilience des réseaux de symbiose et la coopération entre partenaires, avant de présenter les données de référence et de positionner notre contribution.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Plateformes numériques de symbiose industrielle}
+
+Une revue systématique des plateformes de symbiose industrielle distingue deux grands types de données : celles qui servent à identifier des synergies (flux, quantités, localisation) et celles qui sont propres au fonctionnement de la plateforme \cite{akrivou2021}. Une autre revue, consacrée aux outils de promotion de la symbiose, recense des systèmes d'information dont la fonction est d'identifier des opportunités, par exemple en ouvrant des marchés de déchets en ligne \cite{yeo2019}.
+
+L'intérêt de ces plateformes a été quantifié par Fraccascia et Yazan. Leur modèle multi-agents compare trois scénarios : sans plateforme, avec une plateforme où les entreprises partagent leur localisation et leurs flux de déchets, et avec une plateforme où elles partagent aussi des informations sensibles sur leurs coûts. Les plateformes améliorent les performances économiques et environnementales du réseau, et les auteurs invitent les entreprises à distinguer les informations réellement sensibles de celles qui facilitent les affaires \cite{fraccascia2018}.
+
+\begin{apport}[Enseignement pour EcoSymbio AI]
+Le partage d'informations est utile, mais tout n'a pas à être partagé d'emblée. EcoSymbio AI publie d'abord ce qui sert à l'appariement (matière, quantité, tranche de distance, secteur) et ne révèle l'identité qu'après l'accord des deux parties.
+\end{apport}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Systèmes de recommandation pour la symbiose}
+
+Un système de recommandation propose à un utilisateur les éléments les plus pertinents parmi un grand ensemble. Pour la symbiose industrielle, l'élément recommandé est un partenaire ou une ressource. Plusieurs familles de méthodes ont été proposées ; nous les présentons de la plus explicite à la plus statistique.
+
+\subsection{Recommandation fondée sur les connaissances}
+
+Van Capelleveen et al.\ comparent un recommandeur fondé sur des connaissances explicites d'entrées et de sorties de procédés à un recommandeur fondé sur des règles d'association. Les deux sont évalués avec des données réelles collectées par enquêtes en atelier. L'étude montre que de nombreux problèmes de données apparaissent lorsqu'on construit des recommandations à partir de connaissances explicites \cite{vancapelleveen2018}.
+
+EcoSymbio AI en tire une règle de conception : les connaissances expertes (compatibilités entre matières, règles d'élimination, paramètres) doivent rester modifiables sans toucher au code, et le moteur doit savoir \emph{ignorer} un critère lorsque la donnée manque, au lieu de pénaliser la paire.
+
+\subsection{Raisonnement à partir de cas}
+
+Le raisonnement à partir de cas (\emph{case-based reasoning}) résout un problème en réutilisant des situations déjà rencontrées, plutôt qu'en s'appuyant uniquement sur des connaissances générales \cite{aamodt1994}. Gatzioura et al.\ l'appliquent à la symbiose : leur système de recommandation hybride s'appuie sur un modèle de similarité à base de graphe pour identifier des ressources semblables, puis recommande à partir de cas \cite{gatzioura2019}. Plus récemment, Grimmel et al.\ présentent une plateforme de recommandation pour la symbiose urbaine et industrielle, fondée sur une base de connaissances d'échanges déclarés et sur une méthode d'appariement hiérarchique, éprouvée sur une zone industrielle réelle \cite{grimmel2025}.
+
+Le critère des « précédents réels » d'EcoSymbio AI relève de cette famille : il compare un surplus à des échanges documentés de la base MAESTRI à l'aide d'une similarité hiérarchique sur les codes de déchets et d'activités (section~\ref{sec:precedents}).
+
+\subsection{Apprentissage automatique}
+
+Zhao et al.\ développent une méthode fondée sur l'apprentissage automatique pour identifier des opportunités de symbiose, en soulignant que la collecte des données nécessaires, typiquement par ateliers industriels, est longue et coûteuse \cite{zhao2025}. Ce constat rejoint celui de notre projet : un apprentissage supervisé suppose des exemples de paires acceptées \emph{et} refusées, dont nous ne disposons pas. La section~\ref{sec:pourquoi-pas-ml} détaille pourquoi nous n'avons pas retenu cette approche.
+
+\subsection{Explicabilité des recommandations}
+
+La recommandation explicable cherche à produire non seulement de bonnes recommandations, mais aussi des explications intuitives, soit générées après coup, soit issues directement d'un modèle transparent \cite{zhang2020xrec}. Dans un contexte inter-entreprises, l'explication n'est pas un confort : une entreprise ne s'engage pas dans un échange de matière sans comprendre pourquoi il lui est proposé. EcoSymbio AI adopte donc un modèle \emph{transparent par construction} : chaque score est la somme pondérée de critères lisibles, et chaque paire écartée l'est pour une raison enregistrée.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Aide multicritère à la décision}
+
+Le choix d'un partenaire dépend de plusieurs critères souvent contradictoires : compatibilité de la matière, quantité, distance, coût, impact. Yazıcı, Alakaş et Eren appliquent une AHP floue de Pythagore pour pondérer les critères et une méthode TOPSIS floue pour classer des entreprises candidates à la réception de déchets de fonderie dans un parc industriel d'Ankara ; ils vérifient la stabilité du classement par des scénarios de permutation des poids \cite{yazici2024}.
+
+Deux enseignements en sont tirés. D'une part, dans cette étude, les poids proviennent d'une élicitation auprès d'experts, ce dont nous ne disposons pas : nos poids sont donc des choix \emph{a priori}, assumés comme tels (section~\ref{sec:poids}). D'autre part, l'influence des poids sur le classement doit être mesurée : EcoSymbio AI reprend ce principe par une analyse de sensibilité et affiche, pour chaque opportunité, sa robustesse aux variations de poids (section~\ref{sec:sensibilite}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Modèles de langage et agents d'IA}
+
+Les travaux les plus récents mobilisent les grands modèles de langage. Zhao et al.\ les utilisent pour construire des bases de filières déchet-ressource à partir de textes \cite{zhao2025llm}. Une autre équipe adosse un modèle de langage à un graphe de connaissances interrogé par des requêtes vérifiables (\emph{GraphRAG}), précisément parce qu'un modèle de langage seul invente des codes industriels et des facteurs d'émission \cite{zhao2025graphrag}. Camilleri propose enfin un cadre d'« orchestration agentique » de la symbiose, dans lequel des capacités d'IA (découverte de connaissances, appariement, orchestration de l'écosystème) soutiennent les intermédiaires \cite{camilleri2026}.
+
+Ces travaux justifient trois choix d'EcoSymbio AI :
+\begin{itemize}
+  \item les facteurs d'émission proviennent toujours d'une cellule identifiée d'une source officielle, jamais d'un modèle ;
+  \item l'assistant de qualification des matières ne laisse un modèle de langage que \emph{choisir} parmi des matières du catalogue, jamais en inventer (section~\ref{sec:optionnels}) ;
+  \item le serveur MCP permet à un assistant d'agir pour une seule entreprise, avec ses droits, et toute action qui engage l'entreprise exige l'accord d'un humain (section~\ref{sec:integration}).
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Résilience des réseaux de symbiose}
+\label{sec:etat-art-resilience}
+
+Un réseau de symbiose crée des dépendances : l'arrêt d'un partenaire peut priver un autre de sa matière première ou de son débouché. Xu et al.\ comparent 35 réseaux réels de symbiose par analyse de réseaux complexes et simulation à événements discrets. Ils montrent que la dépendance et son hétérogénéité réduisent la résilience, tandis que la \emph{diversité des fournisseurs par flux}, les stocks tampons et l'\emph{accès rapide à des fournisseurs de secours} l'augmentent \cite{xu2026}.
+
+Mollica, Nastasi et Fraccascia étudient le rôle des stocks de déchets par simulation multi-agents : la rupture d'un lien bilatéral, souvent due à un déséquilibre entre offre et demande, menace le réseau, et des stocks de déchets renforcent ce lien \cite{mollica2026}.
+
+\begin{apport}[Écart identifié]
+Ces études portent sur des réseaux \emph{modélisés}, en dehors de toute plateforme. À l'inverse, les plateformes d'appariement recensées cherchent de \emph{nouveaux} liens, sans exploiter leurs propres données pour signaler la fragilité des liens existants. C'est l'écart que comble le lot~3 d'EcoSymbio AI (chapitre~\ref{chap:lot3}).
+\end{apport}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Coopération et partage des gains}
+
+La négociation entre partenaires est un autre frein à la symbiose. Yazan, Yazdanpanah et Fraccascia modélisent le partage des coûts supplémentaires d'un échange comme un jeu, intégré à une simulation multi-agents, et montrent qu'une stratégie de coopération équitable est payante à long terme \cite{yazan2020}.
+
+Une plateforme pourrait proposer un prix « équitable » à partir du prix demandé par le fournisseur et du prix maximal accepté par le receveur. Nous ne l'avons pas fait : un tel prix révélerait à chaque partie le prix de réserve de l'autre, ce qui contredirait le principe de divulgation progressive.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Données de référence}
+
+Deux sources de données ouvertes alimentent la plateforme. La base MAESTRI (\emph{Library of Industrial Symbiosis case studies and linked exchanges}) rassemble des études de cas et des échanges documentés \cite{evans2017} ; c'est la seule source de données réelles d'échanges retenue, sous licence CC~BY-SA~4.0. Pour l'impact, les facteurs de conversion des gaz à effet de serre du gouvernement britannique (DESNZ, édition 2026) sont publiés sous licence ouverte et vérifiables cellule par cellule \cite{desnz2026} ; ils ont été préférés à d'autres bases parce que le fichier peut être relu automatiquement.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Synthèse comparative des travaux}
+
+Les travaux présentés éclairent la conception d'EcoSymbio AI sous des angles différents. Le tableau~\ref{tab:articles} compare leur méthode, leurs données et ce que le projet en retient.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{Comparaison des travaux de recherche étudiés.}
+\label{tab:articles}\\
+\toprule
+\textbf{Travail} & \textbf{Méthode} & \textbf{Données} & \textbf{Apport retenu pour EcoSymbio AI}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Travail} & \textbf{Méthode} & \textbf{Données} & \textbf{Apport retenu pour EcoSymbio AI}\\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Suite à la page suivante}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Akrivou et al.\ (2021) \cite{akrivou2021} & Revue systématique & Plateformes de symbiose publiées & Données utiles à l'identification des synergies\\
+\addlinespace
+Fraccascia et Yazan (2018) \cite{fraccascia2018} & Simulation multi-agents & Réseau modélisé, trois scénarios de partage & Le partage d'informations aide ; toutes ne sont pas sensibles $\Rightarrow$ divulgation progressive\\
+\addlinespace
+Van Capelleveen et al.\ (2018) \cite{vancapelleveen2018} & Recommandeur à connaissances vs règles d'association & Enquêtes en atelier & Connaissances éditables ; critère ignoré si la donnée manque\\
+\addlinespace
+Gatzioura et al.\ (2019) \cite{gatzioura2019} & Recommandation hybride, similarité de graphe, cas & Cas d'usage illustratif & Réutiliser des échanges passés : critère des précédents\\
+\addlinespace
+Grimmel et al.\ (2025) \cite{grimmel2025} & Appariement hiérarchique sur historique d'échanges & Base d'échanges déclarés, zone industrielle réelle & Similarité hiérarchique de codes\\
+\addlinespace
+Zhao et al.\ (2025) \cite{zhao2025} & Apprentissage automatique & Données d'ateliers industriels & Les données étiquetées manquent : pas de ML ici\\
+\addlinespace
+Yazıcı et al.\ (2024) \cite{yazici2024} & AHP et TOPSIS flous & Experts, fonderie, Ankara & Somme pondérée et analyse de sensibilité des poids\\
+\addlinespace
+Zhang et Chen (2020) \cite{zhang2020xrec} & Revue de la recommandation explicable & Littérature & Modèle transparent par construction\\
+\addlinespace
+Zhao et al.\ (2025) \cite{zhao2025llm} ; Zhao et al.\ (2025) \cite{zhao2025graphrag} & Modèles de langage, GraphRAG & Textes, graphe de connaissances & Jamais de facteur ni de matière inventés par un modèle\\
+\addlinespace
+Camilleri (2026) \cite{camilleri2026} & Cadre conceptuel d'IA agentique & Littérature & Assistant MCP supervisé par un humain\\
+\addlinespace
+Xu et al.\ (2026) \cite{xu2026} & Réseaux complexes, simulation à événements discrets & 35 réseaux réels & Diversité des fournisseurs et secours : indicateurs de résilience\\
+\addlinespace
+Mollica et al.\ (2026) \cite{mollica2026} & Simulation multi-agents & Réseau modélisé & Fragilité des liens bilatéraux : points de défaillance unique\\
+\addlinespace
+Yazan et al.\ (2020) \cite{yazan2020} & Théorie des jeux et simulation & Réseau modélisé & Partage des gains : pas de prix proposé, pour ne rien révéler\\
+\end{longtable}
+\endgroup
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Positionnement et apports du projet}
+\label{sec:positionnement}
+
+EcoSymbio AI ne prétend inventer ni la symbiose industrielle ni l'appariement de déchets. Son apport est de réunir, dans un ERP largement déployé, des éléments que la littérature traite séparément, et de les rendre vérifiables. Le tableau~\ref{tab:innovations} liste les contributions, le travail dont chacune s'inspire et son statut de réalisation.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Contributions du projet, inspiration et statut.}
+\label{tab:innovations}
+\begin{tabularx}{\textwidth}{@{}lYp{3cm}p{3.4cm}@{}}
+\toprule
+\textbf{Réf.} & \textbf{Contribution} & \textbf{Inspiration} & \textbf{Statut}\\
+\midrule
+N1 & Appariement explicable : éliminations motivées, score décomposé, explication en clair & \cite{vancapelleveen2018,zhang2020xrec} & Réalisé\\
+N2 & Divulgation progressive par consentement mutuel (anonyme, profil, identité) & \cite{fraccascia2018} & Réalisé\\
+N3 & Allocation d'un surplus entre plusieurs besoins & -- & Réalisé (heuristique gloutonne)\\
+N4 & Impact net traçable en fourchette, facteurs sourcés et vérifiés automatiquement & \cite{desnz2026} & Réalisé\\
+N5 & Critère des précédents réels et évaluation reproductible (\emph{leave-one-case-out}) & \cite{aamodt1994,gatzioura2019,grimmel2025} & Réalisé ; parité avec les fréquences\\
+N6 & Robustesse de chaque opportunité aux variations de poids & \cite{yazici2024} & Réalisé\\
+N7 & Intégration : CSV, API JSON, serveur MCP supervisé & \cite{camilleri2026,mcp2025} & Réalisé\\
+N8 & Modules optionnels : stock, négoce, assistant de qualification & \cite{zhao2025graphrag} & Réalisé ; pertinence non évaluée\\
+N9 & Résilience calculée sur les données de la plateforme : flux fragiles, secours, points de défaillance, simulation de départ & \cite{xu2026,mollica2026} & Réalisé ; premier ordre\\
+N10 & Actions recommandées au facilitateur et sécurité des flux côté entreprise, sans révéler les partenaires & \cite{xu2026} & Réalisé ; non validé avec des utilisateurs\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La contribution N9 est, à notre connaissance, la plus originale : les leviers de résilience identifiés par la recherche récente (diversité des fournisseurs, accès à des secours) deviennent des indicateurs calculés, expliqués et actionnables à l'intérieur même de la plateforme d'appariement. Sa portée reste modeste, et le rapport le dit : il s'agit d'une analyse du premier ordre, non validée sur un réseau réel.
+
+\FloatBarrier
+\section*{Conclusion}
+
+L'état de l'art montre un domaine actif, avec des approches fondées sur des connaissances, sur des cas, sur l'apprentissage ou sur des modèles de langage, et des travaux récents sur la résilience des réseaux. Aucune des sources consultées ne décrit toutefois une plateforme intégrée à un ERP qui soit à la fois explicable, confidentielle et capable de signaler la fragilité de ses propres liens. Le chapitre suivant traduit ce positionnement en besoins, en backlog et en conception.

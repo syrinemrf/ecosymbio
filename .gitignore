@@ -22,3 +22,13 @@ logs/
 # Windows / OneDrive
 Thumbs.db
 desktop.ini
+
+# Fichiers auxiliaires LaTeX du rapport
+docs/rapport/*.aux
+docs/rapport/*.log
+docs/rapport/*.toc
+docs/rapport/*.lof
+docs/rapport/*.lot
+docs/rapport/*.bbl
+docs/rapport/*.blg
+docs/rapport/*.out

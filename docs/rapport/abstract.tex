@@ -1,0 +1,21 @@
+\chapter*{Résumé}
+\thispagestyle{plain}
+
+Ce rapport présente \textit{EcoSymbio AI}, un mini-projet d'ERP réalisé à IT Business School (ITBS) de Nabeul : un module Odoo~17 qui met en relation des entreprises ayant un surplus de matière avec des entreprises qui en ont l'usage, afin de favoriser la symbiose industrielle. Les entreprises sont des partenaires Odoo et leurs utilisateurs externes passent par le portail, sans accès au back-office.
+
+Le cœur du module est un moteur d'appariement \textit{explicable} en deux étapes : des éliminations dures, chacune enregistrée avec sa raison, puis un score pondéré de six critères (matière, quantité, distance, disponibilité, impact et précédents réels). L'identité des partenaires n'est révélée que progressivement, avec l'accord des deux parties, et l'impact environnemental est estimé en \COdeuxe{} à partir de facteurs sourcés (DESNZ~2026), sous forme de fourchette. Le critère des précédents, un raisonnement à partir de cas sur 199 échanges documentés de la base MAESTRI, fait nettement mieux que le hasard (MRR 0,249 contre 0,075) mais seulement jeu égal avec une simple référence de fréquence ; ce résultat justifie de ne pas recourir à l'apprentissage automatique.
+
+La plateforme comprend aussi un portail entreprise, un import CSV, une API JSON, un serveur MCP pour assistants d'IA supervisés, des notifications par e-mail et trois modules optionnels (stock, négoce, assistant de qualification). Sa dernière version transpose dans la plateforme des résultats récents sur la résilience des réseaux de symbiose : elle signale les flux qui dépendent d'un seul partenaire sans secours, classe les points de défaillance unique, simule le départ d'un membre et recommande des actions hiérarchisées au facilitateur. Le projet a été conduit avec la méthode Kanban et sa qualité est contrôlée par 213 tests Odoo et 8 tests du serveur MCP.
+
+\keywords{ERP, Odoo, symbiose industrielle, recommandation explicable, raisonnement à partir de cas, aide multicritère à la décision, résilience des réseaux, Kanban}
+
+\chapter*{Abstract}
+\thispagestyle{plain}
+
+This report presents \textit{EcoSymbio AI}, an ERP mini-project carried out at IT Business School (ITBS), Nabeul: an Odoo~17 module that matches companies holding surplus materials with companies that can use them, in order to support industrial symbiosis. Companies are Odoo partners and their external users only access the customer portal.
+
+The core is an \textit{explainable} two-stage matching engine: hard eliminations, each stored with its reason, followed by a weighted score over six criteria (material, quantity, distance, availability, impact and real precedents). Partner identity is disclosed progressively, with the consent of both parties, and environmental impact is estimated in CO$_2$e from sourced emission factors (UK DESNZ 2026) as a range. The precedent criterion, a case-based reasoning over 199 documented exchanges from the MAESTRI library, clearly beats random ranking (MRR 0.249 vs.\ 0.075) but is only on par with a frequency baseline, which is why the project deliberately does not use machine learning.
+
+The platform also provides a company portal, CSV import, a JSON API, an MCP server for human-supervised AI assistants, e-mail notifications and three optional modules (stock, trade, qualification assistant). Its latest version brings recent findings on industrial symbiosis network resilience into the platform: it flags supply flows that depend on a single partner without a backup, ranks single points of failure, simulates the departure of a member and recommends prioritised actions to the facilitator. The project followed the Kanban method and is checked by 213 Odoo tests and 8 MCP-server tests.
+
+\keywordss{ERP, Odoo, industrial symbiosis, explainable recommendation, case-based reasoning, multi-criteria decision analysis, network resilience, Kanban}

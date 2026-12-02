@@ -1,0 +1,205 @@
+%% Rapport de mini-projet ERP -- EcoSymbio AI
+%% Gabarit : rapport ITBS (extreport), même structure que les rapports de référence.
+%% Compilation : xelatex rapport ; bibtex rapport ; xelatex rapport ; xelatex rapport
+%% (pdflatex fonctionne aussi).
+
+\documentclass[a4paper, oneside, 12pt, final]{extreport}
+\usepackage{graphicx}
+\usepackage[nohyperlinks]{acronym}
+\parindent 0cm
+\usepackage[nottoc]{tocbibind}
+
+\textwidth 18cm
+\textheight 24cm
+\topmargin -0.5cm
+\oddsidemargin -1cm
+
+\usepackage{ifxetex}
+\ifxetex
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+
+% Langue du rapport
+\usepackage[french]{babel}
+
+% Mise en page des tableaux, listes et schémas
+\usepackage{xcolor}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage[htt]{hyphenat}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+\usepackage{pgfgantt}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hyphens]{url}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{amsmath,amssymb}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=0.15em,topsep=0.35em}
+\setlength{\parskip}{0.55em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\renewcommand{\arraystretch}{1.18}
+\emergencystretch=2em
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+\graphicspath{{figures/}{figures/ecrans/}{figures/logos/}}
+
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,frame=single,
+  xleftmargin=4pt,xrightmargin=4pt,showstringspaces=false,upquote=true}
+
+% Couleurs de la charte EcoSymbio
+\definecolor{eco}{HTML}{2E7D4F}
+\definecolor{ecodark}{HTML}{1B5E3B}
+\definecolor{ecolight}{HTML}{EAF4EE}
+\definecolor{ambre}{HTML}{C07A1A}
+\definecolor{rouge}{HTML}{B3412F}
+\definecolor{grisfond}{HTML}{F4F5F6}
+\definecolor{grisbord}{HTML}{C9CDD1}
+
+% Encadrés
+\newtcolorbox{limite}[1][Limite assumée]{enhanced,breakable,colback=grisfond,colframe=ecodark,
+  coltitle=white,fonttitle=\bfseries,title=#1,boxrule=0.5pt,arc=1pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newtcolorbox{apport}[1][À retenir]{enhanced,breakable,colback=ecolight,colframe=eco,
+  coltitle=white,fonttitle=\bfseries,title=#1,boxrule=0.5pt,arc=1pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+% Raccourcis
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\COdeux}{CO$_2$}
+\newcommand{\COdeuxe}{CO$_2$e}
+\newcommand{\Sp}{S_{\mathrm{p}}}
+
+% Logo d'une technologie : affiché s'il existe, sinon cadre vide à compléter
+\newcommand{\techlogo}[1]{%
+  \IfFileExists{figures/logos/#1}{\includegraphics[height=1.05cm,width=1.6cm,keepaspectratio]{#1}}%
+  {\fbox{\rule{0pt}{0.9cm}\hspace{1.3cm}}}}
+
+% Diagrammes de cas d'utilisation (TikZ)
+\newcommand{\nohyph}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\tikzset{
+  uc/.style={ellipse,draw=eco,thick,fill=ecolight,minimum width=5.6cm,minimum height=1.05cm,
+    text width=4.6cm,font=\small\nohyph,align=center,inner sep=0pt},
+  sysbox/.style={draw=ecodark,rounded corners=3pt,inner sep=10pt,thick},
+  lien/.style={-,draw=black!70,shorten <=0.42cm},
+  inclut/.style={-{Stealth[length=2mm]},dashed,draw=black!60,font=\scriptsize\itshape},
+}
+\newcommand{\acteur}[3]{% nom du nœud, position, libellé
+  \begin{scope}[shift={#2}]
+    \draw[thick] (0,0.55) circle (0.2);
+    \draw[thick] (0,0.35) -- (0,-0.25) (-0.32,0.12) -- (0.32,0.12) (0,-0.25) -- (-0.26,-0.65) (0,-0.25) -- (0.26,-0.65);
+    \node[font=\small\bfseries,align=center] at (0,-1.05) {#3};
+    \coordinate (#1) at (0,0);
+  \end{scope}}
+
+\providecommand{\keywords}[1]{\textbf{\textit{Mots clés --- }} #1}
+\providecommand{\keywordss}[1]{\textbf{\textit{Keywords --- }} #1}
+
+\newcommand{\reportAuthor}{Syrine \textsc{Maaref}}
+\newcommand{\reportSubject}{EcoSymbio AI}
+\newcommand{\reportSubtitle}{Plateforme explicable de symbiose industrielle et d'aide à la décision sous Odoo~17}
+\newcommand{\ITBS}{\\ École Supérieure Privée des Technologies de l'Information et de Management de Nabeul}
+\newcommand{\AU}{\centering \textbf{Année universitaire 2026-2027}}
+
+\title{\reportSubject}
+\author{\reportAuthor}
+\hypersetup{pdftitle={EcoSymbio AI -- Rapport de mini-projet ERP},pdfauthor={Syrine Maaref}}
+
+\pagenumbering{roman}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{titlepage}
+\begin{center}
+
+\includegraphics[scale=0.20]{embleme.jpg}
+
+{\fontsize{9pt}{9pt}\selectfont
+  \begin{tabular}{c}
+    République Tunisienne \\
+    Ministère de l'Enseignement Supérieur et de la Recherche Scientifique \ITBS{}\\
+  \end{tabular}}
+
+\vspace{1cm}
+\includegraphics[scale=0.1]{logonoir.png}
+
+\vspace{1.2cm}
+{\textit{Rapport de mini-projet ERP}}\\[10pt]
+{\textbf{\large Cycle ingénieur en informatique\\ Spécialité Business Intelligence et Intelligence Artificielle}}\\[18pt]
+\textbf{\textit{Réalisé par}}\\[8pt]
+{\bfseries\Large\sc \reportAuthor}\\[22pt]
+
+\rule{0.55\textwidth}{.4pt}\\[10pt]
+{\fontsize{30pt}{34pt}\selectfont\bfseries\color{ecodark} \reportSubject}\\[8pt]
+{\large \reportSubtitle}\\[8pt]
+\rule{0.55\textwidth}{.4pt}
+
+\vspace{1.4cm}
+\textbf{Encadrant académique :} \rule{6cm}{.3pt}
+
+\end{center}
+\vfill
+\AU
+\end{titlepage}
+
+\input{abstract.tex}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\input{acronymes.tex}
+\cleardoublepage
+
+\pagenumbering{arabic}
+\chapter*{Introduction générale}
+\label{chap:introduction}
+\input{introduction.tex}
+
+\chapter{Cadre général du projet}
+\label{chap:cadre}
+\input{chapitre1.tex}
+
+\chapter{État de l'art}
+\label{chap:etatart}
+\input{chapitre2.tex}
+
+\chapter{Analyse des besoins et conception globale}
+\label{chap:analyse}
+\input{chapitre3.tex}
+
+\chapter{Lot 1 : moteur d'appariement explicable et estimation de l'impact}
+\label{chap:lot1}
+\input{chapitre4.tex}
+
+\chapter{Lot 2 : portail entreprise, confidentialité et intégration}
+\label{chap:lot2}
+\input{chapitre5.tex}
+
+\chapter{Lot 3 : pilotage, résilience et aide à la décision}
+\label{chap:lot3}
+\input{chapitre6.tex}
+
+\chapter*{Conclusion générale et perspectives}
+\label{chap:conclusion}
+\markboth{\MakeUppercase{Conclusion générale}}{}%
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+\input{conclusion.tex}
+
+\bibliographystyle{unsrt}
+\bibliography{Biblio}
+
+\appendix
+\renewcommand{\chaptername}{Annexe}
+\input{annexes.tex}
+
+\end{document}

@@ -1,0 +1,24 @@
+Au terme de ce travail, nous avons conçu et développé \textbf{EcoSymbio AI}, un module Odoo~17 qui met en relation des entreprises ayant des déchets ou des sous-produits à céder avec des entreprises qui en ont l'usage. Le projet est parti d'un constat : la mise en relation est aujourd'hui coûteuse, peu explicable, risquée sur le plan de la confidentialité et séparée des outils de gestion des entreprises.
+
+Le travail a été organisé en trois lots fonctionnels, livrés en flux continu selon la méthode Kanban. Le premier a produit un moteur d'appariement dont chaque décision est explicable, un critère fondé sur 199 échanges réels évalué honnêtement, et une estimation d'impact traçable jusqu'à la cellule de sa source. Le deuxième a mis la plateforme entre les mains des entreprises, par le portail comme par leurs propres outils (import CSV, API, assistant d'IA par MCP), sans jamais révéler une identité avant l'accord des deux parties. Le troisième a transformé les données de la plateforme en décisions : un tableau de bord organisé pour aller de l'essentiel au détail, une analyse de résilience inspirée de travaux publiés en 2026, une simulation du départ d'un membre et des actions recommandées, ainsi qu'un tableau de bord propre à chaque entreprise.
+
+Sur le plan scientifique, l'apport principal du projet est double. D'une part, il montre qu'un critère de raisonnement à partir de cas fait nettement mieux que le hasard mais pas mieux que de simples fréquences, ce qui justifie de ne pas recourir à l'apprentissage automatique tant que des données de décisions réelles manquent. D'autre part, il transpose les leviers de résilience identifiés par la recherche (diversité des fournisseurs, accès à des secours) en indicateurs calculés et actionnables à l'intérieur même d'une plateforme d'appariement, ce que les travaux consultés ne faisaient pas.
+
+Ce travail présente néanmoins des limites, que le rapport a voulu explicites : les poids du moteur sont des choix \emph{a priori} ; le classement d'ensemble n'a jamais été confronté à des décisions d'entreprises réelles ; les facteurs d'émission sont britanniques et appliqués à la Tunisie ; aucune mesure de performance ni aucun envoi par un serveur SMTP réel n'a été réalisé ; enfin, l'analyse de résilience est du premier ordre, sans effets en cascade ni stocks.
+
+Ces limites ouvrent plusieurs perspectives. À court terme, il serait pertinent :
+\begin{itemize}
+  \item de tester la plateforme avec quelques entreprises et un facilitateur réels, afin de recueillir leurs réponses et leur avis sur les actions recommandées ;
+  \item de mesurer la performance du moteur sur un jeu de données volumineux et de mettre en service un serveur SMTP réel ;
+  \item de remplacer les facteurs d'émission britanniques par des facteurs locaux lorsqu'ils existent.
+\end{itemize}
+
+À plus long terme, d'autres axes peuvent être envisagés :
+\begin{itemize}
+  \item apprendre les poids du moteur à partir des acceptations et des refus collectés, sous le contrôle des outils de sensibilité déjà présents ;
+  \item proposer une pondération assistée par comparaisons deux à deux (AHP) pour aider une entreprise à exprimer ses priorités ;
+  \item étendre la simulation de résilience aux effets en cascade et aux stocks tampons, en s'inspirant des modèles de Xu et al.\ et de Mollica et al. ;
+  \item remplacer l'allocation gloutonne par une optimisation exacte des flux.
+\end{itemize}
+
+En définitive, EcoSymbio AI constitue une première étape vers une plateforme de symbiose industrielle à la fois intégrée à un ERP, respectueuse de la confidentialité des entreprises et utile à la décision. Son ambition n'est pas de remplacer le facilitateur, mais de lui donner, comme aux entreprises, des informations vérifiables pour agir.

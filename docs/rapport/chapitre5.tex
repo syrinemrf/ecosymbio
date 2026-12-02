@@ -1,0 +1,416 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CHAPITRE 5 : LOT 2 - PORTAIL, CONFIDENTIALITÉ ET INTÉGRATION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Introduction}
+
+Le deuxième lot met la plateforme à la disposition des entreprises. Il couvre le portail, le workflow bilatéral qui conduit d'une opportunité à un échange, les mécanismes de confidentialité qui protègent l'identité des partenaires, et les portes d'entrée destinées aux entreprises qui n'utilisent pas Odoo : import CSV, API JSON et serveur MCP. Il comprend enfin les notifications par e-mail.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Cartes du lot}
+
+Le lot~2 regroupe dix user stories du backlog, toutes tournées vers l'entreprise membre ou vers un système qui agit pour elle. Le tableau~\ref{tab:lot2} les rappelle avec les cartes qui les ont réalisées.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Cartes du lot 2 : portail, confidentialité et intégration.}
+\label{tab:lot2}
+\begin{tabularx}{\textwidth}{@{}lYL{5cm}@{}}
+\toprule
+\textbf{ID} & \textbf{User story (résumé)} & \textbf{Carte réalisée}\\
+\midrule
+US-09 & Accéder au portail et ne voir que ses données & Cœur du module, sécurité (03/11) ; portail (04/11)\\
+US-10 & Déclarer un surplus & Portail entreprise (04/11)\\
+US-11 & Déclarer un besoin & Portail entreprise (04/11)\\
+US-12 & Importer ses annonces depuis un fichier CSV & Import CSV et API (07/11)\\
+US-13 & Répondre à une opportunité & Portail entreprise (04/11)\\
+US-14 & Ne révéler son identité qu'après accord & Cœur du module (03/11)\\
+US-15 & Confirmer qu'un échange a eu lieu & Portail (04/11) ; routes d'échanges (08/11)\\
+US-16 & Publier et répondre par une API & Import CSV et API (07/11)\\
+US-17 & Faire agir un assistant d'IA sous contrôle & Serveur MCP (08/11)\\
+US-18 & Être prévenue par e-mail & Notifications (23/11) ; envoi immédiat (25/11)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Spécification fonctionnelle}
+
+\subsection{Diagramme de cas d'utilisation du lot}
+
+La figure~\ref{fig:uc-lot2} présente les cas d'utilisation du lot. L'entreprise membre réalise tout son parcours depuis le portail ; un système externe peut publier des annonces, répondre aux opportunités et confirmer des échanges à sa place, à travers l'API ou le serveur MCP. Le gestionnaire vérifie les entreprises et contrôle l'envoi des e-mails.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}
+  \node[uc] (c0) at (0.00,7.47) {S'authentifier};
+  \node[uc] (c1) at (0.00,5.98) {Déclarer un surplus};
+  \node[uc] (c2) at (0.00,4.48) {Déclarer un besoin};
+  \node[uc] (c3) at (0.00,2.99) {Importer des annonces (CSV)};
+  \node[uc] (c4) at (0.00,1.49) {Répondre à une opportunité};
+  \node[uc] (c5) at (0.00,0.00) {Confirmer un échange};
+  \node[uc] (d1) at (7.34,5.23) {Recevoir les notifications\\par e-mail};
+  \node[uc] (d2) at (7.34,2.99) {Vérifier une entreprise};
+  \node[uc] (d3) at (7.34,0.75) {Envoyer un e-mail de test};
+  \node[sysbox,fit=(c0)(c5)(d1)(d3),label={[font=\bfseries\color{ecodark}]above:Lot 2 -- portail et intégration}] {};
+  \acteur{ent}{(-5.72,4.14)}{Entreprise\\membre}
+  \acteur{ext}{(-5.72,0.23)}{Système externe\\(API, MCP)}
+  \acteur{ges}{(12.74,2.18)}{Gestionnaire}
+  \foreach \u in {c1,c2,c3,c4,c5} \draw[lien] (ent) -- (\u.west);
+  \draw[lien] (ent) -- (d1.north west);
+  \foreach \u in {c1,c4,c5} \draw[lien,dashed] (ext) -- (\u.west);
+  \draw[lien] (ges) -- (d2.east); \draw[lien] (ges) -- (d3.east);
+  \draw[inclut] (c1.north east) to[bend right=25] node[right]{«include»} (c0.east);
+  \draw[inclut] (c3.east) to[bend right=30] node[right,pos=0.4]{«extend»} (c1.east);
+\end{tikzpicture}}
+\caption{Diagramme de cas d'utilisation du lot 2.}
+\label{fig:uc-lot2}
+\end{figure}
+
+\subsection{Descriptions textuelles}
+
+Trois cas d'utilisation sont décrits en détail : la déclaration d'un surplus, qui alimente la plateforme ; la réponse à une opportunité, qui porte la divulgation progressive ; et l'import CSV, qui ouvre la plateforme aux entreprises équipées d'un autre ERP.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Description du cas « Déclarer un surplus ».}
+\label{tab:uc-surplus}
+\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
+\hline
+\textbf{Élément} & \textbf{Description}\\ \hline
+Acteurs & Entreprise membre ; système externe (API, MCP)\\ \hline
+Pré-conditions & L'utilisateur est connecté et rattaché à une entreprise membre.\\ \hline
+Post-conditions & Le surplus est enregistré en brouillon ou publié ; s'il est publié, le moteur calcule les opportunités.\\ \hline
+Scénario principal &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item L'entreprise ouvre « Mes annonces » puis « Nouveau surplus ».
+  \item Elle choisit la matière, la quantité et l'unité, la période de disponibilité et la récurrence.
+  \item Elle précise le lot minimal, le prix demandé par kg et le niveau maximal de divulgation qu'elle accepte.
+  \item Elle clique sur « Enregistrer et publier ».
+  \item Le système enregistre l'annonce, la publie et déclenche le calcul des opportunités.
+\end{enumerate}\end{minipage}\\ \hline
+Scénarios alternatifs &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{itemize}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item L'entreprise choisit « Enregistrer le brouillon » : l'annonce n'est pas visible du moteur.
+  \item Une valeur est invalide (quantité négative, dates incohérentes) : le formulaire signale l'erreur.
+  \item Le compte n'est rattaché à aucune entreprise membre : un message explique la démarche à suivre.
+\end{itemize}\end{minipage}\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Description du cas « Répondre à une opportunité ».}
+\label{tab:uc-repondre}
+\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
+\hline
+\textbf{Élément} & \textbf{Description}\\ \hline
+Acteurs & Entreprise membre ; système externe (API, MCP)\\ \hline
+Pré-conditions & L'opportunité concerne l'entreprise et n'est ni refusée ni expirée.\\ \hline
+Post-conditions & La réponse est enregistrée ; le niveau de divulgation et l'état de l'opportunité sont recalculés ; l'autre partie est notifiée.\\ \hline
+Scénario principal &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item L'entreprise ouvre l'opportunité et lit l'explication.
+  \item Elle clique sur « Je suis intéressé » : le profil sectoriel des deux parties devient visible (niveau 1).
+  \item L'autre partie répond à son tour.
+  \item Les deux parties cliquent sur « J'accepte l'échange » : l'opportunité passe à « Accord conclu ».
+  \item Le système crée l'échange prévu et révèle l'identité, si les deux annonces l'autorisent (niveau 2).
+\end{enumerate}\end{minipage}\\ \hline
+Scénarios alternatifs &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{itemize}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item Une partie refuse : l'opportunité est refusée et un échange prévu éventuel est annulé.
+  \item Une réponse n'est pas permise depuis l'état courant (revenir d'un accord à un simple intérêt) : elle est rejetée.
+  \item Un échange a déjà été réalisé : le refus n'est plus possible.
+\end{itemize}\end{minipage}\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Description du cas « Importer des annonces (CSV) ».}
+\label{tab:uc-import}
+\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
+\hline
+\textbf{Élément} & \textbf{Description}\\ \hline
+Acteurs & Entreprise membre\\ \hline
+Pré-conditions & L'entreprise dispose d'un fichier CSV (UTF-8) issu de son ERP ou de son tableur.\\ \hline
+Post-conditions & Les annonces valides sont créées ou mises à jour, en brouillon ou publiées.\\ \hline
+Scénario principal &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item L'entreprise ouvre « Importer des annonces » et choisit le type (surplus ou besoin).
+  \item Elle charge le fichier et clique sur « Vérifier le fichier ».
+  \item Le système affiche un aperçu ligne par ligne, sans rien écrire.
+  \item L'entreprise confirme l'import.
+  \item Le système crée les annonces ; une ligne déjà importée (même référence externe) met à jour l'annonce au lieu de la dupliquer.
+\end{enumerate}\end{minipage}\\ \hline
+Scénario alternatif & Une ligne est invalide (matière inconnue, quantité manquante) : l'erreur est indiquée pour cette ligne et rien n'est écrit tant qu'elle n'est pas corrigée.\\ \hline
+\end{tabular}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conception de la confidentialité}
+\label{sec:confidentialite}
+
+La confidentialité inter-entreprises est l'exigence qui décide de la crédibilité du projet (NF1 et NF2). Elle repose sur quatre mécanismes superposés, chacun couvert par des tests : les droits par modèle, les règles par enregistrement, la protection des champs et la divulgation progressive.
+
+\subsection{Groupes et droits par modèle}
+
+Les entreprises externes sont des utilisateurs \emph{portail}. Trois groupes internes complètent le dispositif : \emph{EcoSymbio / User} (consultation), \emph{EcoSymbio / Manager} (référentiels, vérification, supervision) et \emph{EcoSymbio / Administrator} (accès global). Le tableau~\ref{tab:acl} résume les droits par modèle (C : créer, L : lire, M : modifier, S : supprimer).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Droits par modèle et par groupe.}
+\label{tab:acl}
+\begin{tabularx}{\textwidth}{@{}Ycccc@{}}
+\toprule
+\textbf{Modèle} & \textbf{Portail} & \textbf{User} & \textbf{Manager} & \textbf{Admin.}\\
+\midrule
+Surplus, besoin & CLM sur les siens & L & CLMS & CLMS\\
+Opportunité & L, réponse sur sa partie & L & CLMS & CLMS\\
+Échange & L sur les siens & L & CLMS & CLMS\\
+Matières, catégories & L & L & CLMS & CLMS\\
+Compatibilités, facteurs, configuration du moteur & aucun & L & CLMS & CLMS\\
+Exécutions du moteur & aucun & L & L & CLMS\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Règles par enregistrement et protection des champs}
+
+Des règles d'accès (\code{ir.rule}) complètent les droits : un utilisateur portail ne voit que les annonces de son entreprise et les opportunités où son entreprise est fournisseur ou receveuse. Les champs qui permettent d'identifier un partenaire (surplus, besoin, fournisseur, receveur, distance exacte, états des parties) sont réservés aux groupes internes : même un appel direct par RPC ne les renvoie pas à un utilisateur portail. Le portail n'affiche que des champs \emph{calculés} qui respectent le niveau de divulgation, et ses contrôleurs ne renvoient qu'une liste blanche de champs.
+
+\subsection{Divulgation progressive}
+\label{sec:divulgation}
+
+La divulgation progressive est le mécanisme qui permet à deux entreprises de commencer à discuter sans se connaître. La figure~\ref{fig:divulgation} en représente les étapes, et le tableau~\ref{tab:divulgation} précise ce que voit la contrepartie à chaque niveau.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{06_divulgation.pdf}
+\caption{Niveaux de divulgation, de l'annonce anonyme à l'identité complète.}
+\label{fig:divulgation}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Niveaux de divulgation de la contrepartie.}
+\label{tab:divulgation}
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}p{4.6cm}Y@{}}
+\toprule
+\textbf{Niveau} & \textbf{Déclencheur} & \textbf{Ce que voit la contrepartie}\\
+\midrule
+0 -- anonyme & Opportunité proposée & Matière, quantité, tranche de distance, grand secteur ; ni nom, ni ville\\
+1 -- profil & Intérêt exprimé par au moins une partie & Secteur précis, gouvernorat, statut vérifié\\
+2 -- identité & Accord des deux parties & Nom, contact, adresse\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le niveau effectif est le \emph{minimum} du niveau atteint par le workflow et des plafonds fixés par les deux annonces : une entreprise peut refuser de dépasser le niveau~1. Pour limiter la ré-identification, la distance n'est montrée qu'en tranches (moins de 25~km, 25 à 100~km, 100 à 300~km, plus de 300~km).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conception de l'intégration}
+\label{sec:integration}
+
+L'objectif de l'intégration est que même une entreprise \emph{sans} Odoo puisse utiliser la plateforme. Quatre portes d'entrée coexistent, de la plus simple à la plus automatisée ; toutes appliquent exactement les mêmes règles d'accès et de divulgation que le portail.
+
+\subsection{Import CSV}
+
+L'import se fait depuis « Mes annonces », avec un aperçu avant confirmation. Les en-têtes français ou anglais sont acceptés, et une référence externe (\code{external\_ref}) rend l'import \emph{idempotent}. Chaque ligne est validée en entier avant écriture, et les erreurs sont rendues ligne par ligne, dans la limite de 1~Mo et de 1~000 lignes.
+
+\subsection{API JSON}
+
+L'API JSON v1 est exposée sous le préfixe \code{/ecosymbio/api/v1}. L'authentification utilise la clé d'API Odoo de l'utilisateur portail, transmise dans l'en-tête \code{Authorization: Bearer}. L'entreprise est déduite de la clé, jamais d'un paramètre, et un objet invisible renvoie la même erreur 404 qu'un objet inexistant, pour ne rien révéler. Le tableau~\ref{tab:api} liste les routes.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Routes de l'API JSON v1.}
+\label{tab:api}
+\begin{tabularx}{\textwidth}{@{}p{1.8cm}p{6.4cm}Y@{}}
+\toprule
+\textbf{Méthode} & \textbf{Route} & \textbf{Rôle}\\
+\midrule
+GET & \code{/materials} & Catalogue des matières\\
+GET, POST & \code{/surplus}, \code{/need} & Lire ou créer et mettre à jour ses annonces\\
+GET & \code{/opportunities}, \code{/opportunities/<id>} & Opportunités de l'entreprise et leur détail\\
+POST & \code{/opportunities/<id>/respond} & Répondre (intérêt, accord, refus)\\
+GET & \code{/exchanges} & Échanges prévus et réalisés\\
+POST & \code{/exchanges/<id>/confirm} & Confirmer la réalisation d'un échange\\
+GET & \code{/me/summary} & Tableau de bord de l'entreprise (lot 3)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Serveur MCP}
+
+Le \emph{Model Context Protocol} est un protocole ouvert qui standardise la manière dont des applications fournissent du contexte et des outils à des modèles de langage \cite{mcp2025}. Le serveur \code{ecosymbio-mcp}, un paquet Python séparé, permet à un assistant d'IA d'agir \emph{pour une seule entreprise}, en passant par l'API. Il expose neuf outils, présentés dans le tableau~\ref{tab:mcp}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Les neuf outils du serveur MCP.}
+\label{tab:mcp}
+\begin{tabularx}{\textwidth}{@{}p{5cm}cY@{}}
+\toprule
+\textbf{Outil} & \textbf{Engage l'entreprise} & \textbf{Rôle}\\
+\midrule
+\code{list\_materials} & non & Catalogue des matières\\
+\code{list\_my\_listings} & non & Annonces de l'entreprise\\
+\code{publish\_listing} & \textbf{oui} & Publier une annonce (idempotent)\\
+\code{list\_opportunities} & non & Opportunités de l'entreprise\\
+\code{get\_opportunity} & non & Détail et explication d'une opportunité\\
+\code{respond\_to\_opportunity} & \textbf{oui} & Accepter ou refuser\\
+\code{list\_exchanges} & non & Échanges prévus et réalisés\\
+\code{confirm\_exchange} & \textbf{oui} & Confirmer la réalisation\\
+\code{get\_my\_summary} & non & Impact sur 12 mois, sécurité de ses flux, alertes\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les trois outils qui engagent l'entreprise ne sont pas déclarés en lecture seule et leur description exige l'accord explicite de l'utilisateur ; le client MCP doit en plus imposer sa propre confirmation. Ce choix, plutôt qu'un serveur MCP générique exposant tout le modèle de données d'Odoo, garantit que l'assistant passe par les mêmes règles que l'entreprise. La clé d'API est lue dans l'environnement, jamais dans un paramètre d'outil, et n'apparaît dans aucun message d'erreur.
+
+\subsection{Notifications par e-mail}
+\label{sec:mails}
+
+Quatre événements déclenchent un e-mail : nouvelle opportunité, réponse de la contrepartie, accord des deux parties et échange réalisé. La règle est qu'un e-mail n'en dit jamais plus que le portail au même moment : avant l'accord, il ne contient ni nom ni coordonnées. Une entreprise peut désactiver les notifications sur sa fiche.
+
+Les messages sont mis en file d'attente par Odoo puis remis au serveur sortant par une tâche planifiée qui, par défaut, ne passe qu'une fois par heure. Le module demande désormais à cette tâche de passer aussitôt après chaque mise en file, ce qui fait partir l'envoi dans la minute sans modifier la configuration d'Odoo. Un bouton « M'envoyer un e-mail de test », réservé aux gestionnaires, affiche le résultat réel du serveur sortant.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Réalisation}
+
+Cette section présente les écrans du portail réalisés pour ce lot, puis les écrans du back-office qui les complètent. Les entreprises et les chiffres affichés sont fictifs.
+
+\subsection{Portail : annonces}
+
+La page « Mes annonces » (figure~\ref{fig:po-listings}) liste les surplus et les besoins de l'entreprise, avec leur référence, leur matière, leur quantité, leur fenêtre de disponibilité et leur statut. Elle donne accès à la création d'une annonce et à l'import CSV.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{po_listings.png}
+\caption{Portail : page « Mes annonces » de l'entreprise fictive TextilePro.}
+\label{fig:po-listings}
+\end{figure}
+
+Le formulaire de déclaration d'un surplus (figure~\ref{fig:po-form}) reprend les champs décrits dans le cas d'utilisation : matière, quantité, période, récurrence, lot minimal, prix et niveau maximal de divulgation. Lorsque le module d'assistance est installé, une zone en haut du formulaire propose la matière à partir d'une description libre (section~\ref{sec:optionnels}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\textwidth,height=0.55\textheight,keepaspectratio]{po_assistant.png}
+\caption{Portail : formulaire de déclaration d'un surplus, avec suggestion de matière.}
+\label{fig:po-form}
+\end{figure}
+
+La page d'import (figure~\ref{fig:po-import}) explique le format attendu, propose des modèles de fichier et laisse choisir entre une publication directe et un import en brouillon.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{po_import.png}
+\caption{Portail : import d'annonces depuis un fichier CSV.}
+\label{fig:po-import}
+\end{figure}
+
+\subsection{Portail : opportunités et échanges}
+
+La liste des opportunités (figure~\ref{fig:po-opps}) montre, pour chacune, la matière, la quantité, la contrepartie au niveau de divulgation courant, le score et le statut.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{po_opportunities.png}
+\caption{Portail : opportunités de l'entreprise, avec score et statut.}
+\label{fig:po-opps}
+\end{figure}
+
+La page d'une opportunité (figure~\ref{fig:po-opp}) est le lieu de l'explicabilité : décomposition du score par critère, critère non pris en compte faute de données, robustesse aux variations de poids, impact estimé en fourchette, contrepartie anonyme et boutons de réponse.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\textwidth,height=0.6\textheight,keepaspectratio]{po_opp_detail.png}
+\caption{Portail : détail d'une opportunité (score 0,97 décomposé, contrepartie anonyme).}
+\label{fig:po-opp}
+\end{figure}
+
+La page des échanges (figure~\ref{fig:po-exchanges}) liste les échanges de l'entreprise avec leur matière, leur quantité, leur contrepartie (désormais identifiée) et le \COdeuxe{} typique évité.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{po_exchanges.png}
+\caption{Portail : échanges réalisés de l'entreprise.}
+\label{fig:po-exchanges}
+\end{figure}
+
+\subsection{Back-office}
+
+Dans le back-office, la fiche d'une entreprise (figure~\ref{fig:bo-partner}) porte un onglet EcoSymbio : statut de membre, entreprise vérifiée, notifications, secteur, activité, code NACE, gouvernorat et coordonnées géographiques. Le bouton d'e-mail de test y figure pour les gestionnaires.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{bo_partner.png}
+\caption{Back-office : onglet EcoSymbio de la fiche d'une entreprise.}
+\label{fig:bo-partner}
+\end{figure}
+
+La fiche d'un échange (figure~\ref{fig:bo-trx}) rappelle l'opportunité d'origine, les deux parties, la quantité, la valeur convenue, la distance, les dates et l'impact estimé en fourchette.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{bo_trx.png}
+\caption{Back-office : fiche d'un échange réalisé et son impact estimé.}
+\label{fig:bo-trx}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Tests et validation du lot}
+
+\subsection{Tests de sécurité}
+
+Trois entreprises fictives A, B et C servent à vérifier les garanties de confidentialité. Les tests sont nommés explicitement, afin que leur intitulé décrive la garantie vérifiée :
+\begin{itemize}
+  \item A ne lit aucune annonce de B (\code{test\_a\_reads\_no\_announcement\_of\_b}) ;
+  \item C, tierce, ne voit rien de l'échange entre A et B (\code{test\_c\_sees\_nothing\_of\_the\_exchange}) ;
+  \item l'identité n'apparaît qu'au niveau 2, pour les deux parties seulement (\code{test\_level\_0\_hides\_identity}, \code{test\_level\_2\_reveals\_identity\_to\_both\_parties\_only}) ;
+  \item une requête \code{search\_read} envoyée par un utilisateur portail ne renvoie que des champs autorisés ;
+  \item aucune méthode de calcul n'est exécutable par un utilisateur portail.
+\end{itemize}
+
+\subsection{Autres tests du lot}
+
+Les autres fonctionnalités du lot sont couvertes par des fichiers de tests dédiés, présentés dans le tableau~\ref{tab:tests-lot2}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Tests automatisés du lot 2.}
+\label{tab:tests-lot2}
+\begin{tabularx}{\textwidth}{@{}p{4cm}Y@{}}
+\toprule
+\textbf{Fichier} & \textbf{Ce qui est vérifié}\\
+\midrule
+\code{test\_workflow.py} & Transitions du workflow, création de l'échange à l'accord, confirmation par les deux parties\\
+\code{test\_portal.py} & Pages du portail, compte sans entreprise membre, liste blanche de champs\\
+\code{test\_import.py} & Aperçu puis confirmation, idempotence par référence externe, erreurs ligne par ligne\\
+\code{test\_api.py} & Authentification, codes de retour, objets invisibles, import partiel\\
+\code{test\_notification.py} & Quatre événements, aucune fuite d'identité avant l'accord, désactivation, envoi immédiat, e-mail de test\\
+\code{ecosymbio\_mcp/tests} & Huit tests du serveur MCP contre un serveur HTTP factice, sans instance Odoo\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La chaîne complète (assistant, MCP, API, Odoo) a en outre été rejouée sur une instance réelle chargée avec la démonstration : lecture du tableau de bord de l'entreprise et des opportunités, réponse, publication idempotente et refus d'une réponse interdite (erreur 422). Pour les e-mails, un script rejoue le scénario complet contre un serveur SMTP de capture local : les neuf contrôles ont réussi.
+
+\begin{limite}
+La livraison par un serveur SMTP réel (identifiants, filtrage anti-spam, authentification du domaine) n'a pas été testée ; seul le bouton de test, exécuté sur l'instance finale, peut la confirmer. Sur une petite plateforme, le secteur et la tranche de distance peuvent suffire à deviner une entreprise, et l'API n'a pas de limitation de débit : ces points relèvent d'un durcissement avant tout déploiement réel.
+\end{limite}
+
+\FloatBarrier
+\section*{Conclusion}
+
+Le lot~2 a mis la plateforme à la disposition des entreprises, depuis le portail comme depuis leurs propres outils, sans jamais affaiblir la confidentialité : chaque porte d'entrée applique les mêmes règles, vérifiées par des tests. Le dernier lot exploite les données ainsi collectées pour aider le facilitateur et les entreprises à décider.

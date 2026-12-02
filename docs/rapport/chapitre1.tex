@@ -1,0 +1,289 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CHAPITRE 1 : CADRE GÉNÉRAL DU PROJET
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Introduction}
+
+Ce chapitre présente le cadre dans lequel s'inscrit EcoSymbio AI. Nous décrivons d'abord le cadre académique et le contexte de la symbiose industrielle, puis nous étudions la manière dont les mises en relation se font aujourd'hui et les limites de cette situation. Nous en déduisons la problématique, la solution proposée et ses objectifs. Le chapitre se termine par la méthode de gestion de projet retenue, Kanban, et par l'environnement technique.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Présentation du cadre académique}
+
+Ce projet est un mini-projet d'ERP réalisé individuellement par Syrine Maaref, étudiante en cinquième année du cycle ingénieur en informatique, spécialité Business Intelligence et Intelligence Artificielle, à l'IT Business School (ITBS) de Nabeul \cite{itbs}. Il consiste à développer un module métier complet sur Odoo~17.
+
+Il n'y a ni entreprise d'accueil ni encadrement industriel. Les entreprises qui apparaissent dans la démonstration (TextilePro, GreenBuild et dix-huit autres) sont \textbf{fictives} et signalées comme telles ; seules les coordonnées géographiques des villes tunisiennes utilisées sont réelles.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Contexte et cadre du projet}
+
+\subsection{La symbiose industrielle}
+
+La symbiose industrielle consiste à faire des déchets ou des sous-produits d'une entreprise la matière première d'une autre. Chertow la définit comme une approche collective de l'avantage concurrentiel, qui engage des industries traditionnellement séparées dans l'échange physique de matières, d'énergie, d'eau ou de sous-produits ; la collaboration et la proximité géographique en sont les clés \cite{chertow2000}. Le terme recouvre des pratiques variées, ce qui a conduit à plusieurs propositions de redéfinition \cite{lombardi2012}.
+
+Le succès d'une symbiose dépend d'abord de l'identification des opportunités : il faut qu'une demande rencontre une offre dont elle ignore l'existence. Fraccascia et Yazan montrent, par simulation multi-agents, que les plateformes de partage d'informations en ligne améliorent les performances économiques et environnementales des réseaux de symbiose \cite{fraccascia2018}. Pour une entreprise, la difficulté reste double : savoir qu'un partenaire existe, et accepter de dévoiler assez d'informations pour que l'échange soit crédible sans exposer des données sensibles.
+
+\subsection{Étude de l'existant}
+
+Sans plateforme, la mise en relation repose sur des intermédiaires (facilitateurs de zones industrielles, chambres de commerce) et sur des ateliers où les entreprises déclarent leurs flux. Les travaux sur les recommandeurs de symbiose soulignent que ces données sont collectées par enquêtes en atelier, ce qui est long et coûteux \cite{vancapelleveen2018,zhao2025}.
+
+Les outils numériques existants se répartissent en trois familles, décrites par deux revues systématiques \cite{akrivou2021,yeo2019} :
+
+\begin{itemize}
+  \item \textbf{les marchés de déchets en ligne}, où une entreprise publie une offre et attend d'être contactée ; la recherche du partenaire reste à la charge de l'utilisateur ;
+  \item \textbf{les plateformes d'identification de synergies}, qui croisent des données d'entrées et de sorties de procédés pour proposer des paires ;
+  \item \textbf{les outils de recherche}, recommandeurs ou modèles d'optimisation, souvent évalués sur des réseaux modélisés et rarement intégrés à un outil de gestion.
+\end{itemize}
+
+Du côté des ERP, Odoo~17 gère les stocks, les ventes et les achats d'une entreprise, mais aucune application standard ne met en relation les surplus d'une entreprise avec les besoins d'une autre. L'état de l'art détaillé des travaux de recherche fait l'objet du chapitre~\ref{chap:etatart}.
+
+\subsection{Critique de l'existant}
+
+L'analyse de l'existant fait apparaître plusieurs limites, qui conditionnent directement les choix de conception d'EcoSymbio AI. Le tableau~\ref{tab:critique} les résume et indique la réponse apportée par le projet.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Limites de l'existant et réponse apportée par EcoSymbio AI.}
+\label{tab:critique}
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}YY@{}}
+\toprule
+\textbf{Limite constatée} & \textbf{Conséquence} & \textbf{Réponse d'EcoSymbio AI}\\
+\midrule
+Mise en relation par ateliers et enquêtes & Données rares, coûteuses et vite obsolètes & Déclaration directe des surplus et besoins par les entreprises (portail, CSV, API)\\
+Recommandations peu justifiées & Une entreprise ne peut ni comprendre ni contester une proposition & Score décomposé par critère, éliminations motivées, explication en clair\\
+Données sensibles exposées & Réticence à publier ses flux & Divulgation progressive de l'identité, avec l'accord des deux parties\\
+Gains environnementaux affichés sans source & Chiffres invérifiables, risque d'écoblanchiment & Facteurs d'émission sourcés, fourchette basse / typique / haute\\
+Outils séparés de la gestion & Double saisie, adoption faible & Module intégré à un ERP largement déployé (Odoo)\\
+Pilotage limité au nombre de liens créés & Le facilitateur ignore où le réseau est fragile & Indicateurs de résilience, simulation et actions recommandées\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Problématique}
+
+Ces constats conduisent à la question suivante :
+
+\begin{apport}[Problématique]
+Comment un module Odoo peut-il identifier des opportunités de symbiose crédibles entre des entreprises qui ne se connaissent pas, sans les obliger à exposer leurs données sensibles, tout en rendant chaque proposition explicable, son impact chiffré de façon honnête, et en aidant le facilitateur à décider où agir ?
+\end{apport}
+
+Cette question se décline en quatre exigences, qui structurent l'ensemble du rapport :
+
+\begin{enumerate}
+  \item \textbf{Explicabilité} : une entreprise qui reçoit une proposition doit pouvoir la contester ; chaque score est décomposé et chaque élimination est motivée.
+  \item \textbf{Confidentialité progressive} : l'identité d'un partenaire n'apparaît qu'après l'accord des deux parties.
+  \item \textbf{Honnêteté de l'impact} : les gains environnementaux sont des estimations avec fourchette et sources, jamais des mesures.
+  \item \textbf{Aide à la décision} : le facilitateur doit savoir ce que le réseau a accompli, où il est fragile et quoi faire ensuite.
+\end{enumerate}
+
+\subsection{Solution proposée}
+
+La solution est un module Odoo~17, \code{ecosymbio\_ai}, qui s'appuie sur le modèle des partenaires (\code{res.partner}) : les entreprises sont des partenaires, et leurs utilisateurs externes accèdent à la plateforme par le portail, sans voir le back-office. Le module couvre le cycle complet d'un échange : déclaration d'un surplus ou d'un besoin, calcul des opportunités, réponse des deux parties, création de l'échange, confirmation de sa réalisation et estimation de son impact.
+
+Autour de ce noyau, trois portes d'entrée permettent aux entreprises qui n'utilisent pas Odoo de participer (import CSV, API JSON, serveur MCP pour assistants d'IA), et trois modules optionnels relient la plateforme au stock, aux ventes et aux achats d'Odoo. Un tableau de bord de pilotage transforme enfin les données de la plateforme en décisions pour le facilitateur du réseau.
+
+\begin{limite}[Ce que le projet ne prétend pas]
+\begin{itemize}
+  \item Le moteur n'est pas un système d'apprentissage automatique ; ce choix est justifié à la section~\ref{sec:pourquoi-pas-ml}.
+  \item Les gains environnementaux ne constituent pas une analyse de cycle de vie certifiée.
+  \item Aucune entreprise réelle n'a encore utilisé la plateforme : les vingt entreprises de démonstration sont fictives.
+\end{itemize}
+\end{limite}
+
+\subsection{Objectifs du projet}
+
+Les objectifs du projet ont été formulés de manière vérifiable, afin que leur atteinte puisse être contrôlée à la fin du travail. Le tableau~\ref{tab:objectifs} associe à chacun un critère de réussite.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Objectifs du projet et critères de réussite.}
+\label{tab:objectifs}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+\textbf{Réf.} & \textbf{Objectif} & \textbf{Critère de réussite}\\
+\midrule
+O1 & Module \code{ecosymbio\_ai} installable sur Odoo~17 & Installation sur base vierge, tests automatisés au vert\\
+O2 & Moteur d'appariement explicable & Score décomposé par critère ; évaluation chiffrée du critère fondé sur des données réelles\\
+O3 & Workflow bilatéral confidentiel & Aucune donnée privée d'un tiers visible avant accord, vérifié par des tests de sécurité\\
+O4 & Impact estimé et traçable & Chaque chiffre de \COdeux{} relié à un facteur sourcé, avec fourchette\\
+O5 & Portail et intégrations & Une entreprise externe gère annonces, opportunités et échanges sans back-office, ou par CSV, API et MCP\\
+O6 & Aide à la décision & Le facilitateur dispose d'indicateurs de résilience, d'une simulation et d'actions recommandées motivées\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Méthodologie de gestion du projet}
+
+Le choix d'une méthode de gestion de projet dépend de la stabilité des besoins, de la taille de l'équipe et du rythme de livraison attendu. Cette section compare les approches possibles et justifie le choix de Kanban.
+
+\subsection{Approche classique et approche agile}
+
+Une approche classique (en cascade ou en V) enchaîne des phases séquentielles : spécification complète, conception, réalisation, puis tests. Elle convient lorsque les besoins sont stables et connus d'avance. Ici, ce n'était pas le cas : le moteur d'appariement a été conçu, évalué sur des données réelles puis corrigé (la première version du critère des précédents a été abandonnée après évaluation, section~\ref{sec:precedents}), et l'aide à la décision a été ajoutée après la lecture de travaux publiés en 2026.
+
+Les approches agiles privilégient des livraisons fréquentes et l'adaptation au changement. Scrum organise le travail en itérations de durée fixe, avec des rôles (\emph{Product Owner}, \emph{Scrum Master}, équipe de développement) et un backlog de sprint figé. Kanban, formalisé par Anderson \cite{anderson2010}, est une méthode de changement évolutif : elle part du processus existant, rend le travail visible et en limite la quantité en cours, sans cadence ni rôles imposés.
+
+\subsection{Choix de Kanban}
+
+Nous avons retenu \textbf{Kanban} plutôt que Scrum. Le projet est individuel, la charge des tâches est très variable (d'une correction d'une heure à un moteur complet) et les livraisons sont continues. Les rôles et les itérations de durée fixe de Scrum n'auraient pas de sens ici. Le tableau~\ref{tab:scrum-kanban} résume les critères qui ont guidé ce choix.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Comparaison de Scrum et de Kanban pour ce projet.}
+\label{tab:scrum-kanban}
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}YY@{}}
+\toprule
+\textbf{Critère} & \textbf{Scrum} & \textbf{Kanban (retenu)}\\
+\midrule
+Cadence & Itérations (sprints) de durée fixe & Flux continu, livraison dès qu'une carte est finie\\
+Rôles & Product Owner, Scrum Master, équipe & Aucun rôle imposé\\
+Engagement & Backlog de sprint figé & Priorités réévaluées à chaque carte tirée\\
+Limitation & Capacité de l'équipe par sprint & Limite explicite du travail en cours (WIP)\\
+Mesure & Vélocité & Débit, délai de traitement, flux cumulé\\
+Adéquation ici & Faible (une seule développeuse) & Forte\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Pratiques Kanban appliquées}
+
+Les six pratiques générales de la méthode \cite{anderson2010} ont été appliquées de la manière suivante :
+
+\begin{enumerate}
+  \item \textbf{Visualiser le flux de travail} : chaque unité de travail est une carte qui traverse les colonnes du tableau (figure~\ref{fig:tableau-kanban}).
+  \item \textbf{Limiter le travail en cours} : au plus deux cartes sont « En cours » ; on termine une carte avant d'en commencer une autre.
+  \item \textbf{Gérer le flux} : une carte est tirée vers la colonne suivante lorsque celle-ci a de la place ; une carte bloquée est signalée.
+  \item \textbf{Expliciter les règles} : une carte n'est « Terminée » que si la définition de « fini » est respectée (section~\ref{sec:dod}).
+  \item \textbf{Mettre en place des boucles de rétroaction} : une revue après chaque livraison importante et des tests automatisés à chaque modification.
+  \item \textbf{S'améliorer de façon continue} : les règles ont été ajustées en cours de route, par exemple en rendant obligatoire la vérification visuelle dans l'interface.
+\end{enumerate}
+
+Le tableau Kanban utilisé comporte cinq colonnes. La figure~\ref{fig:tableau-kanban} le représente avec l'état des cartes au moment de la rédaction de ce rapport.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  col/.style={rectangle,draw=grisbord,fill=grisfond,minimum width=3.15cm,minimum height=5.4cm,anchor=north},
+  head/.style={font=\sffamily\small\bfseries,text=ecodark},
+  card/.style={rectangle,draw=eco,fill=white,rounded corners=2pt,minimum width=2.8cm,minimum height=0.7cm,font=\sffamily\scriptsize,align=center,inner sep=2pt},
+  wip/.style={font=\sffamily\scriptsize,text=ambre}]
+  \foreach \x/\t in {0/Backlog,3.4/À analyser,6.8/En cours,10.2/En test,13.6/Terminé}{
+    \node[col] at (\x,0) {};
+    \node[head] at (\x,0.35) {\t};
+  }
+  \node[wip] at (6.8,-5.65) {limite WIP : 2};
+  \node[wip] at (10.2,-5.65) {limite WIP : 2};
+  \node[card] at (0,-0.9) {Test de charge};
+  \node[card] at (0,-1.75) {Poids appris};
+  \node[card] at (3.4,-0.9) {Validation terrain};
+  \node[card,fill=ecolight] at (6.8,-0.9) {Rapport};
+  \node[card] at (10.2,-0.9) {SMTP réel};
+  \node[card] at (13.6,-0.9) {Moteur, impact};
+  \node[card] at (13.6,-1.75) {Portail, CSV, API};
+  \node[card] at (13.6,-2.6) {Serveur MCP};
+  \node[card] at (13.6,-3.45) {Tableau de bord};
+  \node[card] at (13.6,-4.3) {Résilience};
+\end{tikzpicture}
+\caption{Tableau Kanban du projet (état au moment de la rédaction).}
+\label{fig:tableau-kanban}
+\end{figure}
+
+\subsection{Classes de service}
+
+Toutes les cartes n'ont pas la même urgence. Nous les avons rangées en trois classes de service, qui déterminent l'ordre dans lequel elles sont tirées :
+
+\begin{itemize}
+  \item \textbf{Correction} : un défaut constaté ; la carte passe devant les autres et est en général traitée le jour même ;
+  \item \textbf{Fonctionnalité} : un apport de valeur pour un utilisateur, rattaché à l'un des trois lots fonctionnels ;
+  \item \textbf{Documentation et données} : diagrammes, documentation technique, jeux de données et sources.
+\end{itemize}
+
+\subsection{Définition de « fini »}
+\label{sec:dod}
+
+La définition de « fini » est la règle qui décide du passage d'une carte dans la colonne « Terminé ». Elle a été appliquée à toutes les cartes du projet. Une carte est terminée si, et seulement si :
+
+\begin{itemize}
+  \item les tests automatisés concernés existent et passent (aucun test rouge dans le module) ;
+  \item l'analyse statique (\code{ruff}) ne signale rien avec la configuration du dépôt ;
+  \item le comportement visible a été vérifié dans l'interface (portail ou back-office) ;
+  \item la documentation (README, API, sources de données) est à jour ;
+  \item le changement est enregistré dans l'historique Git avec un message explicite.
+\end{itemize}
+
+Le découpage des cartes en lots, le backlog et la planification du flux sont présentés au chapitre~\ref{chap:analyse}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Environnement technique}
+
+L'environnement technique a été choisi pour rester entièrement dans l'écosystème d'Odoo~17 \cite{odoo17}, tout en ouvrant la plateforme aux entreprises qui n'utilisent pas cet ERP. Cette section présente la plateforme applicative, les langages et technologies, puis les outils de développement.
+
+\subsection{Plateforme applicative}
+
+Odoo~17 constitue la plateforme du projet. Son organisation modulaire permet d'ajouter des modèles, des vues, des règles de sécurité et des pages de portail sans modifier le cœur de l'ERP. Le module \code{ecosymbio\_ai} s'appuie sur cinq modules standard :
+
+\begin{itemize}
+  \item \textbf{Contacts} (\code{base}, \code{contacts}) : les entreprises membres sont des partenaires Odoo, enrichis d'un secteur, d'une localisation et d'un statut de membre ;
+  \item \textbf{Produits} (\code{product}) : une matière du catalogue peut être reliée à un produit Odoo ;
+  \item \textbf{Discussion} (\code{mail}) : historique des changements, activités et notifications par e-mail ;
+  \item \textbf{Portail} (\code{portal}) : accès des entreprises externes à leurs propres données.
+\end{itemize}
+
+Les modules optionnels utilisent en plus les applications \textbf{Inventaire}, \textbf{Ventes} et \textbf{Achats}.
+
+\subsection{Langages et technologies}
+
+Les technologies utilisées répondent à des fonctions complémentaires, du modèle de données jusqu'à l'interface. Le tableau~\ref{tab:technos} les présente avec leur rôle dans le projet.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Langages et technologies utilisés.}
+\label{tab:technos}
+\begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}m{2cm}>{\raggedright\arraybackslash}m{3.2cm}Y@{}}
+\toprule
+\textbf{Logo} & \textbf{Technologie} & \textbf{Rôle dans le projet}\\
+\midrule
+\techlogo{odoo.png} & Odoo~17 & ERP support : ORM, droits d'accès, portail, actions planifiées\\
+\techlogo{python.png} & Python & Modèles, moteur d'appariement, formules pures, contrôleurs, tests, serveur MCP\\
+\techlogo{xml.png} & XML et QWeb & Vues du back-office, menus, données de référence, pages du portail\\
+\techlogo{javascript.png} & JavaScript (OWL) & Tableau de bord de pilotage, composant client d'Odoo~17\\
+\techlogo{chartjs.png} & Chart.js & Graphiques du tableau de bord (tendances, anneaux, barres)\\
+\techlogo{sass.png} & SCSS & Mise en forme du tableau de bord et du portail, styles d'impression\\
+\techlogo{postgresql.png} & PostgreSQL & Base de données d'Odoo\\
+\techlogo{modelcontextprotocol.png} & Model Context Protocol & Accès d'un assistant d'IA aux outils de la plateforme \cite{mcp2025}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Outils de développement et de modélisation}
+
+Les outils de développement accompagnent l'écriture du code, son contrôle continu et la préparation de la documentation. Ils sont présentés dans le tableau~\ref{tab:outils}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Outils de développement, de qualité et de modélisation.}
+\label{tab:outils}
+\begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}m{2cm}>{\raggedright\arraybackslash}m{3.2cm}Y@{}}
+\toprule
+\textbf{Logo} & \textbf{Outil} & \textbf{Utilisation}\\
+\midrule
+\techlogo{pycharm.png} & PyCharm & Édition du module et exécution d'Odoo en local sous Windows\\
+\techlogo{git.png} & Git & Historique des livraisons : une carte terminée correspond à un commit\\
+\techlogo{github.png} & GitHub & Hébergement du dépôt \code{syrinemrf/ecosymbio}\\
+\techlogo{ruff.png} & Ruff & Analyse statique du code Python (définition de « fini »)\\
+\techlogo{pytest.png} & pytest & Tests du serveur MCP, sans instance Odoo\\
+\techlogo{uml.png} & UML & Diagrammes de cas d'utilisation, de classes, de séquence et d'états\\
+\techlogo{latex.png} & \LaTeX & Rédaction de ce rapport\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\FloatBarrier
+\section*{Conclusion}
+
+Ce chapitre a posé le cadre d'EcoSymbio AI : des entreprises ont des surplus que d'autres pourraient utiliser, mais la mise en relation est coûteuse, peu explicable, exposée sur le plan de la confidentialité et séparée des outils de gestion. Nous avons formulé la problématique, la solution et des objectifs vérifiables, puis justifié le choix de Kanban et présenté l'environnement technique. Le chapitre suivant situe le projet par rapport aux travaux de recherche.

@@ -1,0 +1,64 @@
+\chapter{Installation et utilisation}
+\label{ann:installation}
+
+Cette annexe résume la manière d'installer le module, de charger la démonstration et de lancer les tests. Le détail complet figure dans le fichier \code{README.md} du dépôt GitHub \code{syrinemrf/ecosymbio}.
+
+\section{Installation et tests}
+
+Les commandes ci-dessous supposent une installation d'Odoo~17 et un fichier de configuration qui déclare le dossier \code{addons} du dépôt. Elles installent le noyau puis les modules optionnels, et exécutent leurs tests.
+
+\begin{lstlisting}[language=bash]
+# Noyau et tests
+odoo -c conf/odoo.conf -d <base> -i ecosymbio_ai --test-tags /ecosymbio_ai --stop-after-init
+# Modules optionnels (dependances : stock, sale, purchase) et leurs tests
+odoo -c conf/odoo.conf -d <base> -i ecosymbio_stock,ecosymbio_trade,ecosymbio_ai_assistant \
+     --test-tags /ecosymbio_stock,/ecosymbio_trade,/ecosymbio_ai_assistant --stop-after-init
+# Mise a jour du module apres une modification
+odoo -c conf/odoo.conf -d <base> -u ecosymbio_ai --stop-after-init
+# Serveur MCP : installation et tests
+pip install ./ecosymbio_mcp
+cd ecosymbio_mcp && pytest
+\end{lstlisting}
+
+\section{Démonstration}
+
+Le jeu de démonstration se charge depuis le back-office, menu \emph{EcoSymbio AI > Configuration > Charger le jeu de démonstration}. Il crée vingt entreprises fictives, douze mois d'échanges et un compte portail par entreprise. Le tableau de bord de pilotage est accessible par le menu \emph{EcoSymbio AI > Tableau de bord de pilotage} ; le portail d'une entreprise par l'adresse \code{/my/ecosymbio}.
+
+\chapter{Sources de données et licences}
+
+Les données externes utilisées par la plateforme sont toutes publiées sous licence ouverte. Le tableau~\ref{tab:licences} précise leur usage et leur licence.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Données externes utilisées.}
+\label{tab:licences}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}Yp{4.2cm}@{}}
+\toprule
+\textbf{Source} & \textbf{Usage} & \textbf{Licence}\\
+\midrule
+MAESTRI \cite{evans2017} & Corpus de précédents (425 lignes chargées) & CC BY-SA 4.0\\
+DESNZ 2026 \cite{desnz2026} & Facteurs d'émission & Open Government Licence\\
+geoBoundaries \cite{runfola2020} & Fond de carte (gouvernorats) & ODbL, \copyright{} OpenStreetMap\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Glossaire}
+
+Les termes suivants sont employés tout au long du rapport avec un sens précis.
+
+\begin{description}
+  \item[Symbiose industrielle] Échange de déchets, de sous-produits, d'énergie ou d'eau entre entreprises géographiquement proches \cite{chertow2000}.
+  \item[Opportunité] Paire (surplus, besoin) proposée par le moteur, avec son score et son explication.
+  \item[Divulgation progressive] Révélation de l'identité d'une entreprise par niveaux (anonyme, profil, identité), avec l'accord des parties.
+  \item[Flux d'approvisionnement] Couple (entreprise preneuse, matière reçue) ; un débouché est le couple (fournisseur, matière offerte).
+  \item[Secours] Annonce active d'un autre membre, compatible au sens du moteur, qui pourrait remplacer un partenaire actuel.
+  \item[Point de défaillance unique] Membre seul à assurer un flux qui n'a aucun secours.
+  \item[Raisonnement à partir de cas] Résolution d'un problème à partir de cas passés similaires \cite{aamodt1994}.
+  \item[MRR] Rang réciproque moyen de la bonne réponse dans un classement \cite{voorhees1999}.
+\end{description}
+
+\chapter{Outils utilisés pour la réalisation}
+
+Le développement du module et la rédaction de ce rapport ont été assistés par un modèle de langage. Les chiffres cités proviennent du dépôt, des tests et des sources listées dans la bibliographie, et les références ont été vérifiées dans leurs sources en ligne.

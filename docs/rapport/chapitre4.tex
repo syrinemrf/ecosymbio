@@ -1,0 +1,552 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% CHAPITRE 4 : LOT 1 - MOTEUR ET IMPACT
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Introduction}
+
+Le premier lot porte le cœur de la plateforme : les référentiels de matières, le moteur d'appariement explicable, le critère des précédents réels et l'estimation de l'impact environnemental. Ce chapitre présente les cartes du lot, leur spécification fonctionnelle, la conception du moteur et de ses critères, l'évaluation du critère fondé sur des données réelles, puis la réalisation dans le back-office et les tests.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Cartes du lot}
+
+Le lot~1 regroupe les huit user stories du backlog qui concernent le calcul des opportunités et de leur impact. Le tableau~\ref{tab:lot1} les rappelle avec la carte Kanban qui les a réalisées.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Cartes du lot 1 : moteur et impact.}
+\label{tab:lot1}
+\begin{tabularx}{\textwidth}{@{}lYL{4.6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{User story (résumé)} & \textbf{Carte réalisée}\\
+\midrule
+US-01 & Gérer la taxonomie des matières et leurs compatibilités & Cœur du module (03/11)\\
+US-02 & Régler les poids et les seuils sans modifier le code & Cœur du module (03/11)\\
+US-03 & Calculer les opportunités dès la publication & Cœur du module (03/11)\\
+US-04 & Comprendre pourquoi une opportunité est proposée & Cœur du module ; critères signalés (08/11)\\
+US-05 & Savoir pourquoi des paires sont écartées & Cœur du module (03/11)\\
+US-06 & Connaître l'impact estimé d'un échange & Facteurs traçables (03/11)\\
+US-07 & Gérer des facteurs d'émission sourcés & Facteurs traçables (03/11) ; dix facteurs ajoutés (02/12)\\
+US-08 & Tenir compte des échanges déjà documentés & Précédents réels (07/11)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Spécification fonctionnelle}
+
+\subsection{Diagramme de cas d'utilisation du lot}
+
+La figure~\ref{fig:uc-lot1} présente les cas d'utilisation du lot. Le gestionnaire paramètre le moteur et ses référentiels ; le moteur, acteur système, calcule les opportunités à chaque publication et lors d'une exécution planifiée ; l'entreprise consulte l'explication et l'impact des opportunités qui la concernent.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}
+  \node[uc] (a1) at (0,4.8) {Gérer les matières\\et les compatibilités};
+  \node[uc] (a2) at (0,3.3) {Gérer les facteurs d'émission};
+  \node[uc] (a3) at (0,1.8) {Paramétrer poids et seuils};
+  \node[uc] (a4) at (0,0.3) {Lancer un calcul et consulter\\les éliminations};
+  \node[uc] (b1) at (7.4,4.1) {Calculer les opportunités};
+  \node[uc] (b2) at (7.4,2.4) {Estimer l'impact (\COdeuxe{})};
+  \node[uc] (b3) at (7.4,0.6) {Consulter l'explication\\d'une opportunité};
+  \node[sysbox,fit=(a1)(a4)(b1)(b3),label={[font=\bfseries\color{ecodark}]above:Lot 1 -- moteur et impact}] {};
+  \acteur{ges}{(-5.4,2.5)}{Gestionnaire}
+  \acteur{mot}{(12.6,4.0)}{Moteur\\(système)}
+  \acteur{ent}{(12.6,0.4)}{Entreprise\\membre}
+  \foreach \u in {a1,a2,a3,a4} \draw[lien] (ges) -- (\u.west);
+  \draw[lien] (ges) -- (b3.north west);
+  \draw[lien] (mot) -- (b1.east);
+  \draw[lien] (ent) -- (b3.east);
+  \draw[inclut] (b1) -- node[right]{«include»} (b2);
+\end{tikzpicture}}
+\caption{Diagramme de cas d'utilisation du lot 1.}
+\label{fig:uc-lot1}
+\end{figure}
+
+\subsection{Descriptions textuelles}
+
+Les deux cas d'utilisation centraux du lot sont décrits ci-dessous : le calcul des opportunités, qui est le traitement principal, et la consultation de l'explication, qui est le point de contact avec l'entreprise.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Description du cas « Calculer les opportunités ».}
+\label{tab:uc-calcul}
+\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
+\hline
+\textbf{Élément} & \textbf{Description}\\ \hline
+Acteurs & Moteur (système) ; gestionnaire pour un calcul manuel\\ \hline
+Pré-conditions & Au moins un surplus et un besoin publiés par deux entreprises membres différentes.\\ \hline
+Post-conditions & Les opportunités retenues sont créées ou mises à jour ; l'exécution conserve ses paramètres et ses éliminations motivées.\\ \hline
+Scénario principal &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item Une annonce est publiée, ou l'exécution planifiée démarre.
+  \item Le moteur pré-filtre les paires (surplus, besoin) compatibles par catégorie et par état.
+  \item Pour chaque paire, il applique les règles d'élimination et enregistre la raison du premier échec.
+  \item Pour chaque paire restante, il calcule les six scores, puis le score final pondéré.
+  \item Il trie les paires dont le score dépasse le seuil et alloue les quantités.
+  \item Il crée ou met à jour les opportunités et rédige leur explication.
+\end{enumerate}\end{minipage}\\ \hline
+Scénarios alternatifs &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{itemize}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item Une donnée manque pour un critère : le critère est ignoré et les poids restants sont renormalisés.
+  \item La paire existe déjà : l'opportunité est mise à jour, jamais dupliquée.
+  \item Aucune paire ne dépasse le seuil : l'exécution est enregistrée sans opportunité.
+\end{itemize}\end{minipage}\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Description du cas « Consulter l'explication d'une opportunité ».}
+\label{tab:uc-explication}
+\begin{tabular}{|p{3.6cm}|p{13.2cm}|}
+\hline
+\textbf{Élément} & \textbf{Description}\\ \hline
+Acteurs & Entreprise membre (portail), gestionnaire (back-office)\\ \hline
+Pré-conditions & L'opportunité concerne l'entreprise connectée, comme fournisseur ou comme receveur.\\ \hline
+Post-conditions & Aucune donnée n'est modifiée.\\ \hline
+Scénario principal &
+\begin{minipage}[t]{13cm}\vspace{-0.85em}\begin{enumerate}[leftmargin=*,nosep,itemsep=1pt,after=\vspace{0.3em}]
+  \item L'utilisateur ouvre l'opportunité depuis la liste.
+  \item Le système affiche le score global et sa décomposition par critère, avec les poids effectifs.
+  \item Il affiche l'explication rédigée, la robustesse aux variations de poids et l'impact estimé en fourchette.
+  \item Il présente la contrepartie au niveau de divulgation courant.
+\end{enumerate}\end{minipage}\\ \hline
+Scénario alternatif & Un critère n'a pas été calculé : il est affiché comme « non pris en compte : données insuffisantes ».\\ \hline
+\end{tabular}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conception du moteur d'appariement}
+\label{sec:moteur}
+
+Le moteur traite chaque paire (surplus, besoin) en deux étapes, puis alloue les quantités et enregistre le résultat. La figure~\ref{fig:moteur} résume ce traitement ; chacune des étapes est détaillée ensuite.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  etape/.style={draw=eco,fill=ecolight,rounded corners=3pt,text width=4.2cm,minimum height=1cm,align=center,font=\small},
+  sortie/.style={draw=rouge!70,fill=rouge!6,rounded corners=3pt,text width=4cm,minimum height=0.9cm,align=center,font=\small},
+  fl/.style={-{Stealth[length=2.2mm]},thick,draw=ecodark}]
+  \node[etape] (e0) at (0,0) {Annonces publiées\\(surplus et besoins)};
+  \node[etape] (e1) at (0,-1.6) {Pré-filtrage\\(catégorie, état, entreprise)};
+  \node[etape] (e2) at (0,-3.2) {Étape 1 : éliminations dures};
+  \node[etape] (e3) at (0,-4.8) {Étape 2 : six scores\\et score pondéré};
+  \node[etape] (e4) at (0,-6.4) {Allocation gloutonne\\par score décroissant};
+  \node[etape] (e5) at (0,-8.0) {Création idempotente\\et explication};
+  \node[sortie] (s2) at (6.2,-3.2) {Paire écartée,\\raison enregistrée};
+  \node[sortie] (s3) at (6.2,-4.8) {Sous le seuil\\(\code{min\_score} = 0,30)};
+  \node[draw=grisbord,fill=grisfond,rounded corners=3pt,text width=4cm,align=center,font=\small] (s5) at (6.2,-8.0) {Instantané des paramètres\\(\code{config\_snapshot})};
+  \draw[fl] (e0) -- (e1); \draw[fl] (e1) -- (e2); \draw[fl] (e2) -- node[right,font=\scriptsize]{passe} (e3);
+  \draw[fl] (e3) -- node[right,font=\scriptsize]{$S \geq 0{,}30$} (e4); \draw[fl] (e4) -- (e5);
+  \draw[fl,draw=rouge] (e2) -- node[above,font=\scriptsize]{échec} (s2);
+  \draw[fl,draw=rouge] (e3) -- (s3);
+  \draw[fl,dashed,draw=black!50] (e5) -- (s5);
+\end{tikzpicture}
+\caption{Traitement du moteur d'appariement.}
+\label{fig:moteur}
+\end{figure}
+
+\subsection{Étape 1 : éliminations dures}
+
+Une paire est écartée dès le premier test échoué, et la raison est mémorisée dans le détail de l'exécution : rien n'est écarté silencieusement. Le tableau~\ref{tab:elimination} donne les règles dans leur ordre d'évaluation, avec le résultat obtenu sur la paire de référence de la démonstration (TextilePro, qui cède des chutes de coton, et GreenBuild, qui cherche des fibres textiles recyclées).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Règles d'élimination et résultat sur la paire de référence.}
+\label{tab:elimination}
+\begin{tabularx}{\textwidth}{@{}p{3cm}Yp{3.4cm}@{}}
+\toprule
+\textbf{Raison enregistrée} & \textbf{Test} & \textbf{Paire de référence}\\
+\midrule
+\code{same\_company} & Surplus et besoin d'une même entreprise & Passé\\
+\code{material} & Similarité des matières sous le seuil \code{min\_material} & Passé (0,95)\\
+\code{hazard} & Matière dangereuse non acceptée par le besoin & Passé\\
+\code{spec} & Spécification de qualité hors des bornes & Passé (aucune)\\
+\code{date} & Fenêtres de disponibilité sans recouvrement & Passé\\
+\code{distance} & Distance supérieure au maximum du besoin (150~km ici) & Passé (17,1~km)\\
+\code{price} & Prix demandé supérieur au prix maximal du besoin & Passé (0,10 contre 0,30)\\
+\code{lot} & Lot minimal du fournisseur supérieur à la quantité échangée & Passé (100 contre 400~kg)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Un pré-filtrage par catégorie de matière et par état des annonces limite le nombre de paires évaluées. C'est la mesure de performance retenue (NF5) ; elle n'a pas fait l'objet d'un test de charge.
+
+\subsection{Étape 2 : score pondéré}
+
+Six scores compris entre 0 et 1 sont calculés pour chaque paire, chacun par une fonction pure du paquet \code{tools/}. Le score final est une somme pondérée normalisée :
+\begin{equation}
+S \;=\; \frac{\sum_{k\in K} w_k\,S_k}{\sum_{k\in K} w_k},
+\label{eq:score}
+\end{equation}
+où $K$ est l'ensemble des scores \emph{calculables} pour la paire. Un score non calculable (donnée manquante, ou absence de précédent pertinent) est ignoré et les poids restants sont renormalisés : l'absence d'une donnée ne pénalise ni ne favorise la paire. Le tableau~\ref{tab:criteres} définit les six critères et leurs poids par défaut.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Les six critères du score et leurs poids par défaut.}
+\label{tab:criteres}
+\begin{tabularx}{\textwidth}{@{}p{2.8cm}Yc@{}}
+\toprule
+\textbf{Score} & \textbf{Définition} & \textbf{Poids}\\
+\midrule
+Matière $S_m$ & Compatibilité experte si elle existe, sinon similarité de Wu-Palmer dans la taxonomie & 0,315\\
+Quantité $S_q$ & Part du besoin couverte : $\min(\text{surplus},\text{besoin})/\text{besoin}$ & 0,225\\
+Distance $S_d$ & $\max(0,\,1-d/d_{\max})$, avec $d$ calculée par la formule de Haversine & 0,135\\
+Dates $S_t$ & Part de la fenêtre du besoin couverte par la fenêtre de disponibilité & 0,090\\
+Impact $S_e$ & \COdeux{} net évité par kg, normalisé par le maximum de la catégorie & 0,135\\
+Précédents $\Sp$ & Raisonnement à partir de cas (section~\ref{sec:precedents}) ; ignoré si aucun cas pertinent & 0,100\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Similarité de Wu-Palmer.} Pour deux matières $a$ et $b$ de la taxonomie, de plus petit ancêtre commun $c$, la similarité vaut \cite{wu1994}
+\[
+\mathrm{sim}(a,b)=\frac{2\,\mathrm{prof}(c)}{\mathrm{prof}(a)+\mathrm{prof}(b)} .
+\]
+Elle vaut 1 pour deux matières identiques, une valeur élevée pour deux matières proches dans l'arbre et 0 pour deux branches sans ancêtre commun. Une compatibilité experte prime toujours sur cette similarité : c'est ce qui a permis d'interdire, avec un score nul, une proposition absurde (gravats de béton pour un four verrier) que la seule proximité taxonomique aurait laissée passer.
+
+\paragraph{Distance.} La distance entre deux sites est la distance orthodromique (Haversine) entre les coordonnées des deux entreprises. Pour limiter la ré-identification, le portail n'en affiche jamais la valeur exacte, mais seulement une tranche (section~\ref{sec:divulgation}).
+
+\subsection{Exemple chiffré}
+
+Pour rendre le calcul concret, reprenons la paire de référence : 500~kg de chutes de coton offerts contre un besoin de 400~kg de fibres textiles recyclées, à 17,1~km. La base MAESTRI ne contient aucun cas textile : le critère des précédents est donc ignoré. Les cinq poids restants totalisent $0{,}9$ ; divisés par $0{,}9$, ils deviennent 0,35 ; 0,25 ; 0,15 ; 0,10 et 0,15. Le tableau~\ref{tab:exemple} détaille le calcul.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Calcul du score de la paire de référence.}
+\label{tab:exemple}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Critère} & \textbf{Valeur} & \textbf{Poids effectif} & \textbf{Contribution}\\
+\midrule
+Matière & 0,95 (règle experte coton $\to$ fibres recyclées) & 0,35 & 0,3325\\
+Quantité & $\min(500;400)/400=1$ & 0,25 & 0,2500\\
+Distance & $1-17{,}1/150=0{,}886$ & 0,15 & 0,1329\\
+Dates & 1 (besoin du jour 7 au jour 60, offre du jour 0 au jour 90) & 0,10 & 0,1000\\
+Impact & $1{,}860/1{,}862\approx 0{,}999$ & 0,15 & 0,1499\\
+\midrule
+\textbf{Score final} & & & \textbf{0,965}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le score de 0,965 dépasse le seuil minimal de 0,30 : la paire devient une opportunité. L'allocation attribue 400~kg à GreenBuild ; les 100~kg restants demeurent disponibles pour d'autres besoins.
+
+\subsection{Allocation et création des opportunités}
+
+Les paires retenues sont triées par score décroissant (les égalités sont tranchées par identifiant, de façon reproductible) et les quantités sont attribuées de façon gloutonne. C'est une heuristique : une optimisation exacte, formulée comme un problème de transport, reste une extension. La création est \emph{idempotente} : une contrainte d'unicité sur la paire interdit deux opportunités pour le même surplus et le même besoin, et une nouvelle exécution met à jour l'opportunité existante. Chaque exécution enregistre enfin un instantané de ses paramètres (\code{config\_snapshot}) afin de pouvoir être rejouée et comparée.
+
+\subsection{Explication en langage clair}
+
+Chaque opportunité porte une explication rédigée à partir du détail des scores : score global, quantité attribuée, valeur de chaque critère avec sa raison, critères non pris en compte faute de données, poids effectifs et remarques (par exemple l'absence de facteur de préparation pour une matière). Côté API, la liste \code{criteria\_used} indique quels critères sont réellement entrés dans le score.
+
+\subsection{Les poids : un choix a priori}
+\label{sec:poids}
+
+Les poids par défaut sont repris du cahier des charges initial (0,35 pour la matière, 0,25 pour la quantité, 0,15 pour la distance, 0,10 pour les dates et 0,15 pour l'impact), réduits de 10~\% pour faire place au sixième critère (0,10). Ils ne sont ni optimisés ni issus d'un jugement d'experts, faute de données pour le faire. Ils sont réglables sans toucher au code, figés dans chaque exécution, et leur influence est mesurée par une analyse de sensibilité (section~\ref{sec:sensibilite}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Le critère des précédents réels}
+\label{sec:precedents}
+
+\subsection{Idée et données}
+
+Un rapprochement est plausible si un échange \emph{déjà documenté} a relié des déchets et des secteurs proches. Le critère $\Sp$ applique donc un raisonnement à partir de cas \cite{aamodt1994} à la base MAESTRI \cite{evans2017} : 425 lignes d'échanges chargées, dont 199 exploitables (code de déchet et secteurs connus), regroupées en 43 cas dont 37 exploitables. Le fichier \code{precedents.csv} est dérivé du classeur d'origine par un script, sans modification des lignes, et reste sous licence CC~BY-SA~4.0.
+
+\subsection{Méthode}
+
+\paragraph{Similarité de codes.} Le code européen de déchet (EWC, trois niveaux de 2, 4 et 6 chiffres) et le code d'activité NACE (2, 3 et 4 chiffres) sont comparés par leur préfixe commun, niveau par niveau. Deux codes identiques valent 1 ; deux codes d'un même chapitre ne valent qu'un tiers.
+
+\paragraph{Poids d'un échange documenté.} Pour une requête (code EWC du surplus, secteur du fournisseur, secteur candidat receveur), chaque échange documenté $k$ reçoit le poids
+\[
+w_k=\mathrm{sim}_{\mathrm{EWC}}\times\mathrm{sim}_{\mathrm{rec}}\times\bigl(\lambda+(1-\lambda)\,\mathrm{sim}_{\mathrm{don}}\bigr),\qquad \lambda=0{,}5 .
+\]
+Le secteur du donneur compte donc, sans être éliminatoire. Les échanges d'un même cas n'étant pas indépendants, seul le meilleur échange par cas est retenu.
+
+\paragraph{Score.} La valeur d'un secteur receveur est la somme de ses poids par cas, à laquelle s'ajoute $\alpha$ fois sa part parmi les receveurs observés (un \emph{a priori} de popularité, $\alpha=1$). Le score $\Sp$ est cette valeur divisée par la meilleure valeur connue. S'il n'existe aucun cas pertinent, la fonction renvoie « pas de valeur » et le moteur ignore le critère : l'absence de précédent ne prouve pas l'incompatibilité, car la bibliothèque est petite et européenne.
+
+\subsection{Protocole d'évaluation}
+
+L'évaluation est une validation croisée \emph{leave-one-case-out} : pour chaque échange de test, on retire du corpus tous les échanges du même cas, on masque son receveur et on demande au critère de classer les secteurs candidats ; on mesure le rang du receveur réel. Le jeu de test compte 190 échanges répartis en 36 cas. Les métriques sont le Hit@$k$ et le rang réciproque moyen (MRR) \cite{voorhees1999}, calculés à trois niveaux de finesse du code NACE. Les intervalles de confiance à 95~\% sont obtenus par \emph{bootstrap} par cas \cite{efron1993}. Quatre références servent de comparaison : le hasard, la popularité du secteur receveur, la correspondance exacte du code EWC et la correspondance au chapitre EWC.
+
+\subsection{Résultats}
+
+Le tableau~\ref{tab:resultats} présente les résultats au niveau le plus fin (classe NACE à 4 chiffres, 63 secteurs candidats). La version retenue y est comparée aux références et à la première conception, abandonnée.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Résultats au niveau « classe » NACE (190 échanges, 36 cas). Entre crochets : intervalle de confiance à 95~\%.}
+\label{tab:resultats}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Méthode} & \textbf{Hit@1} & \textbf{Hit@3} & \textbf{Hit@10} & \textbf{MRR}\\
+\midrule
+Hasard (analytique) & 0,016 & 0,048 & 0,159 & 0,075\\
+\textbf{$\Sp$ (version retenue)} & 0,174 & 0,258 & 0,374 & \textbf{0,249} [0,191 ; 0,304]\\
+Popularité & 0,155 & 0,302 & 0,451 & 0,244 [0,182 ; 0,319]\\
+EWC exact & 0,171 & 0,307 & 0,478 & 0,265 [0,207 ; 0,338]\\
+EWC au chapitre & 0,147 & 0,242 & 0,522 & 0,249 [0,197 ; 0,308]\\
+Première conception (« OU bruité ») & 0,087 & 0,220 & 0,412 & 0,190 [0,155 ; 0,227]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La figure~\ref{fig:mrr} représente ces mêmes MRR avec leurs intervalles de confiance, ce qui rend visible le recouvrement entre la version retenue et les références de fréquence.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,width=0.86\textwidth,height=6.2cm,
+  xlabel={MRR (classe NACE) ; barres d'erreur : IC à 95~\%},
+  xmin=0,xmax=0.40,
+  symbolic y coords={r1,r2,r3,r4,r5,r6},
+  ytick=data,yticklabels={Hasard,Première conception,Popularité,EWC au chapitre,$S_p$ retenu,EWC exact},y dir=reverse,
+  xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  scaled x ticks=false,
+  bar width=9pt,
+  xmajorgrids,grid style={dotted,grisbord},
+  enlarge y limits=0.12]
+\addplot+[draw=none,fill=eco,error bars/.cd,x dir=both,x explicit]
+  coordinates {
+    (0.075,r1) += (0,0) -= (0,0)
+    (0.190,r2) += (0.037,0) -= (0.035,0)
+    (0.244,r3) += (0.075,0) -= (0.062,0)
+    (0.249,r4) += (0.059,0) -= (0.052,0)
+    (0.249,r5) += (0.055,0) -= (0.058,0)
+    (0.265,r6) += (0.073,0) -= (0.058,0)
+  };
+\end{axis}
+\end{tikzpicture}
+\caption{MRR au niveau classe : le critère bat nettement le hasard mais recouvre les références de fréquence.}
+\label{fig:mrr}
+\end{figure}
+
+Le constat se maintient aux niveaux plus grossiers de la nomenclature, comme le montre le tableau~\ref{tab:niveaux}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{MRR selon le niveau de finesse du code NACE.}
+\label{tab:niveaux}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Niveau} & \textbf{Candidats} & \textbf{Couverture} & \textbf{Hasard} & \textbf{$\Sp$ [IC 95~\%]} & \textbf{Écart à la meilleure réf.\ [IC]}\\
+\midrule
+Classe (4) & 63 & 71~\% & 0,075 & 0,249 [0,191 ; 0,304] & $-0{,}016$ [$-0{,}060$ ; $+0{,}015$]\\
+Groupe (3) & 47 & 82~\% & 0,094 & 0,306 [0,248 ; 0,356] & $-0{,}006$ [$-0{,}047$ ; $+0{,}029$]\\
+Division (2) & 26 & 91~\% & 0,148 & 0,485 [0,421 ; 0,545] & $+0{,}024$ [$-0{,}014$ ; $+0{,}059$]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{apport}[Lecture des résultats]
+Le critère $\Sp$ fait nettement mieux que le hasard, à tous les niveaux. En revanche, il fait \emph{jeu égal} avec les références de fréquence : les trois écarts ont un intervalle de confiance qui contient zéro, donc aucun gain n'est démontré. Deux faits sont rapportés tels quels : la première conception était moins bonne (MRR 0,190), et la version retenue a été choisie après avoir vu ce résultat ; son MRR n'est donc pas une estimation parfaitement indépendante. Les constantes $\lambda$ et $\alpha$, elles, ont été fixées avant toute mesure.
+\end{apport}
+
+\subsection{Ablations}
+
+Pour savoir quelles composantes du critère comptent, chacune a été retirée à tour de rôle, et les constantes ont été modifiées. Le tableau~\ref{tab:ablation} donne le MRR obtenu au niveau classe pour chaque variante.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Ablations et variations des constantes (MRR au niveau classe).}
+\label{tab:ablation}
+\begin{tabular}{@{}lc@{\qquad}lc@{}}
+\toprule
+\textbf{Variante} & \textbf{MRR} & \textbf{Variante} & \textbf{MRR}\\
+\midrule
+Version retenue ($\lambda=0{,}5$, $\alpha=1$) & 0,249 & Sans a priori ($\alpha=0$) & 0,235\\
+Sans lissage hiérarchique & 0,263 & $\alpha=0{,}5$ & 0,243\\
+Sans lissage EWC & 0,239 & $\alpha=2$ & 0,254\\
+Sans lissage NACE & 0,266 & $\alpha=4$ & 0,263\\
+Sans secteur donneur & 0,260 & $\lambda=0{,}25$ & 0,248\\
+Sans code EWC (secteurs seuls) & 0,227 & $\lambda=0{,}75$ & 0,251\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Aucune variante ne se détache : les écarts, de 0,01 à 0,04, sont inférieurs à la largeur des intervalles de confiance. Le plus net est la baisse observée sans code EWC (0,227) : l'information sur le déchet compte plus que celle sur le secteur.
+
+\begin{limite}
+Le corpus est petit (199 échanges exploitables), européen et ne contient aucun échange textile ; il ne contient que des échanges \emph{réussis}, jamais de refus. Les codes EWC ont été vérifiés sur une transcription, la source officielle n'étant pas accessible depuis l'environnement de travail. Le critère est donc un \emph{a priori} raisonné et traçable, pas une preuve de supériorité ; c'est pourquoi son poids reste faible (0,10).
+\end{limite}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Pourquoi ce n'est pas du \emph{machine learning}}
+\label{sec:pourquoi-pas-ml}
+
+Le moteur d'EcoSymbio AI est un moteur de règles pondérées complété par un raisonnement à partir de cas. Ce n'est pas un modèle appris sur des données, et quatre raisons motivent ce choix :
+
+\begin{enumerate}
+  \item \textbf{Pas de données étiquetées.} Un apprentissage supervisé suppose des exemples de paires acceptées \emph{et} refusées. Le seul corpus d'échanges réels disponible ne contient que des échanges réussis et aucune entreprise tunisienne ; la littérature souligne la difficulté de collecter de telles données \cite{zhao2025}.
+  \item \textbf{Aucun gain démontré.} Le critère fondé sur des cas fait mieux que le hasard mais pas mieux que de simples fréquences : rien ne justifie empiriquement un modèle plus complexe.
+  \item \textbf{Explicabilité.} Une entreprise doit pouvoir lire, critère par critère, pourquoi une paire lui est proposée ; une somme pondérée avec éliminations motivées l'offre par construction \cite{zhang2020xrec}.
+  \item \textbf{L'impact n'en serait pas meilleur.} Les estimations de \COdeuxe{} dépendent de facteurs publiés, pas d'un modèle.
+\end{enumerate}
+
+Le chemin d'évolution est clair : lorsque la plateforme aura collecté de vraies réponses d'entreprises, les poids pourront être \emph{appris} à partir de ces décisions, sous le contrôle des outils de sensibilité déjà présents.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Estimation de l'impact environnemental}
+\label{sec:impact}
+
+\subsection{Principe et modèle de calcul}
+
+Le \COdeuxe{} évité par un échange est une \emph{estimation} : il dépend de facteurs d'émission génériques et d'hypothèses de substitution. L'objectif est la traçabilité, chaque chiffre renvoyant à un facteur identifié, et l'honnêteté, avec une fourchette plutôt qu'une valeur unique. Pour une quantité $q$ (en kg) échangée sur une distance $d$ (en km), le \COdeuxe{} évité net vaut
+\begin{equation}
+\Delta\mathrm{CO}_2 \;=\; q\,\bigl(f_{\mathrm{vierge}}-f_{\mathrm{prép}}\bigr)\;-\;\frac{q}{1000}\,d\,f_{\mathrm{transport}} ,
+\label{eq:co2}
+\end{equation}
+où $f_{\mathrm{vierge}}$ est le facteur d'émission de la matière vierge remplacée (kg\,\COdeuxe{}/kg), $f_{\mathrm{prép}}$ celui de la préparation de la matière secondaire et $f_{\mathrm{transport}}$ celui du transport (kg\,\COdeuxe{} par tonne-kilomètre). Le calcul est effectué trois fois, avec les hypothèses basse, typique et haute, pour afficher une fourchette.
+
+\subsection{Sources et vérification}
+
+Les facteurs proviennent des facteurs de conversion des gaz à effet de serre du gouvernement britannique, édition 2026 \cite{desnz2026}. Chaque facteur enregistré porte sa feuille, sa cellule, sa version et sa fourchette. Un script (\code{scripts/verify\_factors.py}) relit chaque valeur dans le classeur d'origine et signale tout écart ; un test automatisé interdit qu'un échange renvoie à un facteur non référencé. La dernière version ajoute dix facteurs vérifiés de la même façon (acier, aluminium, verre, carton et film de polyéthylène, en matière vierge évitée et en recyclage), ce qui porte à neuf le nombre de matières vierges couvertes.
+
+\subsection{Exemple}
+
+Pour la paire de référence (400~kg de fibres textiles recyclées, 17,1~km), le calcul donne un \COdeuxe{} évité typique d'environ 744~kg, dans une fourchette de 371 à 1~117~kg. La fourchette est large parce que le facteur de la matière vierge est un \emph{proxy} : les fibres textiles recyclées sont assimilées à un isolant conventionnel évité, et aucun facteur de préparation n'existe pour le textile, ce que l'explication de l'opportunité signale.
+
+\begin{limite}
+Les facteurs sont britanniques et appliqués à la Tunisie ; certains sont des proxys signalés comme tels ; le modèle ne couvre ni l'usage ni la fin de vie et suppose que la matière recyclée remplace effectivement de la matière vierge. Ces chiffres sont donc toujours présentés comme des estimations avec leur fourchette, jamais comme une analyse de cycle de vie.
+\end{limite}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Réalisation}
+
+Cette section présente les écrans du back-office qui réalisent le lot~1. Toutes les captures proviennent de l'instance de développement chargée avec le jeu de démonstration : les entreprises et les chiffres affichés sont fictifs.
+
+\subsection{Référentiels et paramètres du moteur}
+
+Le gestionnaire administre le catalogue des matières depuis le menu \emph{Configuration}. La fiche d'une matière (figure~\ref{fig:bo-material}) indique son code, sa catégorie, si elle est dangereuse et, lorsque l'assistant de qualification est installé, ses synonymes en français et en anglais.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{bo_material.png}
+\caption{Back-office : fiche d'une matière du catalogue (calcin de verre) et ses synonymes.}
+\label{fig:bo-material}
+\end{figure}
+
+Les paramètres du moteur sont réunis dans un enregistrement de configuration. La figure~\ref{fig:bo-config} montre la configuration par défaut : les six poids et le score minimal de publication.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{bo_config.png}
+\caption{Back-office : paramètres du moteur (poids des six critères, score minimal de 0,30).}
+\label{fig:bo-config}
+\end{figure}
+
+\subsection{Facteurs d'émission}
+
+La liste des facteurs d'émission (figure~\ref{fig:bo-factors}) affiche, pour chaque facteur, son type (préparation, matière vierge remplacée, transport), sa matière, ses valeurs basse, typique et haute, sa source et sa version, ainsi qu'un indicateur de validation.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{bo_factors.png}
+\caption{Back-office : facteurs d'émission sourcés (DESNZ, édition 2026) avec leur fourchette.}
+\label{fig:bo-factors}
+\end{figure}
+
+\subsection{Opportunités calculées}
+
+La liste des opportunités ouvertes (figure~\ref{fig:bo-matches}) donne pour chacune le surplus, le besoin, la quantité allouée, le score final et l'impact estimé en fourchette. On y remarque une opportunité dont le bilan \COdeuxe{} typique est négatif : le tableau de bord la signalera au lieu de l'additionner discrètement (chapitre~\ref{chap:lot3}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{bo_matches.png}
+\caption{Back-office : opportunités ouvertes, score et \COdeuxe{} évité en fourchette.}
+\label{fig:bo-matches}
+\end{figure}
+
+La fiche d'une opportunité (figure~\ref{fig:bo-match}) détaille les parties, l'échange envisagé, la tranche de distance, la fourchette d'impact et tous les scores, y compris la liste des critères réellement utilisés et la robustesse aux variations de poids.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{bo_match.png}
+\caption{Back-office : fiche de l'opportunité de référence (TextilePro vers GreenBuild, score 0,97).}
+\label{fig:bo-match}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Tests et validation du lot}
+
+\subsection{Tests automatisés}
+
+Les formules du lot sont des fonctions pures, ce qui permet de les tester sur des cas calculés à la main. Le tableau~\ref{tab:tests-lot1} présente les fichiers de tests concernés.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Tests automatisés du lot 1.}
+\label{tab:tests-lot1}
+\begin{tabularx}{\textwidth}{@{}p{3.8cm}Y@{}}
+\toprule
+\textbf{Fichier} & \textbf{Ce qui est vérifié}\\
+\midrule
+\code{test\_scoring.py} & Valeur de chaque score sur des cas calculés à la main (Haversine, Wu-Palmer, quantité, distance, dates), combinaison avec renormalisation\\
+\code{test\_engine.py} & Éliminations avec leur raison, idempotence, allocation, instantané de configuration\\
+\code{test\_precedent.py} & Similarité hiérarchique des codes, score $\Sp$, critère ignoré sans cas, chargement du corpus\\
+\code{test\_sensitivity.py} & Outils de sensibilité et robustesse affichée par opportunité\\
+\code{test\_workflow.py} & Impact réalisé calculé à partir de facteurs référencés\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Analyse de sensibilité des poids}
+\label{sec:sensibilite}
+
+Les poids étant des choix \emph{a priori}, il faut mesurer à quel point les décisions en dépendent. Chaque poids est multiplié par un facteur tiré uniformément entre 0,70 et 1,30, puis les poids sont renormalisés. L'étude porte sur 4~000 paires de scores tirées uniformément, 20 tirages de poids et une graine fixe ; le seuil de décision est 0,30. Le tableau~\ref{tab:sens-globale} donne le résultat global.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Sensibilité globale (perturbation de $\pm 30~\%$ de tous les poids).}
+\label{tab:sens-globale}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Indicateur} & \textbf{Valeur}\\
+\midrule
+Décisions (score $\geq$ seuil) qui changent & 1,3~\% des paires\\
+Variation absolue moyenne du score & 0,014\\
+Ordre de deux paires inversé & 4,4~\% des comparaisons\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le tableau~\ref{tab:sens-un} fait varier un seul poids à la fois. Le poids de la matière, le plus élevé, est logiquement celui dont la variation change le plus de décisions.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Sensibilité en faisant varier un seul poids ($-30~\%$ ou $+30~\%$).}
+\label{tab:sens-un}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Critère} & \textbf{Poids} & \textbf{Décisions changées ($-$)} & \textbf{($+$)} & \textbf{$\Delta$ moyen ($-$)} & \textbf{($+$)}\\
+\midrule
+Matière & 0,315 & 1,6~\% & 1,5~\% & 0,019 & 0,016\\
+Quantité & 0,225 & 1,4~\% & 1,1~\% & 0,015 & 0,014\\
+Distance & 0,135 & 1,0~\% & 0,7~\% & 0,010 & 0,009\\
+Dates & 0,090 & 0,7~\% & 0,5~\% & 0,007 & 0,006\\
+Impact & 0,135 & 1,0~\% & 0,9~\% & 0,010 & 0,009\\
+Précédents & 0,100 & 0,8~\% & 0,7~\% & 0,007 & 0,007\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cette étude donne une borne théorique de la dépendance aux poids, sur des scores uniformes ; elle ne dit pas quels poids sont « les bons ». Dans l'application, chaque opportunité affiche sa propre robustesse : la part des variations de poids de $\pm 30~\%$ qui laissent sa décision inchangée.
+
+\FloatBarrier
+\section*{Conclusion}
+
+Le lot~1 a livré un moteur d'appariement dont chaque décision est explicable, un critère fondé sur des données réelles évalué honnêtement, et une estimation d'impact traçable jusqu'à la cellule de sa source. Le lot suivant met ce moteur entre les mains des entreprises, à travers le portail et les intégrations, en garantissant la confidentialité de leurs données.
